@@ -14,6 +14,14 @@ for (const component of componentPages) {
     await page.getByRole('navigation', { name: 'Component test pages' }).getByRole('link', { name: component.title, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`/components/${component.slug}/$`));
     await page.reload(); // Direct requests must resolve a real page after deployment.
+    const rawHtml = await (await page.request.get(page.url())).text();
+    expect(rawHtml).toContain('<header');
+    expect(rawHtml).toContain('<main');
+    expect(rawHtml).toContain('<footer');
+    expect(rawHtml).toContain('<label');
+    expect(rawHtml).not.toContain('id="app"');
+    expect(rawHtml).not.toContain('<!--ag:body-->');
+    expect(await page.evaluate(() => document.querySelectorAll('div').length)).toBe(0);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(component.title);
     await expect(page.locator('.widget-card')).toHaveCount(1);
     await expect(page.getByRole('heading', { name: 'Usage & code' })).toBeVisible();
@@ -39,11 +47,11 @@ for (const component of componentPages) {
 
     switch (component.slug) {
       case 'slider':
-        await page.getByRole('button', { name: 'Increase intensity' }).click();
+        await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
         await expect(page.locator('ag-slider output')).toHaveText('51%');
         break;
       case 'button':
-        await page.getByRole('button', { name: 'Try a button' }).click();
+        await page.getByRole('button', { name: 'Save notification settings' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('Activated');
         break;
       case 'checkbox':
@@ -59,58 +67,67 @@ for (const component of componentPages) {
         await expect(page.locator('[data-feedback]')).toHaveText('Daily selected');
         break;
       case 'select':
-        await page.getByRole('combobox', { name: 'Your pace' }).click();
-        await page.getByRole('option', { name: 'Take it slow' }).click();
-        await expect(page.locator('[data-feedback]')).toHaveText('Take it slow selected');
+        await page.getByRole('combobox', { name: 'Feedback animation pace' }).click();
+        await page.getByRole('option', { name: 'Relaxed (slower transitions)' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Relaxed (slower transitions) selected');
         break;
       case 'input':
         await page.getByRole('textbox').fill('Alex');
         await page.getByRole('textbox').press('Tab');
         await expect(page.locator('[data-feedback]')).toHaveText('Value accepted');
         break;
-      case 'number':
-        await page.getByRole('button', { name: 'Increase quantity' }).click();
-        await expect(page.locator('[data-feedback]')).toHaveText('Quantity: 4');
+      case 'number': {
+        await page.getByRole('button', { name: 'Increase ticket quantity' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Ticket quantity: 4');
+        const range = page.getByRole('slider', { name: 'Ticket quantity' });
+        await expect(range).toHaveValue('4');
+        await range.focus();
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator('[data-feedback]')).toHaveText('Ticket quantity: 5');
+        await expect(page.getByRole('spinbutton', { name: 'Ticket quantity' })).toHaveValue('5');
+        await page.getByRole('button', { name: 'Range slider' }).click();
+        await expect(range).toHaveCount(0);
         break;
+      }
       case 'textarea':
         await page.getByRole('textbox').fill('Hello');
         await expect(page.locator('[data-feedback]')).toHaveText('5 / 200 characters');
         break;
       case 'password':
-        await page.getByRole('button', { name: 'Show password' }).click();
+        await page.getByRole('button', { name: 'Show account password' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('Password visible');
         break;
       case 'file': {
         const chooser = page.waitForEvent('filechooser');
-        await page.getByRole('button', { name: 'Choose a file' }).click();
+        await page.getByRole('button', { name: 'Choose text file' }).click();
         await (await chooser).setFiles({ name: 'hello.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') });
         await expect(page.locator('[data-feedback]')).toHaveText('1 file selected');
         break;
       }
       case 'details':
-        await page.getByRole('button', { name: 'What makes these accessible?' }).click();
+        await page.getByRole('button', { name: 'How do these controls meet accessibility standards?' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('Details expanded');
         break;
       case 'progress':
-        await page.getByRole('button', { name: 'Advance 25%' }).click();
+        await page.getByRole('button', { name: 'Advance export 25%' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('25% complete');
         break;
       case 'meter':
-        await page.getByRole('button', { name: 'Read current level' }).click();
+        await page.getByRole('button', { name: 'Announce storage level' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('65% used');
         break;
       case 'link':
-        await page.getByRole('link', { name: 'Back to the slider' }).click();
+        await page.getByRole('link', { name: 'Open Slider test page' }).click();
         await expect(page.getByRole('heading', { level: 1 })).toHaveText('Slider');
         await page.goBack();
         break;
       case 'date-time':
-        await page.getByLabel('Choose a date', { exact: true }).fill('2026-12-01');
-        await page.getByLabel('Choose a date', { exact: true }).press('Tab');
+        await page.getByLabel('Appointment date', { exact: true }).fill('2026-12-01');
+        await page.getByLabel('Appointment date', { exact: true }).press('Tab');
         await expect(page.locator('[data-feedback]').first()).toHaveText('Value accepted');
         break;
       case 'color':
-        await page.getByLabel('Accent color').evaluate((el: HTMLInputElement) => {
+        await page.getByLabel('Brand accent color').evaluate((el: HTMLInputElement) => {
           el.value = '#ff0000';
           el.dispatchEvent(new Event('change', { bubbles: true }));
         });

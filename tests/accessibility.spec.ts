@@ -30,15 +30,15 @@ test('index and every test page reflow at 320 CSS pixels with increased text spa
 
 test('select popup and expanded disclosure pass WCAG 2.2 checks', async ({ page }) => {
   await page.goto('/components/select/');
-  await page.getByRole('combobox', { name: 'Your pace' }).focus();
+  await page.getByRole('combobox', { name: 'Feedback animation pace' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('option', { name: 'Take it slow' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Relaxed (slower transitions)' })).toBeVisible();
   const popup = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(popup.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('combobox', { name: 'Your pace' })).toBeFocused();
+  await expect(page.getByRole('combobox', { name: 'Feedback animation pace' })).toBeFocused();
   await page.goto('/components/details/');
-  await page.getByRole('button', { name: 'What makes these accessible?' }).press('Enter');
+  await page.getByRole('button', { name: 'How do these controls meet accessibility standards?' }).press('Enter');
   const expanded = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(expanded.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
 });
@@ -57,19 +57,19 @@ test('skip link moves focus, control names survive, and interaction targets meet
 test('keyboard focus remains visible and states remain usable in forced colors', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active', reducedMotion: 'reduce' });
   await page.goto('/');
-  const checkbox = page.getByRole('checkbox', { name: 'Keep me in the loop' });
+  const checkbox = page.getByRole('checkbox', { name: 'Receive weekly accessibility release notes' });
   await checkbox.focus();
   await page.keyboard.press('Space');
   await expect(checkbox).toBeChecked();
   const selected = page.locator('ui-checkbox');
   expect(await selected.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
-  await page.getByRole('switch', { name: 'Gentle reminders' }).press('Space');
-  await expect(page.getByRole('switch', { name: 'Gentle reminders' })).toBeChecked();
+  await page.getByRole('switch', { name: 'Enable desktop break reminders' }).press('Space');
+  await expect(page.getByRole('switch', { name: 'Enable desktop break reminders' })).toBeChecked();
   const slider = page.locator('ag-slider input[type="range"]');
   await slider.focus();
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('ag-slider output')).toHaveText('51%');
-  expect(await page.locator('ui-slider-thumb').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
+  expect(await page.locator('ag-slider ui-slider-thumb').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
   expect(await page.locator('ag-slider output').evaluate(el => el.getAnimations().length)).toBe(0);
 });
 
@@ -81,13 +81,13 @@ test('invalid input has an associated persistent error and character counts avoi
   await input.fill('');
   await input.press('Tab');
   await expect(input).toHaveAttribute('aria-invalid', 'true');
-  await expect(input).toHaveAccessibleDescription('A value is required');
+  await expect(input).toHaveAccessibleDescription(/A value is required/);
   const errors = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(errors.violations).toEqual([]);
   await input.fill('Alex');
   await input.press('Tab');
   await expect(input).not.toHaveAttribute('aria-invalid', 'true');
-  await expect(input).toHaveAccessibleDescription('Value accepted');
+  await expect(input).toHaveAccessibleDescription(/Value accepted/);
   await page.goto('/components/textarea/');
   await page.getByRole('textbox').fill('Hello');
   await expect(page.locator('[data-feedback]')).toHaveAttribute('aria-live', 'off');

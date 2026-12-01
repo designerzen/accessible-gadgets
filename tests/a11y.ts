@@ -6,7 +6,18 @@ export const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'wcag2aaa'
 
 export async function assertEnhancedTargets(page: Page) {
   const failures = await page.evaluate(() => {
-    const controls = [...document.querySelectorAll<HTMLElement>('a[href], button, input, textarea, ui-checkbox, ui-radio, ui-switch, ui-select-item')];
+    const queryDeep = (root: ParentNode, selector: string): HTMLElement[] => {
+      const matches = [...root.querySelectorAll<HTMLElement>(selector)];
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) matches.push(...queryDeep(el.shadowRoot, selector));
+      }
+      return matches;
+    };
+
+    const controls = queryDeep(
+      document,
+      'a[href], button, input, textarea, select, summary, ui-checkbox, ui-radio, ui-switch, ui-select-item',
+    );
     return controls.flatMap(el => {
       if (el.matches(':disabled') || el.closest('[hidden], [aria-hidden="true"]')) return [];
       const style = getComputedStyle(el);

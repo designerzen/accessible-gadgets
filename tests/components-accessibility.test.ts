@@ -24,13 +24,16 @@ describe('Component accessibility and inclusion behaviors', () => {
     await nextFrame();
 
     const slider = document.querySelector<HTMLElement & { value: number }>('ag-slider')!;
-    const range = slider.querySelector<HTMLInputElement>('input[type="range"]')!;
-    const output = slider.querySelector<HTMLElement>('output')!;
-    const minus = slider.querySelector<HTMLButtonElement>('[data-step="minus"]')!;
-    const plus = slider.querySelector<HTMLButtonElement>('[data-step="plus"]')!;
-    const announcement = slider.querySelector<HTMLElement>('[data-announcement]')!;
+    const sr = slider.shadowRoot!;
+    const range = sr.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const output = sr.querySelector<HTMLElement>('output')!;
+    const minus = sr.querySelector<HTMLButtonElement>('[data-step="minus"]')!;
+    const plus = sr.querySelector<HTMLButtonElement>('[data-step="plus"]')!;
+    const announcement = sr.querySelector<HTMLElement>('[data-announcement]')!;
 
     expect(output.getAttribute('aria-live')).toBe('off');
+    expect(output.getAttribute('for')).toBe(range.id);
+    expect(sr.querySelector('ui-slider')?.getAttribute('aria-labelledby')).toBeTruthy();
     expect(range.getAttribute('aria-valuetext')).toBe('50%');
 
     range.focus();
@@ -52,7 +55,7 @@ describe('Component accessibility and inclusion behaviors', () => {
 
     await userEvent.click(minus);
     expect(output.textContent).toBe('99%');
-    expect(announcement.textContent).toBe('Intensity: 99%');
+    expect(announcement.textContent).toBe('Audio output intensity: 99%');
 
     // Form integration + read-only + disabled
     const form = document.createElement('form');
@@ -67,7 +70,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(customSlider.value).toBe(4);
     customSlider.setAttribute('read-only', '');
     await nextFrame();
-    expect(customSlider.querySelector('input[type="range"]')?.getAttribute('aria-readonly')).toBe('true');
+    expect(customSlider.shadowRoot!.querySelector('input[type="range"]')?.getAttribute('aria-readonly')).toBe('true');
     customSlider.setAttribute('disabled', '');
     await nextFrame();
     expect(new FormData(form).get('gain')).toBeNull();
@@ -79,7 +82,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     cleanup = mounted.dispose;
     await nextFrame();
 
-    const button = page.getByRole('button', { name: 'Try a button' });
+    const button = page.getByRole('button', { name: 'Save notification settings' });
     const status = document.querySelector('ag-button [data-feedback]')!;
 
     await button.click();
@@ -158,6 +161,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     const group = document.querySelector<HTMLElement & { api: { setValue: (v: string | null) => boolean } }>('ui-radio-group')!;
     const status = document.querySelector('ag-radio [data-feedback]')!;
     expect(group.getAttribute('role')).toBe('radiogroup');
+    expect(document.querySelector('ag-radio fieldset legend')?.textContent?.trim()).toBe('Email digest frequency');
 
     const weekly = document.querySelector<HTMLElement>('ui-radio[value="weekly"]')!;
     weekly.focus();
@@ -177,6 +181,7 @@ describe('Component accessibility and inclusion behaviors', () => {
 
     const trigger = document.querySelector<HTMLButtonElement>('.select-trigger')!;
     const status = document.querySelector('ag-select [data-feedback]')!;
+    expect(document.querySelector('ag-select ui-select-label > label')?.textContent?.trim()).toBe('Feedback animation pace');
 
     trigger.focus();
     await userEvent.keyboard('{Enter}');
@@ -187,7 +192,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     await userEvent.keyboard('{ArrowUp}');
     await userEvent.keyboard('{Enter}');
     await nextFrame();
-    expect(status.textContent).toBe('Take it slow selected');
+    expect(status.textContent).toBe('Relaxed (slower transitions) selected');
     expect(status.textContent).not.toContain('✓');
 
     await userEvent.keyboard('{Enter}');
@@ -230,23 +235,98 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(status.textContent).toBe('Value accepted');
   });
 
-  it('ag-number updates value with arrows and buttons, preserves bounds, and adapts to custom labels', async () => {
+  it('ag-number updates value with arrows and buttons, syncs with optional Shadow DOM slider, preserves bounds, and toggles cleanly', async () => {
     const mounted = mountPage('number');
     cleanup = mounted.dispose;
     await nextFrame();
 
+    const numberHost = document.querySelector<HTMLElement & { slider: boolean }>('ag-number')!;
     const input = document.querySelector<HTMLInputElement>('ag-number input')!;
     const status = document.querySelector('ag-number [data-feedback]')!;
+    const toggle = document.querySelector<HTMLButtonElement>('[data-number-slider-toggle]')!;
+    const sliderHost = numberHost.querySelector<HTMLElement>('ag-number-slider')!;
+    const range = sliderHost.shadowRoot!.querySelector<HTMLInputElement>('input[type="range"]')!;
+
+    expect(numberHost.slider).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(input.getAttribute('role')).toBe('spinbutton');
+    expect(input.getAttribute('aria-valuemin')).toBe('1');
+    expect(input.getAttribute('aria-valuemax')).toBe('10');
+    expect(input.getAttribute('aria-valuenow')).toBe('3');
+    expect(range.getAttribute('aria-label')).toBe('Ticket quantity');
+    expect(range.min).toBe('1');
+    expect(range.max).toBe('10');
+    expect(range.value).toBe('3');
 
     input.focus();
     await userEvent.keyboard('{ArrowUp}');
     await nextFrame();
-    expect(status.textContent).toBe('Quantity: 4');
+    expect(status.textContent).toBe('Ticket quantity: 4');
+    expect(input.getAttribute('aria-valuenow')).toBe('4');
+    expect(range.value).toBe('4');
 
     await userEvent.keyboard('{End}');
     await nextFrame();
-    expect(status.textContent).toBe('Quantity: 10');
+    expect(status.textContent).toBe('Ticket quantity: 10');
+    expect(input.getAttribute('aria-valuenow')).toBe('10');
+    expect(range.value).toBe('10');
     expect(document.querySelector<HTMLButtonElement>('ui-number-input-increment button')?.disabled).toBe(true);
+
+    // Sync from optional range slider back to spinbutton and step buttons
+    range.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await nextFrame();
+    expect(input.value).toBe('9');
+    expect(input.getAttribute('aria-valuenow')).toBe('9');
+    expect(status.textContent).toBe('Ticket quantity: 9');
+    expect(document.querySelector<HTMLButtonElement>('ui-number-input-increment button')?.disabled).toBe(false);
+
+    await userEvent.keyboard('{Home}');
+    await nextFrame();
+    expect(input.value).toBe('1');
+    expect(input.getAttribute('aria-valuenow')).toBe('1');
+    expect(status.textContent).toBe('Ticket quantity: 1');
+    expect(document.querySelector<HTMLButtonElement>('ui-number-input-decrement button')?.disabled).toBe(true);
+
+    // Toggle slider off and back on while preserving numeric state
+    await userEvent.click(toggle);
+    await nextFrame();
+    expect(numberHost.slider).toBe(false);
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(numberHost.querySelector('ag-number-slider')).toBeNull();
+    expect(input.value).toBe('1');
+    await runAxe();
+
+    await userEvent.click(toggle);
+    await nextFrame();
+    expect(numberHost.slider).toBe(true);
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    const restoredRange = numberHost.querySelector('ag-number-slider')!.shadowRoot!.querySelector<HTMLInputElement>('input[type="range"]')!;
+    expect(restoredRange.value).toBe('1');
+    await runAxe();
+
+    // Opt-in behavior & single FormData entry when slider is enabled
+    const form = document.createElement('form');
+    form.innerHTML = `
+      <ag-number slider>
+        <ui-number-input name="count" default-value="4" min="0" max="20">
+          <ui-number-input-group>
+            <ui-number-input-control><input aria-label="Count"></ui-number-input-control>
+          </ui-number-input-group>
+        </ui-number-input>
+      </ag-number>
+      <ag-number id="plain-number">
+        <ui-number-input name="plain" default-value="2" min="0" max="10">
+          <ui-number-input-group>
+            <ui-number-input-control><input aria-label="Plain"></ui-number-input-control>
+          </ui-number-input-group>
+        </ui-number-input>
+      </ag-number>
+    `;
+    document.querySelector('main')!.append(form);
+    await nextFrame();
+    expect(document.querySelector('#plain-number ag-number-slider')).toBeNull();
+    expect(new FormData(form).getAll('count')).toEqual(['4']);
   });
 
   it('ag-textarea associates the counter via aria-describedby while announcing only on blur and capacity thresholds', async () => {
@@ -288,14 +368,14 @@ describe('Component accessibility and inclusion behaviors', () => {
 
     await userEvent.fill(input, 'super-secret-phrase');
     expect(toggle.textContent?.trim()).toBe('Show');
-    expect(toggle.getAttribute('aria-label')).toBe('Show password');
+    expect(toggle.getAttribute('aria-label')).toBe('Show account password');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
     await userEvent.click(toggle);
     await nextFrame();
     expect(input.type).toBe('text');
     expect(toggle.textContent?.trim()).toBe('Show');
-    expect(toggle.getAttribute('aria-label')).toBe('Show password');
+    expect(toggle.getAttribute('aria-label')).toBe('Show account password');
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
     expect(status.textContent).toBe('Password visible');
     expect(status.textContent).not.toContain('super-secret-phrase');
@@ -319,7 +399,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     const fileInput = document.querySelector<HTMLInputElement>('ui-file-input input[type="file"]')!;
     const status = document.querySelector<HTMLElement>('ag-file [data-feedback]')!;
 
-    expect(trigger.getAttribute('aria-describedby')).toBe('ag-file-hint');
+    expect(trigger.getAttribute('aria-describedby')).toContain('ag-file-hint');
 
     const okFile = new File(['hello'], 'hello.txt', { type: 'text/plain' });
     await userEvent.upload(fileInput, okFile);
@@ -398,7 +478,7 @@ describe('Component accessibility and inclusion behaviors', () => {
 
     expect(meter.getAttribute('role')).toBe('meter');
     expect(meter.getAttribute('aria-valuenow')).toBe('65');
-    expect(status.textContent).toBe('Activate button to announce level');
+    expect(status.textContent).toBe('Activate button to announce storage level');
 
     await userEvent.click(readButton);
     await nextFrame();
@@ -435,6 +515,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     const dateInput = document.querySelector<HTMLInputElement>('input[type="date"]')!;
     const timeInput = document.querySelector<HTMLInputElement>('input[type="time"]')!;
     const feedbacks = document.querySelectorAll<HTMLElement>('[data-feedback]');
+    expect(document.querySelector('.date-time-fieldset legend')?.textContent?.trim()).toBe('Appointment schedule');
 
     await userEvent.fill(dateInput, '2026-12-01');
     await userEvent.tab();
@@ -456,6 +537,8 @@ describe('Component accessibility and inclusion behaviors', () => {
     const readout = document.querySelector<HTMLElement>('[data-color-value]')!;
     const status = document.querySelector<HTMLElement>('ag-input [data-feedback]')!;
 
+    expect(readout.getAttribute('for')).toBe('field-color');
+    expect(readout.getAttribute('aria-live')).toBe('off');
     expect(readout.textContent).toBe('#000000');
     const ratio = contrastRatio(getComputedStyle(readout).color, effectiveBackground(readout));
     expect(ratio).toBeGreaterThanOrEqual(7);

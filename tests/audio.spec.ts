@@ -42,12 +42,12 @@ test('sound is opt-in, persists, mutes immediately, and live cues use Web Audio'
       return original.call(this);
     };
   });
-  await page.getByRole('button', { name: 'Increase intensity' }).click();
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
   expect(await page.evaluate(() => (window as any).oscillatorCount)).toBe(0);
   await toggle.click();
   await expect.poll(() => page.evaluate(() => (window as any).oscillatorCount)).toBeGreaterThan(0);
   const before = await page.evaluate(() => (window as any).oscillatorCount);
-  await page.getByRole('button', { name: 'Increase intensity' }).click();
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
   await expect.poll(() => page.evaluate(() => (window as any).oscillatorCount)).toBeGreaterThan(before);
   await page.reload();
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');

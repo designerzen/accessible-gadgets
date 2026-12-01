@@ -1,5 +1,10 @@
 import './components/index';
-import { renderApp } from './app';
+import { hydrateApp, renderApp } from './app';
 import './style.css';
 
-renderApp(document.querySelector<HTMLDivElement>('#app')!, document.body.dataset.component);
+const slug = document.body.dataset.component;
+if (document.body.querySelector('main')) {
+  hydrateApp(document.body, slug);
+} else {
+  renderApp(document.body, slug);
+}

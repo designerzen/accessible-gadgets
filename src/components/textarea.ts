@@ -1,8 +1,37 @@
 import '@ui-sdk/web/textarea';
+import '@ui-sdk/web/field';
 import { audio } from '../audio';
 import { defineFeedback } from './feedback';
 
 let nextFeedbackId = 0;
+
+const TEXTAREA_STYLES = `@layer ag-components {
+  ag-textarea ui-textarea {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+  }
+  ag-textarea textarea {
+    font: inherit;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 96px;
+    padding: 12px 13px;
+    margin: 0;
+    color: var(--ag-text, currentColor);
+    background: var(--ag-surface, Canvas);
+    border: 1px solid var(--ag-control-border, color-mix(in srgb, currentColor 65%, transparent));
+    border-radius: var(--ag-radius-control, 4px);
+    resize: vertical;
+    line-height: 1.6;
+    font-size: max(16px, var(--ag-control-font-size, 1rem));
+  }
+  ag-textarea textarea::placeholder {
+    color: var(--ag-text-muted, currentColor);
+    opacity: 1;
+  }
+}`;
 
 defineFeedback('ag-textarea', host => {
   const textarea = host.querySelector('textarea');
@@ -19,7 +48,7 @@ defineFeedback('ag-textarea', host => {
   }
   let announcement = host.querySelector<HTMLElement>('[data-count-announcement]');
   if (!announcement) {
-    announcement = document.createElement('span');
+    announcement = document.createElement('p');
     announcement.className = 'sr-only';
     announcement.dataset.countAnnouncement = '';
     announcement.setAttribute('role', 'status');
@@ -39,4 +68,4 @@ defineFeedback('ag-textarea', host => {
   host.listen(textarea, 'keydown', (event: KeyboardEvent) => {
     if (event.key === 'Enter' && !event.isComposing) void audio.play('select');
   });
-});
+}, TEXTAREA_STYLES);

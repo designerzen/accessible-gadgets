@@ -23,7 +23,7 @@ For a fresh Playwright installation, run `pnpm exec playwright install chromium 
 
 The root index links to every test page and also contains all live examples with collapsible code snippets. Dedicated pages live under `components/<name>/`, with one live example, technical specs and copy-ready code under **Usage & code**, a manual testing checklist, reset, an **Accessibility & inclusion considerations** breakdown below the primary component information, and previous/index/next navigation. There are 17 pages, including date/time and color variants of the input component. For example, open `/components/slider/` while running `pnpm dev`.
 
-`pnpm build` emits the index and every component's `index.html` into `dist/`. Relative asset URLs and navigation support deployment under `/accessible-gadgets/` as well as a root domain. `pnpm test:built` tests the production output under the repository subpath after building, including links, direct reloads, interactions and automated accessibility checks on every page.
+`pnpm build` pre-renders full semantic HTML (`<header>`, `<main>`, `<nav>`, `<footer>`, with zero `<div>` elements and no `<div id="app">`) via `vite.config.ts` from `src/page-markup.ts` and `src/collection-markup.ts`, emitting `dist/index.html` and every `dist/components/<name>/index.html`. Relative asset URLs and navigation support deployment under `/accessible-gadgets/` as well as a root domain. `pnpm test:built` tests the production output under the repository subpath after building, including links, direct reloads, interactions and automated accessibility checks on every page.
 
 `.github/workflows/pages.yml` installs dependencies with the pinned pnpm version and frozen lockfile, runs the interaction/audio/accessibility tests, builds all pages, and tests the built output in Chromium and iPhone/iPad WebKit emulation. Pull requests run checks; successful pushes to `main` and manual runs on `main` also deploy the `dist/` artifact to GitHub Pages. Successful and failed runs upload separate test reports for inspection.
 
@@ -42,7 +42,7 @@ The collection includes 17 examples across 15 reusable custom elements. Each com
 | `ag-radio` | `ui-radio-group` | Selection status and pitch by option position |
 | `ag-select` | `ui-select` | Selection status and pitch by option position |
 | `ag-input` | `ui-input` / native input | Validation status and accepted/error cues on commitment |
-| `ag-number` | `ui-number-input` | Live number and pitch by value |
+| `ag-number` | `ui-number-input` (+ optional `slider`) | Live number, optional Shadow DOM range track, and pitch by value |
 | `ag-textarea` | `ui-textarea` / native textarea | Live character count, new-line and capacity cues |
 | `ag-password` | `ui-password-input` | Show/hide status and distinct cues |
 | `ag-file` | `ui-file-input` | Accepted/rejected/removed status and cues |
@@ -80,17 +80,16 @@ Native browser pickers and forced-color mode retain the user's platform colors. 
 
 ## Use the slider
 
-Import the component and the demo theme (or supply your own CSS for its light-DOM parts):
+`<ag-slider>` renders inside an open Shadow DOM using a constructed `CSSStyleSheet` (`adoptedStyleSheets`) with safe token fallbacks and `ElementInternals` (`static formAssociated = true`), so it works standalone without importing `src/style.css` and remains protected from host page CSS. Import the component (and optionally `src/style.css` for the demo tokens/chrome):
 
 ```ts
 import './src/components/slider';
-import './src/style.css';
 ```
 
 ```html
 <form id="settings">
   <ag-slider
-    label="Intensity"
+    label="Audio output intensity"
     name="intensity"
     min="0"
     max="100"
@@ -104,7 +103,7 @@ import './src/style.css';
 
 - `value` is the initial value and reset target. Set the **`.value` property** for subsequent changes; UI SDK clamps and snaps it.
 - `min`, `max`, `step`, `label`, `unit`, `name`, `form`, `disabled`, and `read-only` can be changed as attributes.
-- `name` and `form` pass through to UI SDK's form-associated slider. `new FormData(form)` includes its numeric value. Form reset restores the initial value. Disabled controls are excluded.
+- `name`, `form`, `disabled`, and parent `<fieldset disabled>` / form reset participate in native form submission via `ElementInternals`. `new FormData(form)` includes its numeric value, form reset restores the initial value, and disabled controls are excluded.
 - `.value` reads the current number. Listen to standard bubbling `input` events for live updates and `change` events for committed interactions.
 - Minus/plus move one step and retain focus at the limits. They announce the resulting value through a polite live region. The range input supplies its own screen reader value announcements.
 - Arrow keys move one step; Page Up / Down and Shift + arrows move larger steps; Home / End select the limits. Pointer and touch drag use UI SDK behavior.
@@ -118,7 +117,7 @@ slider.addEventListener('input', () => console.log(slider.value));
 
 ## Compose the other widgets
 
-Each remaining wrapper enhances the UI SDK markup supplied inside it. This keeps labels, form names, defaults, constraints, disabled states, and event cancellation under the application's control. Put options on the underlying UI SDK element or native input according to its docs.
+The remaining 14 `<ag-*>` custom elements attach an open Shadow DOM `<slot>` for host flex/gap layout and adopt tag-scoped `@layer ag-components` constructed stylesheets onto their root node (`Document` or `ShadowRoot`) with `var(--ag-*, <fallback>)` defaults, while demo chrome styling stays isolated inside `@layer ag-demo`. Each wrapper enhances the semantic UI SDK and native HTML supplied inside it—keeping labels, descriptions, form names, defaults, constraints, disabled states, and event cancellation under the application's control. Put options on the underlying UI SDK element or native input according to its docs.
 
 ```ts
 import './src/components/checkbox';
@@ -133,17 +132,22 @@ soundButton.addEventListener('click', () => {
 
 ```html
 <ag-checkbox>
-  <label class="choice-label">
-    <ui-checkbox name="updates">
-      <ui-checkbox-indicator aria-hidden="true">✓</ui-checkbox-indicator>
-    </ui-checkbox>
-    Keep me in the loop
-  </label>
-  <span data-feedback role="status">Not selected</span>
+  <ui-field>
+    <label class="choice-label">
+      <ui-checkbox name="updates">
+        <ui-checkbox-indicator aria-hidden="true">✓</ui-checkbox-indicator>
+      </ui-checkbox>
+      <span>Receive weekly accessibility release notes</span>
+    </label>
+    <ui-field-description as-child>
+      <p id="field-updates-hint">Sent once a week with a plain-text summary; unsubscribe anytime.</p>
+    </ui-field-description>
+  </ui-field>
+  <p class="feedback-status" data-feedback role="status" aria-atomic="true">Not selected</p>
 </ag-checkbox>
 ```
 
-`data-feedback` identifies the element where the wrapper writes visible status text. A wrapper emits a bubbling `feedback` event with `{ text }` in its detail. UI SDK events remain available on their original elements. See `src/collection.ts` for a complete composition example for every control. All components can also be registered with `import './src/components/index'`.
+`data-feedback` identifies the element where the wrapper writes visible status text. A wrapper emits a bubbling `feedback` event with `{ text }` in its detail. UI SDK events remain available on their original elements. `<ag-number>` also accepts an optional boolean `slider` attribute (or `.slider` property) to mount a synchronized, Shadow DOM-encapsulated range slider track inside the field without duplicating form submission. See `src/collection-markup.ts` and `src/collection.ts` for complete composition examples for every control. All components can also be registered with `import './src/components/index'`.
 
 Progress and meter updates are silent by default. After an explicit user request, dispatch `new Event('announce')` on `ag-progress` or `ag-meter` to report the current value visually and audibly. The demo uses a step button for progress and a read button for the meter; it does not start a background task or upload any files.
 

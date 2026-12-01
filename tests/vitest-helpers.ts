@@ -9,6 +9,16 @@ import '../src/style.css';
 
 export const wcagTags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'wcag2aaa', 'best-practice'];
 
+export function querySelectorAllDeep<T extends Element = HTMLElement>(root: ParentNode, selector: string): T[] {
+  const results = [...root.querySelectorAll<T>(selector)];
+  for (const el of root.querySelectorAll('*')) {
+    if (el.shadowRoot) {
+      results.push(...querySelectorAllDeep<T>(el.shadowRoot, selector));
+    }
+  }
+  return results;
+}
+
 export function mountPage(slug?: string) {
   localStorage.clear();
   theme.reset();
@@ -21,11 +31,10 @@ export function mountPage(slug?: string) {
   } else {
     delete document.body.dataset.component;
   }
-  document.body.innerHTML = `<a class="skip-link" href="#playground">${slug ? 'Skip to component' : 'Skip to components'}</a><div id="app"></div>`;
-  const app = document.querySelector<HTMLDivElement>('#app')!;
-  const rendered = renderApp(app, slug);
+  document.body.innerHTML = '';
+  const rendered = renderApp(document.body, slug);
   return {
-    app,
+    app: document.body,
     dispose: () => {
       rendered.dispose();
       document.body.innerHTML = '';
@@ -65,7 +74,10 @@ export async function runAxe(context: Element | Document = document) {
 }
 
 export function assertTargetSizes(root: ParentNode = document) {
-  const controls = [...root.querySelectorAll<HTMLElement>('a[href], button, input, textarea, select, summary, ui-checkbox, ui-radio, ui-switch, ui-select-item')];
+  const controls = querySelectorAllDeep<HTMLElement>(
+    root,
+    'a[href], button, input, textarea, select, summary, ui-checkbox, ui-radio, ui-switch, ui-select-item',
+  );
   const failures = controls.flatMap(el => {
     if (el.matches(':disabled') || el.closest('[hidden], [aria-hidden="true"]')) return [];
     const style = getComputedStyle(el);
@@ -84,9 +96,9 @@ export function assertTargetSizes(root: ParentNode = document) {
 }
 
 export function assertLandmarks() {
-  const headers = [...document.querySelectorAll('header')];
+  const headers = [...document.querySelectorAll('header')].filter(el => !el.closest('article, aside, main, nav, section'));
   const mains = [...document.querySelectorAll('main')];
-  const footers = [...document.querySelectorAll('footer')];
+  const footers = [...document.querySelectorAll('footer')].filter(el => !el.closest('article, aside, main, nav, section'));
   expect(headers).toHaveLength(1);
   expect(mains).toHaveLength(1);
   expect(footers).toHaveLength(1);
@@ -98,6 +110,11 @@ export function assertLandmarks() {
   for (const nav of navs) {
     const label = nav.getAttribute('aria-label')?.trim() || nav.getAttribute('aria-labelledby')?.trim();
     expect(label, 'Every <nav> landmark must have an accessible name').toBeTruthy();
+  }
+
+  for (const form of document.querySelectorAll('form')) {
+    const label = form.getAttribute('aria-label')?.trim() || form.getAttribute('aria-labelledby')?.trim();
+    expect(label, 'Every <form> landmark should have an accessible name').toBeTruthy();
   }
 }
 
@@ -121,26 +138,61 @@ export function assertHeadingHierarchy() {
 }
 
 export function assertUniqueIdsAndValidAriaRefs() {
-  const ids = [...document.querySelectorAll('[id]')].map(el => el.id);
-  const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
-  expect(duplicates).toEqual([]);
+  const roots: Array<Document | ShadowRoot> = [document];
+  for (const el of querySelectorAllDeep(document, '*')) {
+    if (el.shadowRoot) roots.push(el.shadowRoot);
+  }
 
-  for (const attr of ['aria-labelledby', 'aria-describedby', 'aria-controls'] as const) {
-    for (const el of document.querySelectorAll<HTMLElement>(`[${attr}]`)) {
-      if (el.closest('[hidden]')) continue;
-      const refs = (el.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
+  for (const root of roots) {
+    const ids = [...root.querySelectorAll('[id]')].map(el => el.id);
+    const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+    expect(duplicates).toEqual([]);
+
+    for (const attr of ['aria-labelledby', 'aria-describedby', 'aria-controls'] as const) {
+      for (const el of root.querySelectorAll<HTMLElement>(`[${attr}]`)) {
+        if (el.closest('[hidden]')) continue;
+        const refs = (el.getAttribute(attr) || '').split(/\s+/).filter(Boolean);
+        for (const ref of refs) {
+          expect(root.getElementById(ref), `${el.tagName} ${attr}="${ref}" must point to an existing element in its root`).not.toBeNull();
+        }
+      }
+    }
+
+    for (const label of root.querySelectorAll<HTMLLabelElement>('label[for]')) {
+      const targetId = label.getAttribute('for');
+      if (targetId) {
+        expect(root.getElementById(targetId), `label[for="${targetId}"] must point to an existing element in its root`).not.toBeNull();
+      }
+    }
+
+    for (const output of root.querySelectorAll<HTMLOutputElement>('output[for]')) {
+      const refs = (output.getAttribute('for') || '').split(/\s+/).filter(Boolean);
       for (const ref of refs) {
-        expect(document.getElementById(ref), `${el.tagName} ${attr}="${ref}" must point to an existing element`).not.toBeNull();
+        expect(root.getElementById(ref), `output[for="${ref}"] must point to an existing element in its root`).not.toBeNull();
       }
     }
   }
+}
 
-  for (const label of document.querySelectorAll<HTMLLabelElement>('label[for]')) {
-    const targetId = label.getAttribute('for');
-    if (targetId) {
-      expect(document.getElementById(targetId), `label[for="${targetId}"] must point to an existing element`).not.toBeNull();
-    }
+export function assertSemanticMarkup() {
+  expect(querySelectorAllDeep(document, 'div'), 'No unnecessary <div> elements allowed').toHaveLength(0);
+  expect(querySelectorAllDeep(document, 'i'), 'No decorative <i> elements allowed').toHaveLength(0);
+  expect(document.getElementById('app')).toBeNull();
+
+  for (const labelWrapper of querySelectorAllDeep(document, 'ui-field-label, ui-select-label')) {
+    expect(labelWrapper.hasAttribute('as-child'), `${labelWrapper.tagName} must use as-child`).toBe(true);
+    expect(labelWrapper.querySelector(':scope > label'), `${labelWrapper.tagName} must wrap a native <label>`).not.toBeNull();
   }
+
+  for (const nav of document.querySelectorAll('nav')) {
+    expect(nav.querySelector('ul, ol'), '<nav> should contain a semantic list').not.toBeNull();
+  }
+
+  const summaries = [...document.querySelectorAll('summary')].filter(
+    el => !el.closest('[hidden]') && getComputedStyle(el).display !== 'none',
+  );
+  const summaryNames = summaries.map(el => el.textContent?.trim() || '');
+  expect(new Set(summaryNames).size).toBe(summaryNames.length);
 }
 
 export function injectTestStyle(css: string) {

@@ -4,6 +4,7 @@ import { componentPages } from '../src/pages';
 import {
   assertHeadingHierarchy,
   assertLandmarks,
+  assertSemanticMarkup,
   assertTargetSizes,
   assertUniqueIdsAndValidAriaRefs,
   injectTestStyle,
@@ -33,10 +34,13 @@ describe('Index page accessibility and inclusion', () => {
     expect([...document.querySelectorAll('.widget-card h3')].map(el => el.textContent?.trim())).toEqual(
       componentPages.map(page => page.title),
     );
-    expect(document.querySelectorAll('.card-code summary')).toHaveLength(componentPages.length);
+    expect([...document.querySelectorAll('.card-code summary')].map(el => el.textContent?.trim())).toEqual(
+      componentPages.map(page => `${page.title} code example`),
+    );
     assertLandmarks();
     assertHeadingHierarchy();
     assertUniqueIdsAndValidAriaRefs();
+    assertSemanticMarkup();
     assertTargetSizes();
     await runAxe();
 
@@ -93,6 +97,7 @@ describe.each(componentPages)('$title page ($slug) accessibility, inclusion, and
     assertLandmarks();
     assertHeadingHierarchy();
     assertUniqueIdsAndValidAriaRefs();
+    assertSemanticMarkup();
     assertTargetSizes();
     await runAxe();
 

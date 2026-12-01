@@ -18,27 +18,32 @@ test('index supports enhanced contrast, generous touch targets, scalable inputs 
   expect(reading.viewport).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=/i);
   expect(reading.inputSizes.every(size => size >= 16)).toBe(true);
   expect(reading.width).toBeLessThanOrEqual(reading.viewportWidth);
-  const touchAction = await page.locator('ui-slider-control').evaluate(el => getComputedStyle(el).touchAction);
-  expect(touchAction).toContain('pinch-zoom');
-  expect(touchAction).toContain('pan-y');
+  const touchActions = await page.locator('ui-slider-control').evaluateAll(els =>
+    els.map(el => getComputedStyle(el).touchAction),
+  );
+  expect(touchActions.length).toBeGreaterThanOrEqual(2);
+  for (const touchAction of touchActions) {
+    expect(touchAction).toContain('pinch-zoom');
+    expect(touchAction).toContain('pan-y');
+  }
 });
 
 test('touch alternatives operate the slider, labels, switch and popup without a drag gesture', async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'Increase intensity' }).tap();
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).tap();
   await expect(page.locator('ag-slider output')).toHaveText('51%');
-  await page.getByRole('button', { name: 'Decrease intensity' }).tap();
+  await page.getByRole('button', { name: 'Decrease audio output intensity' }).tap();
   await expect(page.locator('ag-slider output')).toHaveText('50%');
   const label = page.locator('ag-checkbox label');
   await label.tap({ position: { x: 60, y: 40 } });
   await expect(page.getByRole('checkbox')).toBeChecked();
   await page.locator('ag-switch label').tap();
   await expect(page.getByRole('switch')).toBeChecked();
-  await page.getByRole('combobox', { name: 'Your pace' }).tap();
-  await expect(page.getByRole('option', { name: 'Full speed ahead' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Feedback animation pace' }).tap();
+  await expect(page.getByRole('option', { name: 'Brisk (fast response)' })).toBeVisible();
   await assertEnhancedTargets(page);
-  await page.getByRole('option', { name: 'Full speed ahead' }).tap();
-  await expect(page.locator('ag-select [data-feedback]')).toHaveText('Full speed ahead selected');
+  await page.getByRole('option', { name: 'Brisk (fast response)' }).tap();
+  await expect(page.locator('ag-select [data-feedback]')).toHaveText('Brisk (fast response) selected');
 });
 
 test('all pages reflow with doubled root text and expanded spacing', async ({ page }) => {
@@ -82,7 +87,7 @@ test('touch audio opt-in, mute and visual fallback match WebKit capabilities', a
     test.info().annotations.push({ type: 'coverage-limit', description: 'This WebKit build has no Web Audio API. Only its unavailable-audio fallback is exercised; macOS CI requires the synthesis branch.' });
     await page.getByRole('button', { name: 'Sound cues', exact: true }).tap();
     await expect(page.locator('#audio-status')).toContainText('unavailable');
-    await page.getByRole('button', { name: 'Increase intensity' }).tap();
+    await page.getByRole('button', { name: 'Increase audio output intensity' }).tap();
     await expect(page.locator('ag-slider output')).toHaveText('51%');
     await page.getByRole('button', { name: 'Sound cues', exact: true }).tap();
     await expect(page.getByRole('button', { name: 'Sound cues', exact: true })).toHaveAttribute('aria-pressed', 'false');
@@ -96,7 +101,7 @@ test('touch audio opt-in, mute and visual fallback match WebKit capabilities', a
       return original.call(this);
     };
   });
-  await page.getByRole('button', { name: 'Increase intensity' }).tap();
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).tap();
   expect(await page.evaluate(() => (window as any).createdOscillators)).toBe(0);
   const toggle = page.getByRole('button', { name: 'Sound cues', exact: true });
   await toggle.tap();
@@ -104,7 +109,7 @@ test('touch audio opt-in, mute and visual fallback match WebKit capabilities', a
   await expect(page.locator('#audio-status')).not.toContainText('unavailable');
   await toggle.tap();
   const mutedCount = await page.evaluate(() => (window as any).createdOscillators);
-  await page.getByRole('button', { name: 'Increase intensity' }).tap();
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).tap();
   await expect(page.locator('ag-slider output')).toHaveText('52%');
   expect(await page.evaluate(() => (window as any).createdOscillators)).toBe(mutedCount);
 });

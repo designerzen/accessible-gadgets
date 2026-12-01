@@ -14,7 +14,7 @@ export interface AccessibilityBreakdown {
 export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdown> = {
   slider: {
     summary:
-      'Range adjustments support continuous dragging alongside discrete keyboard steps and dedicated minus/plus buttons without requiring fine motor drag gestures.',
+      'Encapsulated inside Shadow DOM with constructed stylesheets so host CSS cannot collapse layout, supporting continuous drag, keyboard steps, and dedicated step buttons.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.11 Non-text Contrast',
@@ -26,22 +26,22 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'The inner native range input exposes the slider role, accessible label, description, min/max bounds, and localized formatted value through aria-valuetext.',
-      'The visible <output> uses aria-live="off" so screen readers announce the slider control directly during keyboard or drag changes without duplicate speech.',
-      'Activating the minus or plus step buttons announces the updated formatted value through a dedicated polite live region.',
+      'Wraps a native `<label>` inside `<ui-field-label as-child>` and a native `<p>` inside `<ui-field-description as-child>`, binding both to the range input and `<ui-slider>`.',
+      'The visible `<output for>` links explicitly to the range input ID and uses `aria-live="off"` so screen readers announce the slider directly without duplicate speech.',
+      'Form-associated `ElementInternals` preserves `FormData` submission, `form.reset()`, `read-only`, and `disabled` across the Shadow DOM boundary.',
     ],
     keyboardMotor: [
       'Arrow keys adjust by one step, Page Up/Down or Shift + arrows move larger steps, and Home/End jump to the minimum and maximum bounds.',
-      'Step buttons provide single-tap alternatives to dragging (WCAG 2.5.7) and remain focusable with aria-disabled="true" at bounds so keyboard focus never drops.',
-      'The thumb hit box and both step buttons enforce at least a 44×44 CSS-pixel activation target while preserving touch-action: pan-y pinch-zoom.',
+      'Step buttons provide single-tap alternatives to dragging (WCAG 2.5.7) and remain focusable with `aria-disabled="true"` at bounds so keyboard focus never drops.',
+      'Shadow DOM CSS Grid isolates track and step-button geometry while enforcing >= 44×44 CSS-pixel targets and `touch-action: pan-y pinch-zoom`.',
     ],
     visualSensory: [
-      'Visible focus outlines (>= 3px) wrap the thumb via :has(:focus-visible), and high-contrast track borders convey the full scale in light, dark, and forced-colors modes.',
-      'Tonal audio ticks scale smoothly from 220 Hz to 880 Hz (only when sound is opted in), while the visible output and filled indicator remain primary.',
+      'Visible focus outlines (>= 3px) wrap the thumb via `:has(:focus-visible)`, and high-contrast track borders convey the full scale in light, dark, and forced-colors modes.',
+      'Tonal audio ticks scale smoothly from 220 Hz to 880 Hz (only when sound is opted in), while the visible `<output>` and filled indicator remain primary.',
       'Reduced-motion settings cancel visual feedback pulse animations.',
     ],
     cognitivePlatform: [
-      'Values format with Intl.NumberFormat for user locale conventions while submitting plain numeric values in FormData and restoring defaults on form reset.',
+      'Values format with `Intl.NumberFormat` for user locale conventions while submitting plain numeric values in `FormData` and restoring defaults on form reset.',
       'Read-only prevents value changes while keeping the control focusable and submittable; disabled excludes it from tab order and form submission.',
       'Manual check needed: verify VoiceOver adjustable-control swipe gestures and NVDA/JAWS slider announcements on real hardware.',
     ],
@@ -59,16 +59,16 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Wraps a real <button type="button"> so assistive technology exposes a native button role and concise accessible name without decorative icon text (aria-hidden="true").',
+      'Wraps a real `<button type="button">` with a descriptive action label ("Save notification settings") and CSS decorative arrow (`content: \'↗\' / \'\'`) excluded from the accessibility tree.',
       'Repeated presses increment the status count ("Activated", "Activated (2)") so polite live regions re-announce consecutive activations rather than suppressing identical strings.',
     ],
     keyboardMotor: [
       'Responds identically to pointer click, Space, and Enter keys without requiring pointer precision.',
-      'Enforces a minimum 44×44 CSS-pixel hit target with clear hover and focus-visible boundaries.',
+      'Enforces a minimum 44×44 CSS-pixel hit target with encapsulated `@layer ag-components` hover and focus-visible boundaries.',
     ],
     visualSensory: [
-      'Uses high-contrast accent/on-accent monochrome tokens in both light and dark color schemes and preserves system Highlight styling in forced-colors mode.',
-      'Soft click synthesis is opt-in and paired with a status pulse that respects prefers-reduced-motion.',
+      'Uses high-contrast accent/on-accent tokens in both light and dark color schemes and preserves system button styling in forced-colors mode.',
+      'Soft click synthesis is opt-in and paired with a status pulse that respects `prefers-reduced-motion`.',
     ],
     cognitivePlatform: [
       'Keeps visible button text aligned with the accessible name for speech-control users (WCAG 2.5.3).',
@@ -78,7 +78,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   checkbox: {
     summary:
-      'Supports checked, unchecked, and indeterminate states with an enlarged enclosing label hit area, keyboard Space toggling, and clear status confirmation.',
+      'Supports checked, unchecked, and indeterminate states with an enclosing native `<label>`, linked `<p>` description via `<ui-field>`, and clear status confirmation.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.1 Use of Color',
@@ -89,9 +89,9 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'UI SDK exposes the checkbox role and checked/mixed state (`aria-checked="true"`, `"false"`, or `"mixed"`) via ElementInternals.',
-      'The enclosing `<label>` names the checkbox programmatically; the decorative checkmark indicator is hidden with aria-hidden="true".',
-      'Status updates announce "Selected", "Not selected", or "Partially selected" in a polite status region.',
+      'UI SDK exposes the checkbox role and checked/mixed state (`aria-checked="true"`, `"false"`, or `"mixed"`) via `ElementInternals`.',
+      'The enclosing `<label>` names the checkbox programmatically while `<ui-field-description as-child><p>` binds explanatory context through `aria-describedby`.',
+      'Status updates announce "Selected", "Not selected", or "Partially selected" in a polite status paragraph.',
     ],
     keyboardMotor: [
       'Tab reaches the checkbox and Space toggles its state; Enter does not accidentally toggle checkboxes inside forms.',
@@ -102,14 +102,14 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Distinct rising/falling audio tones distinguish on, off, and mixed transitions when audio is enabled.',
     ],
     cognitivePlatform: [
-      'Avoids negative phrasing in labels so checked vs. unchecked meaning stays unambiguous.',
-      'Participates directly in native FormData and form reset without hidden proxy inputs.',
+      'Uses clear affirmative phrasing ("Receive weekly accessibility release notes") paired with plain-language cadence guidance.',
+      'Participates directly in native `FormData` and form reset without hidden proxy inputs.',
       'Manual check needed: confirm mixed/indeterminate state announcements across VoiceOver, NVDA, and TalkBack.',
     ],
   },
   switch: {
     summary:
-      'Represents an immediate binary on/off setting with high-contrast thumb borders, RTL-aware thumb travel, and synchronized visual and audio state cues.',
+      'Represents an immediate binary on/off setting with an enclosing `<label>`, descriptive `<p>` help text, high-contrast thumb borders, and RTL-aware thumb travel.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.1 Use of Color',
@@ -120,8 +120,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Exposes `role="switch"` and `aria-checked="true" | "false"` while keeping the setting label stable in both states.',
-      'A polite status region explicitly reports "On" or "Off" alongside the visual toggle state.',
+      'Exposes `role="switch"` and `aria-checked="true" | "false"` named by its `<label>` and described by `<ui-field-description as-child><p>`.',
+      'A polite status paragraph explicitly reports "On" or "Off" alongside the visual toggle state.',
     ],
     keyboardMotor: [
       'Focusable via Tab and toggled with Space; Enter submits an enclosing form without accidentally flipping the switch.',
@@ -140,7 +140,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   radio: {
     summary:
-      'Implements the WAI-ARIA radio group pattern with a single Tab stop, roving arrow-key navigation, and pitch-mapped positional cues.',
+      'Implements the WAI-ARIA radio group pattern inside a native `<fieldset>` and `<legend>` with linked `<p>` instructions, single Tab stop, and roving arrows.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.11 Non-text Contrast',
@@ -151,8 +151,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      '`ui-field` connects `<ui-field-label>` to `<ui-radio-group>` (`role="radiogroup"`) via `aria-labelledby`, while each `<label>` names its `ui-radio` (`role="radio"`).',
-      'Selection changes announce the chosen option name ("Daily selected") or "No selection" in the status region.',
+      '`<ui-field-set>` wraps a native `<fieldset>` and `<legend>` ("Email digest frequency"), connecting `<ui-radio-group>` (`role="radiogroup"`) via `aria-labelledby` and `aria-describedby`.',
+      'Each `<label>` names its `ui-radio` (`role="radio"`), and selection changes announce the chosen option ("Daily selected") or "No selection".',
     ],
     keyboardMotor: [
       'Provides a single Tab stop for the whole group onto the checked (or first enabled) option.',
@@ -170,7 +170,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   select: {
     summary:
-      'Follows the WAI-ARIA combobox-and-listbox pattern with full keyboard navigation, Escape focus return, visual checkmark indicators, and clean status announcements.',
+      'Follows the WAI-ARIA combobox-and-listbox pattern with a native `<label>` via `as-child`, `<p>` guidance, Escape focus return, and clean status announcements.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.1 Use of Color',
@@ -181,8 +181,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.2 Name, Role, Value',
     ],
     semantics: [
-      'The trigger button exposes `role="combobox"`, `aria-expanded`, `aria-controls`, and its field label; options expose `role="option"` inside a `listbox`.',
-      'Decorative checkmarks (`ui-select-item-indicator`) use `aria-hidden="true"`, and selection text reads from `<ui-select-item-text>` so checkmarks never leak into screen reader speech.',
+      '`<ui-select-label as-child><label>` names the `role="combobox"` trigger (`aria-expanded`, `aria-controls`) while `aria-describedby` links explanatory help text.',
+      'Decorative checkmarks (`ui-select-item-indicator`) use `aria-hidden="true"`, and selection text reads from `<ui-select-item-text>` so marks never leak into speech.',
     ],
     keyboardMotor: [
       'Enter, Space, or Arrow keys open the popup; Arrow Up/Down and Home/End move highlight; Enter commits; Escape dismisses the popup and returns focus to the trigger.',
@@ -200,7 +200,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   input: {
     summary:
-      'Preserves native text editing and browser autofill while linking persistent validation errors and acceptance feedback directly to the input.',
+      'Preserves native text editing and browser autofill with an explicit `<label for>`, descriptive `<p>` instructions, and persistent validation linkage.',
     criteria: [
       '1.3.5 Identify Input Purpose',
       '1.4.1 Use of Color',
@@ -211,7 +211,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      '`ui-field` binds the visible `<ui-field-label>` to `<input>`, and `<ag-input>` links `[data-feedback]` via `aria-describedby` so validation status stays readable on refocus.',
+      '`<ui-field-label as-child><label for="field-display-name">` binds the label natively, while `<ui-field-description as-child><p>` and `[data-feedback]` link via `aria-describedby`.',
       '`aria-invalid="true"` is applied only when validation fails and removed once corrected; Tabbing past an untouched optional field avoids false alerts.',
     ],
     keyboardMotor: [
@@ -224,44 +224,46 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Confirmation and error cues play only on commit or validation failure, never on every keystroke.',
     ],
     cognitivePlatform: [
-      'Includes semantic `autocomplete="nickname"` (WCAG 1.3.5) and clear non-jargon labels and placeholders.',
+      'Includes semantic `autocomplete="nickname"` (WCAG 1.3.5) and clear non-jargon labels, guidance, and example placeholders.',
       'Placeholder text maintains full opacity (`--ag-text-muted`) and never replaces the persistent visible label.',
       'Manual check needed: verify browser validation message announcement timing across NVDA, JAWS, and VoiceOver.',
     ],
   },
   number: {
     summary:
-      'Combines direct numeric typing with step buttons and arrow keys, clamping out-of-range commits while preserving 44×44 touch targets.',
+      'Exposes explicit `role="spinbutton"` semantics with `aria-valuemin`/`max`/`now`, native `<label for>`, `<p>` instructions, 44px step buttons, and an optional Shadow DOM range slider (`slider` attribute).',
     criteria: [
       '1.4.11 Non-text Contrast',
       '2.1.1 Keyboard',
       '2.5.5 Target Size (AAA)',
+      '2.5.7 Dragging Movements',
       '3.3.1 Error Identification',
       '3.3.2 Labels or Instructions',
       '4.1.2 Name, Role, Value',
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Exposes the field label ("Quantity") and numeric state while decrement and increment buttons use explicit `aria-label` values ("Decrease quantity", "Increase quantity") with `aria-hidden="true"` glyphs.',
-      'Dynamic status messages derive the field name from the label and announce the committed value or "No value".',
+      'Exposes `role="spinbutton"`, `aria-valuemin`, `aria-valuemax`, and synchronized `aria-valuenow` alongside a native `<label for="field-quantity">` ("Ticket quantity").',
+      'When `slider` is enabled on `<ag-number>`, an encapsulated open Shadow DOM `role="slider"` track labeled `"Ticket quantity"` stays synchronized without duplicating form submission.',
+      'Decrement and increment buttons use explicit `aria-label` values ("Decrease ticket quantity", "Increase ticket quantity") with `aria-hidden="true"` glyphs.',
     ],
     keyboardMotor: [
-      'ArrowUp/ArrowDown step by 1, Shift + arrows or Page Up/Down take larger steps, Home/End jump to min/max bounds, and Enter commits typed input.',
-      'Decrement and increment buttons keep a fixed 44×46px minimum target size without shrinking on narrow mobile screens.',
+      'ArrowUp/ArrowDown step by 1 on the spinbutton, Home/End jump to min/max bounds, Enter commits typed input, and the optional range slider supports Arrow keys, Home/End, Page Up/Down, and pointer/touch track presses.',
+      'Decrement/increment buttons keep a fixed 44×46px minimum target size without shrinking, and the optional slider thumb provides a 44×44px target with `touch-action: pan-y pinch-zoom`.',
     ],
     visualSensory: [
-      'Tabular numerals (`font-variant-numeric: tabular-nums`) stop digits from jumping horizontally as numbers change.',
-      'Step tones rise in pitch across the 1–10 range when audio cues are enabled.',
+      'Tabular numerals (`font-variant-numeric: tabular-nums`) stop digits from jumping horizontally as numbers change, and slider track styles stay isolated in Shadow DOM.',
+      'Step and slider changes share a single status live region and play one pitch-mapped tone across the 1–10 range when audio cues are enabled.',
     ],
     cognitivePlatform: [
-      'Typed values outside `[1, 10]` clamp cleanly on commit, and step buttons disable at bounds so users receive immediate guardrail feedback.',
-      'Supports locale-aware decimal formatting and submits plain numeric values in forms.',
-      'Manual check needed: verify mobile virtual numeric keypad behavior and VoiceOver announcements on iOS/Android.',
+      'Typed values outside `[1, 10]` clamp cleanly on commit, step buttons disable at bounds, and users can freely choose typing, step buttons, or the optional range slider.',
+      'Supports locale-aware decimal formatting and submits a single plain numeric value in forms.',
+      'Manual check needed: verify mobile virtual numeric keypad behavior and VoiceOver announcements on iOS/Android with the range slider both shown and hidden.',
     ],
   },
   textarea: {
     summary:
-      'Displays a real-time visible character count for sighted users while suppressing per-keystroke speech spam in favor of blur and capacity-threshold announcements.',
+      'Pairs a native `<label for>` and `<p>` instructions with a visible character counter kept quiet per keystroke while announcing thresholds and blur totals.',
     criteria: [
       '1.4.10 Reflow',
       '1.4.12 Text Spacing',
@@ -271,8 +273,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'The visible character counter uses `aria-live="off"` and is linked to `<textarea>` via `aria-describedby` so screen reader users hear the 200-character budget upon focus without interruption while typing.',
-      'A separate off-screen polite status region announces only when 20 characters remain, at the 200-character limit, or when leaving the field.',
+      'Both `<ui-field-description as-child><p>` and the visible `aria-live="off"` character counter connect to `<textarea>` via `aria-describedby`.',
+      'A separate off-screen polite status `<p>` announces only when 20 characters remain, at the 200-character limit, or when leaving the field.',
     ],
     keyboardMotor: [
       'Enter inserts a new line cleanly without prematurely submitting forms; vertical resize remains available via pointer or keyboard settings.',
@@ -290,7 +292,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   password: {
     summary:
-      'Keeps the visibility toggle name stable (`Show password` + `aria-pressed`) so screen readers never announce confusing double negatives, and never leaks password characters.',
+      'Keeps the visibility toggle name stable (`Show account password` + `aria-pressed`), binds native `<label for>` and `<p>` guidance, and never leaks secrets.',
     criteria: [
       '2.1.1 Keyboard',
       '2.4.7 Focus Visible',
@@ -301,9 +303,9 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'The toggle button keeps a constant accessible name ("Show password") and visible label ("Show") while `@ui-sdk/core` updates `aria-pressed="false" | "true"` and `aria-controls`.',
+      'The toggle button keeps a constant accessible name ("Show account password") and visible label ("Show") while `@ui-sdk/core` updates `aria-pressed="false" | "true"` and `aria-controls`.',
       'Status updates announce only "Password visible" or "Password hidden" and never copy password characters into status text or audio.',
-      'A dedicated polite status note surfaces "Caps Lock is on" whenever `data-capslock` is active.',
+      'A dedicated polite status paragraph surfaces "Caps Lock is on" whenever `data-capslock` is active.',
     ],
     keyboardMotor: [
       'Tab moves from the password input to the toggle button; Space or Enter activates the toggle without stealing form submission from Enter inside the input.',
@@ -316,12 +318,12 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
     cognitivePlatform: [
       'Uses `autocomplete="new-password"` for password managers and disables spellcheck/autocorrect/autocapitalize even while visible.',
       'Automatically re-masks the password on form submit, form reset, and pagehide so sensitive values are not left exposed.',
-      'Manual check needed: test toggle state speech ("Show password, toggle button, pressed") and Caps Lock notices in NVDA and VoiceOver.',
+      'Manual check needed: test toggle state speech and Caps Lock notices in NVDA and VoiceOver.',
     ],
   },
   file: {
     summary:
-      'Pairs a keyboard-accessible file picker button and constraint hint with a drag-and-drop zone, single-Tab-stop file list, and actionable rejection reasons.',
+      'Pairs a native field `<label>`, keyboard-accessible picker button, and constraint hint with a drag-and-drop zone, single-Tab-stop file list, and actionable errors.',
     criteria: [
       '1.3.1 Info & Relationships',
       '2.1.1 Keyboard',
@@ -333,8 +335,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'The "Choose a file" trigger is linked to the "Text files, up to 1 MB" constraint via `aria-describedby`; the hidden native `<input type="file">` stays out of the tab and accessibility trees.',
-      'Suppresses duplicate internal SDK announcements so `[data-feedback]` acts as the single authoritative polite status source; each remove button dynamically includes the filename (e.g., "Remove hello.txt").',
+      'The "Choose text file" trigger is labeled alongside `<ui-field-label as-child><label>` and linked to the constraint `<p id="ag-file-hint">` via `aria-describedby`.',
+      'Suppresses duplicate internal SDK announcements so `[data-feedback]` acts as the single authoritative polite status source; each remove button dynamically includes the filename.',
     ],
     keyboardMotor: [
       'Provides a full button-triggered system file picker alongside drag-and-drop and clipboard paste so no dragging gesture is required.',
@@ -352,7 +354,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   details: {
     summary:
-      'Implements the WAI-ARIA disclosure pattern with synchronized `aria-expanded` / `aria-controls`, inert collapsed content, and focusable trigger styling.',
+      'Implements the WAI-ARIA disclosure pattern with synchronized `aria-expanded` / `aria-controls`, inert collapsed content, and CSS-only indicator rotation.',
     criteria: [
       '1.3.1 Info & Relationships',
       '2.1.1 Keyboard',
@@ -362,7 +364,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'The trigger `<button>` exposes `aria-expanded="false" | "true"` and `aria-controls` referencing `<ui-collapsible-panel>`.',
+      'The trigger `<button>` exposes `aria-expanded="false" | "true"` and `aria-controls` referencing `<ui-collapsible-panel keep-mounted>` at all times.',
       'Closed panels use the `hidden` attribute so screen readers and Tab navigation skip collapsed content completely.',
     ],
     keyboardMotor: [
@@ -370,17 +372,17 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Full-width trigger button exceeds the 44×44 CSS-pixel minimum height.',
     ],
     visualSensory: [
-      'The `+` icon rotates to `×` on expansion (`aria-hidden="true"`), backed by explicit "Details expanded" / "Details collapsed" status text.',
+      'The CSS pseudo-element `+` icon rotates to `×` on expansion without adding extra `<span>` nodes, backed by explicit status text.',
       'Transition animations respect `prefers-reduced-motion: reduce`.',
     ],
     cognitivePlatform: [
-      'Keeps heading/summary text concise so users can decide whether to reveal extra explanation without cluttering the page.',
+      'Keeps summary text concise and descriptive so users can decide whether to reveal extra explanation without cluttering the page.',
       'Manual check needed: confirm expanded state announcements and reading order in screen readers.',
     ],
   },
   progress: {
     summary:
-      'Exposes task completion with the `progressbar` role and avoids unsolicited noise by speaking only after explicit user-initiated updates.',
+      'Exposes task completion with the `progressbar` role, semantic `<p>` label, `<menu>` toolbar, and explicit user-initiated announcements.',
     criteria: [
       '1.4.1 Use of Color',
       '1.4.11 Non-text Contrast',
@@ -390,12 +392,12 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Exposes `role="progressbar"`, accessible label ("Demo task"), `aria-valuemin`, `aria-valuemax`, and clamped `aria-valuenow` (or omitted for indeterminate state).',
-      'The visible percentage readout is hidden from screen readers by UI SDK to avoid reading the value twice alongside `aria-valuenow`.',
+      'Exposes `role="progressbar"`, semantic `<ui-progress-label as-child><p>` ("Document export progress"), `aria-valuemin`, `aria-valuemax`, and clamped `aria-valuenow`.',
+      'Action controls sit inside a semantic `<menu class="inline-actions">` toolbar; the percentage readout stays hidden from screen readers to avoid duplicate speech.',
     ],
     keyboardMotor: [
-      '"Advance 25%" and "Reset" buttons meet 44×44 CSS-pixel targets and operate via pointer, Enter, or Space.',
-      'At 100%, "Advance 25%" sets `aria-disabled="true"` rather than native `disabled` so keyboard focus does not vanish abruptly.',
+      '"Advance export 25%" and "Reset export progress" buttons meet 44×44 CSS-pixel targets and operate via pointer, Enter, or Space.',
+      'At 100%, "Advance export 25%" sets `aria-disabled="true"` rather than native `disabled` so keyboard focus does not vanish abruptly.',
     ],
     visualSensory: [
       'Track border (`1px solid var(--ag-control-border)`) clearly frames the empty 0% bar as well as the filled indicator in light, dark, and forced-colors modes.',
@@ -408,7 +410,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   meter: {
     summary:
-      'Uses the semantic `meter` role for static measurements within a known range, with an explicit on-demand read control that mutates live status text cleanly.',
+      'Uses the semantic `meter` role with `low`/`high`/`optimum` thresholds, semantic `<p>` label, and an explicit on-demand level announcement button.',
     criteria: [
       '1.4.1 Use of Color',
       '1.4.11 Non-text Contrast',
@@ -418,11 +420,11 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Exposes `role="meter"`, `aria-label`/`aria-labelledby` ("Storage used"), `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` (65).',
-      'Initial status prompts "Activate button to announce level" so activating "Read current level" mutates the live region to "65% used" and triggers a reliable announcement.',
+      'Exposes `role="meter"`, `<ui-meter-label as-child><p>` ("Cloud storage used"), `aria-valuemin`, `aria-valuemax`, and `aria-valuenow` (65).',
+      'Initial status prompts "Activate button to announce storage level" so activating "Announce storage level" mutates the live status to "65% used".',
     ],
     keyboardMotor: [
-      'The "Read current level" button provides a >= 44×44px target operated via pointer, Enter, or Space.',
+      'The "Announce storage level" button provides a >= 44×44px target operated via pointer, Enter, or Space.',
     ],
     visualSensory: [
       'Both numeric readout ("65%") and bordered visual gauge track communicate the measurement without relying on color thresholds.',
@@ -446,7 +448,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
     ],
     semantics: [
       'Uses a native `<a>` element with an `href` so browsers expose link role, context menus, open-in-new-tab, and Enter activation.',
-      'Decorative arrow glyph uses `aria-hidden="true"`, keeping the accessible link name clean ("Back to the slider").',
+      'Decorative arrow glyph is rendered via CSS (`content: \'↗\' / \'\'`), keeping the accessible link name clean ("Jump to Slider example" / "Open Slider test page").',
     ],
     keyboardMotor: [
       'Meets the 44×44 CSS-pixel minimum hit target height/width and activates on Enter without requiring a pointer.',
@@ -463,7 +465,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   'date-time': {
     summary:
-      'Pairs native `<input type="date">` and `<input type="time">` controls with persistent field labels, validation linkage, and commitment announcements.',
+      'Groups native `<input type="date">` and `<input type="time">` inside `<fieldset><legend>` with explicit `<label for>`, `<p>` instructions, and validation feedback.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.10 Reflow',
@@ -474,12 +476,12 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Each native picker retains its platform segment spinbuttons/pickers, explicit label ("Choose a date", "Choose a time"), and `aria-describedby` link to its status region.',
+      '`<ui-field-set>` wraps `<fieldset><legend>Appointment schedule</legend>` around both inputs, each with `<label for>`, `<p>` description, and `aria-describedby`.',
       'Status updates report "Value accepted" or "Ready for input" when cleared without interrupting segment-by-segment typing.',
     ],
     keyboardMotor: [
       'Supports keyboard segment entry, Up/Down stepping, and native picker launch while meeting >= 44px height.',
-      'Grid layout collapses from 2 columns to 1 column on narrow screens (`<= 420px`) to prevent cramping or overflow.',
+      'Grid layout collapses from 2 columns to 1 column on narrow screens (`<= 480px`) to prevent cramping or overflow.',
     ],
     visualSensory: [
       'Respects system color scheme and forced-colors styling inside native browser pickers while maintaining >= 16px input text.',
@@ -492,7 +494,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   color: {
     summary:
-      'Augments `<input type="color">` with an explicit live hexadecimal text readout so color values never depend solely on visual swatch perception.',
+      'Augments `<input type="color">` with `<label for>`, `<p>` guidance, and an explicit `<output for aria-live="off">` hexadecimal readout.',
     criteria: [
       '1.3.1 Info & Relationships',
       '1.4.1 Use of Color',
@@ -503,15 +505,15 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Keeps the native `<input type="color">` labeled as "Accent color" and associates validation/acceptance status via `aria-describedby`.',
-      'Displays a companion `<output>` (`#000000`) showing the exact hexadecimal code beside the color swatch.',
+      'Binds `<label for="field-color">` ("Brand accent color") and `<ui-field-description as-child><p>` to the native `<input type="color">`, plus `aria-describedby` status.',
+      'Displays a companion `<output for="field-color" aria-live="off">` (`#000000`) showing the exact hexadecimal code beside the color swatch without extra wrapper `<div>`s.',
     ],
     keyboardMotor: [
       'Opens the platform color picker via click, Space, or Enter, with a 54px-tall hit target (`>= 44px`).',
     ],
     visualSensory: [
       'Satisfies WCAG 1.4.1 (Use of Color) by presenting both the color swatch and high-contrast monospace hex notation.',
-      'Retains native OS color-picker visibility in forced-colors and dark modes while the surrounding UI uses AAA monochrome tokens.',
+      'Retains native OS color-picker visibility in forced-colors and dark modes while the surrounding UI uses AAA tokens.',
     ],
     cognitivePlatform: [
       'The initial `#000000` value is sample input data rather than a theme override; hex readout updates immediately on `input` and `change`.',
@@ -539,32 +541,31 @@ function renderList(items: readonly string[]): string {
 
 export function renderAccessibilityBreakdown(slug: ComponentSlug): string {
   const data = accessibilityBreakdowns[slug];
+  const cards = [
+    { heading: 'Semantics & screen readers', items: data.semantics },
+    { heading: 'Keyboard & motor inclusion', items: data.keyboardMotor },
+    { heading: 'Visual, contrast & sensory inclusion', items: data.visualSensory },
+    { heading: 'Cognitive, language & platform inclusion', items: data.cognitivePlatform },
+  ];
+
   return `
     <section class="a11y-breakdown" aria-labelledby="a11y-breakdown-title">
-      <div class="a11y-breakdown-header">
-        <div class="eyebrow">ACCESSIBILITY &amp; INCLUSION</div>
+      <header class="a11y-breakdown-header">
+        <p class="eyebrow">Accessibility &amp; inclusion</p>
         <h2 id="a11y-breakdown-title">Accessibility &amp; inclusion considerations</h2>
         <p class="a11y-breakdown-summary">${formatText(data.summary)}</p>
         <ul class="a11y-criteria" aria-label="Relevant WCAG 2.2 criteria">${renderList(data.criteria)}</ul>
-      </div>
-      <div class="a11y-breakdown-grid">
-        <div class="a11y-breakdown-card">
-          <h3>Semantics &amp; screen readers</h3>
-          <ul>${renderList(data.semantics)}</ul>
-        </div>
-        <div class="a11y-breakdown-card">
-          <h3>Keyboard &amp; motor inclusion</h3>
-          <ul>${renderList(data.keyboardMotor)}</ul>
-        </div>
-        <div class="a11y-breakdown-card">
-          <h3>Visual, contrast &amp; sensory inclusion</h3>
-          <ul>${renderList(data.visualSensory)}</ul>
-        </div>
-        <div class="a11y-breakdown-card">
-          <h3>Cognitive, language &amp; platform inclusion</h3>
-          <ul>${renderList(data.cognitivePlatform)}</ul>
-        </div>
-      </div>
+      </header>
+      <ul class="a11y-breakdown-grid" role="list">
+        ${cards.map((card, idx) => `
+          <li>
+            <article class="a11y-breakdown-card" aria-labelledby="a11y-card-${slug}-${idx}">
+              <h3 id="a11y-card-${slug}-${idx}">${card.heading}</h3>
+              <ul>${renderList(card.items)}</ul>
+            </article>
+          </li>
+        `).join('')}
+      </ul>
     </section>
   `;
 }
