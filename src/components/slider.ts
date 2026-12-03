@@ -26,8 +26,10 @@ ui-field {
   max-width: 100%;
 }
 ui-slider {
+  --step-button-size: max(44px, var(--ag-step-size, 46px));
   display: grid;
-  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
+  /* The third column takes any readout width beyond the plus button, so the buttons never resize. */
+  grid-template-columns: var(--step-button-size) minmax(0, 1fr) auto var(--step-button-size);
   column-gap: clamp(12px, 3vw, 28px);
   row-gap: 8px;
   align-items: center;
@@ -52,7 +54,7 @@ ui-field-label > label {
   color: var(--ag-text, currentColor);
 }
 .slider-output {
-  grid-column: 3;
+  grid-column: 3 / 5;
   grid-row: 1;
   justify-self: end;
   font-family: var(--ag-font-heading, inherit);
@@ -62,7 +64,17 @@ ui-field-label > label {
   font-variant-numeric: tabular-nums;
   line-height: 1;
   white-space: nowrap;
+  text-align: end;
   color: var(--ag-text, currentColor);
+}
+/* Invisible zeros hold the width of the longest value without adding visible or spoken text. */
+.slider-output::after {
+  content: attr(data-widest);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: pre;
 }
 .step-button {
   grid-row: 2;
@@ -74,8 +86,8 @@ ui-field-label > label {
   background: var(--ag-surface-muted, color-mix(in srgb, currentColor 10%, transparent));
   border: 1px solid var(--ag-control-border, color-mix(in srgb, currentColor 65%, transparent));
   border-radius: var(--ag-radius-control, 4px);
-  min-width: max(44px, var(--ag-step-size, 46px));
-  min-height: max(44px, var(--ag-step-size, 46px));
+  width: var(--step-button-size);
+  min-height: var(--step-button-size);
   padding: 0;
   margin: 0;
   display: inline-flex;
@@ -103,10 +115,10 @@ ui-field-label > label {
   grid-column: 1;
 }
 [data-step="plus"] {
-  grid-column: 3;
+  grid-column: 4;
 }
 ui-slider-control {
-  grid-column: 2;
+  grid-column: 2 / 4;
   grid-row: 2;
   display: flex;
   align-items: center;
@@ -160,7 +172,7 @@ ui-slider-thumb[data-dragging]::before {
   border-color: var(--ag-accent-hover, var(--ag-accent, currentColor));
 }
 .slider-scale {
-  grid-column: 2;
+  grid-column: 2 / 4;
   grid-row: 3;
   position: relative;
   display: flex;
@@ -346,8 +358,18 @@ export class AccessibleSlider extends HTMLElement {
     if (!this.built) { this.setAttribute('value', String(value)); return; }
     this.slider.api.setValue(value);
   }
-  private formatValue(value: number) {
-    return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 }).format(value)}${this.getAttribute('unit') || ''}`;
+  private formatValue(value: number, minimumFractionDigits = 0) {
+    return `${new Intl.NumberFormat(undefined, { minimumFractionDigits, maximumFractionDigits: 8 }).format(value)}${this.getAttribute('unit') || ''}`;
+  }
+  /** Both limits at the finest step precision, with every digit as a zero, one per line. */
+  private get widestValue() {
+    const decimals = Math.max(...[this.min, this.step].map(value => {
+      const fraction = value.toFixed(8).replace(/0+$/, '').split('.')[1];
+      return fraction.length;
+    }));
+    return [this.min, this.max]
+      .map(value => this.formatValue(value, decimals).replace(/\p{Nd}/gu, new Intl.NumberFormat().format(0)))
+      .join('\n');
   }
   private get formatted() { return this.formatValue(this.current); }
 
@@ -414,6 +436,7 @@ export class AccessibleSlider extends HTMLElement {
 
     this.labelEl.textContent = this.label;
     this.slider.format = value => this.formatValue(value);
+    this.output.dataset.widest = this.widestValue;
     this.minus.setAttribute('aria-label', `Decrease ${this.label.toLowerCase()}`);
     this.plus.setAttribute('aria-label', `Increase ${this.label.toLowerCase()}`);
     this.root.querySelector('[data-min]')!.textContent = `${this.min}${this.getAttribute('unit') || ''}`;

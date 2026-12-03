@@ -10,12 +10,14 @@ test('index supports enhanced contrast, generous touch targets, scalable inputs 
   expect(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
   const reading = await page.evaluate(() => ({
     viewport: document.querySelector('meta[name="viewport"]')?.getAttribute('content') || '',
+    themeSelectAppearance: getComputedStyle(document.querySelector('#theme-select')!).appearance,
     inputSizes: [...document.querySelectorAll<HTMLInputElement>('input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea')]
       .filter(el => el.getBoundingClientRect().width > 1)
       .map(el => parseFloat(getComputedStyle(el).fontSize)),
     width: document.documentElement.scrollWidth, viewportWidth: innerWidth,
   }));
   expect(reading.viewport).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=/i);
+  expect(reading.themeSelectAppearance).toBe('none');
   expect(reading.inputSizes.every(size => size >= 16)).toBe(true);
   expect(reading.width).toBeLessThanOrEqual(reading.viewportWidth);
   const touchActions = await page.locator('ui-slider-control').evaluateAll(els =>

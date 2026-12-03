@@ -50,3 +50,27 @@ test('decimal steps, forms, reset, disabled, and read-only', async ({ page }) =>
   await slider.evaluate(el => el.setAttribute('disabled', ''));
   expect(await page.evaluate(() => new FormData(document.querySelector<HTMLFormElement>('#test-form')!).get('opacity'))).toBeNull();
 });
+
+for (const config of [
+  'min="0" max="100" step="1" value="9" unit="%"',
+  'min="0" max="1" step="0.05" value="0"',
+  'min="-100" max="1000" step="0.5" value="-100"',
+]) {
+  test(`buttons and track stay put as the digit count changes: ${config}`, async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(attributes => {
+      document.body.insertAdjacentHTML('afterbegin', `<ag-slider id="layout-slider" label="Layout" ${attributes}></ag-slider>`);
+    }, config);
+    const slider = page.locator('#layout-slider');
+    const layout = () => slider.evaluate(el => [...el.shadowRoot!.querySelectorAll('.step-button, ui-slider-track, output')]
+      .map(part => { const box = part.getBoundingClientRect(); return [box.x, box.width, box.height].map(Math.round); }));
+    const initial = await layout();
+    const [, minus, , plus] = initial;
+    expect(plus.slice(1)).toEqual(minus.slice(1));
+    const { min, max, step } = await slider.evaluate((el: HTMLElement & { min: number; max: number; step: number }) => ({ min: el.min, max: el.max, step: el.step }));
+    for (const value of [min + step, min + 9 * step, min + 10 * step, (min + max) / 2, max - step, max]) {
+      await slider.evaluate((el: HTMLElement & { value: number }, next) => { el.value = next; }, value);
+      await expect.poll(layout).toEqual(initial);
+    }
+  });
+}
