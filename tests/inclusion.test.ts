@@ -242,11 +242,7 @@ describe('Inclusion across sensory, visual, motor, directional, and platform nee
     hostSection.innerHTML = `
       <ag-slider label="sustain" min="0" max="1" step="0.01" value="0.8"></ag-slider>
       <ag-number slider>
-        <ui-number-input name="qty" default-value="5" min="1" max="10">
-          <ui-number-input-group>
-            <ui-number-input-control><input aria-label="Embedded quantity"></ui-number-input-control>
-          </ui-number-input-group>
-        </ui-number-input>
+        <input name="qty" type="number" value="5" min="1" max="10" aria-label="Embedded quantity">
       </ag-number>
       <button id="host-btn" type="button">Host</button>
       <input id="host-input" type="text" aria-label="Host input">

@@ -249,10 +249,9 @@ describe('Component accessibility and inclusion behaviors', () => {
 
     expect(numberHost.slider).toBe(true);
     expect(toggle.getAttribute('aria-pressed')).toBe('true');
-    expect(input.getAttribute('role')).toBe('spinbutton');
-    expect(input.getAttribute('aria-valuemin')).toBe('1');
-    expect(input.getAttribute('aria-valuemax')).toBe('10');
-    expect(input.getAttribute('aria-valuenow')).toBe('3');
+    expect(input.type).toBe('number');
+    expect(input.hasAttribute('role')).toBe(false);
+    expect(input.hasAttribute('aria-valuenow')).toBe(false);
     expect(range.getAttribute('aria-label')).toBe('Ticket quantity');
     expect(range.min).toBe('1');
     expect(range.max).toBe('10');
@@ -262,31 +261,28 @@ describe('Component accessibility and inclusion behaviors', () => {
     await userEvent.keyboard('{ArrowUp}');
     await nextFrame();
     expect(status.textContent).toBe('Ticket quantity: 4');
-    expect(input.getAttribute('aria-valuenow')).toBe('4');
     expect(range.value).toBe('4');
 
-    await userEvent.keyboard('{End}');
+    await userEvent.fill(input, '25');
+    await userEvent.tab();
     await nextFrame();
     expect(status.textContent).toBe('Ticket quantity: 10');
-    expect(input.getAttribute('aria-valuenow')).toBe('10');
     expect(range.value).toBe('10');
-    expect(document.querySelector<HTMLButtonElement>('ui-number-input-increment button')?.disabled).toBe(true);
+    expect(document.querySelector('ag-number [data-step="1"]')?.getAttribute('aria-disabled')).toBe('true');
 
     // Sync from optional range slider back to spinbutton and step buttons
     range.focus();
     await userEvent.keyboard('{ArrowLeft}');
     await nextFrame();
     expect(input.value).toBe('9');
-    expect(input.getAttribute('aria-valuenow')).toBe('9');
     expect(status.textContent).toBe('Ticket quantity: 9');
-    expect(document.querySelector<HTMLButtonElement>('ui-number-input-increment button')?.disabled).toBe(false);
+    expect(document.querySelector('ag-number [data-step="1"]')?.getAttribute('aria-disabled')).toBe('false');
 
     await userEvent.keyboard('{Home}');
     await nextFrame();
     expect(input.value).toBe('1');
-    expect(input.getAttribute('aria-valuenow')).toBe('1');
     expect(status.textContent).toBe('Ticket quantity: 1');
-    expect(document.querySelector<HTMLButtonElement>('ui-number-input-decrement button')?.disabled).toBe(true);
+    expect(document.querySelector('ag-number [data-step="-1"]')?.getAttribute('aria-disabled')).toBe('true');
 
     // Toggle slider off and back on while preserving numeric state
     await userEvent.click(toggle);
@@ -305,28 +301,61 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(restoredRange.value).toBe('1');
     await runAxe();
 
+    // The opt-in text field adds the semantics the number input provided natively
+    const textToggle = document.querySelector<HTMLButtonElement>('[data-number-text-toggle]')!;
+    await userEvent.click(textToggle);
+    await nextFrame();
+    expect(textToggle.getAttribute('aria-pressed')).toBe('true');
+    expect(input.type).toBe('text');
+    expect(input.getAttribute('role')).toBe('spinbutton');
+    expect(input.getAttribute('inputmode')).toBe('numeric');
+    expect(input.getAttribute('aria-valuemin')).toBe('1');
+    expect(input.getAttribute('aria-valuemax')).toBe('10');
+    expect(input.value).toBe('1');
+
+    input.focus();
+    await userEvent.keyboard('{End}');
+    await nextFrame();
+    expect(input.value).toBe('10');
+    expect(input.getAttribute('aria-valuenow')).toBe('10');
+    expect(status.textContent).toBe('Ticket quantity: 10');
+    await userEvent.keyboard('{ArrowDown}');
+    await nextFrame();
+    expect(input.value).toBe('9');
+
+    await userEvent.fill(input, 'nine');
+    await userEvent.tab();
+    await nextFrame();
+    expect(input.value).toBe('nine');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(status.textContent).toBe('Enter a number');
+    await userEvent.fill(input, '4');
+    await userEvent.tab();
+    await nextFrame();
+    expect(input.hasAttribute('aria-invalid')).toBe(false);
+    await runAxe();
+
+    await userEvent.click(textToggle);
+    await nextFrame();
+    expect(input.type).toBe('number');
+    expect(input.hasAttribute('role')).toBe(false);
+    expect(input.value).toBe('4');
+
     // Opt-in behavior & single FormData entry when slider is enabled
     const form = document.createElement('form');
     form.innerHTML = `
       <ag-number slider>
-        <ui-number-input name="count" default-value="4" min="0" max="20">
-          <ui-number-input-group>
-            <ui-number-input-control><input aria-label="Count"></ui-number-input-control>
-          </ui-number-input-group>
-        </ui-number-input>
+        <input name="count" type="number" value="4" min="0" max="20" aria-label="Count">
       </ag-number>
       <ag-number id="plain-number">
-        <ui-number-input name="plain" default-value="2" min="0" max="10">
-          <ui-number-input-group>
-            <ui-number-input-control><input aria-label="Plain"></ui-number-input-control>
-          </ui-number-input-group>
-        </ui-number-input>
+        <input name="plain" type="number" value="2" min="0" max="10" aria-label="Plain">
       </ag-number>
     `;
     document.querySelector('main')!.append(form);
     await nextFrame();
     expect(document.querySelector('#plain-number ag-number-slider')).toBeNull();
     expect(new FormData(form).getAll('count')).toEqual(['4']);
+    expect(new FormData(form).getAll('plain')).toEqual(['2']);
   });
 
   it('ag-textarea associates the counter via aria-describedby while announcing only on blur and capacity thresholds', async () => {

@@ -231,7 +231,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   number: {
     summary:
-      'Exposes explicit `role="spinbutton"` semantics with `aria-valuemin`/`max`/`now`, native `<label for>`, `<p>` instructions, 44px step buttons, and an optional Shadow DOM range slider (`slider` attribute).',
+      'A native `<input type="number">` with `<label for>`, `<p>` instructions, 44px step buttons, an optional Shadow DOM range slider (`slider` attribute), and an opt-in text field (`text` attribute).',
     criteria: [
       '1.4.11 Non-text Contrast',
       '2.1.1 Keyboard',
@@ -243,12 +243,12 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Exposes `role="spinbutton"`, `aria-valuemin`, `aria-valuemax`, and synchronized `aria-valuenow` alongside a native `<label for="field-quantity">` ("Ticket quantity").',
+      'By default the native number input provides the spinbutton role and its limits itself. With the `text` attribute, `<ag-number>` adds `role="spinbutton"`, `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.',
       'When `slider` is enabled on `<ag-number>`, an encapsulated open Shadow DOM `role="slider"` track labeled `"Ticket quantity"` stays synchronized without duplicating form submission.',
       'Decrement and increment buttons use explicit `aria-label` values ("Decrease ticket quantity", "Increase ticket quantity") with `aria-hidden="true"` glyphs.',
     ],
     keyboardMotor: [
-      'ArrowUp/ArrowDown step by 1 on the spinbutton, Home/End jump to min/max bounds, Enter commits typed input, and the optional range slider supports Arrow keys, Home/End, Page Up/Down, and pointer/touch track presses.',
+      'ArrowUp/ArrowDown step by 1. The text option also supports Home/End for the limits, and the optional range slider supports Arrow keys, Home/End, Page Up/Down, and pointer/touch track presses.',
       'Decrement/increment buttons keep a fixed 44×46px minimum target size without shrinking, and the optional slider thumb provides a 44×44px target with `touch-action: pan-y pinch-zoom`.',
     ],
     visualSensory: [
@@ -256,8 +256,8 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Step and slider changes share a single status live region and play one pitch-mapped tone across the 1–10 range when audio cues are enabled.',
     ],
     cognitivePlatform: [
-      'Typed values outside `[1, 10]` clamp cleanly on commit, step buttons disable at bounds, and users can freely choose typing, step buttons, or the optional range slider.',
-      'Supports locale-aware decimal formatting and submits a single plain numeric value in forms.',
+      'Typed values outside `[1, 10]` clamp on commit, step buttons are marked unavailable at the limits without losing focus, and users can type, use the step buttons, or use the optional range slider.',
+      'Submits a single value in forms. The text option is never changed by scrolling and keeps invalid typing visible so it can be corrected.',
       'Manual check needed: verify mobile virtual numeric keypad behavior and VoiceOver announcements on iOS/Android with the range slider both shown and hidden.',
     ],
   },

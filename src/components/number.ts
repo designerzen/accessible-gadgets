@@ -1,8 +1,5 @@
-import '@ui-sdk/web/number-input';
-import '@ui-sdk/web/field';
 import '@ui-sdk/web/slider';
 import { audio, pulse, valuePitch } from '../audio';
-import { afterChange } from './feedback';
 import { adoptComponentSheet, HOST_FLEX_SHADOW_CSS, sharedFeedbackCss } from './styles';
 
 interface NumberSliderConfig {
@@ -164,17 +161,30 @@ ui-slider-thumb {
 `;
 
 const NUMBER_STYLES = `@layer ag-components {
-  ag-number ui-number-input {
-    display: block;
-    min-width: 0;
-    max-width: 100%;
-  }
-  ag-number ui-number-input-group {
-    display: flex;
+  ag-number {
+    --step-button-size: max(44px, var(--ag-step-size, 46px));
+    display: grid;
+    grid-template-columns: var(--step-button-size) minmax(0, 1fr) var(--step-button-size);
     gap: 8px;
-    align-items: stretch;
   }
-  ag-number ui-number-input-group button {
+  ag-number > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  ag-number > label {
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--ag-text, currentColor);
+    cursor: pointer;
+  }
+  ag-number > p:not([data-feedback]) {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--ag-text-muted, currentColor);
+  }
+  ag-number > button {
+    grid-column: auto;
     appearance: none;
     font: inherit;
     font-size: 1.3125rem;
@@ -183,35 +193,30 @@ const NUMBER_STYLES = `@layer ag-components {
     background: var(--ag-surface, Canvas);
     border: 1px solid var(--ag-control-border, color-mix(in srgb, currentColor 65%, transparent));
     border-radius: var(--ag-radius-control, 4px);
-    width: 44px;
-    min-width: 44px;
-    min-height: max(44px, var(--ag-step-size, 46px));
+    min-height: var(--step-button-size);
     padding: 0;
     margin: 0;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     cursor: pointer;
   }
-  ag-number ui-number-input-group button:hover:not(:disabled):not([aria-disabled="true"]) {
+  ag-number > button:hover:not(:disabled):not([aria-disabled="true"]) {
     background: var(--ag-accent-soft, color-mix(in oklch, var(--ag-accent, currentColor) 6%, transparent));
     border-color: var(--ag-accent, currentColor);
   }
-  ag-number ui-number-input-group button:disabled {
+  ag-number > button:disabled {
     cursor: default;
     opacity: .55;
   }
-  ag-number ui-number-input-control {
-    min-width: 0;
-    flex: 1;
+  ag-number > button[aria-disabled="true"]:not(:disabled) {
+    cursor: default;
+    color: var(--ag-text-muted, currentColor);
+    border-style: dashed;
   }
-  ag-number input {
+  ag-number > input {
+    grid-column: auto;
+    appearance: textfield;
     font: inherit;
     width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: max(44px, var(--ag-step-size, 46px));
+    min-height: var(--step-button-size);
     padding: 10px 12px;
     margin: 0;
     color: var(--ag-text, currentColor);
@@ -222,11 +227,14 @@ const NUMBER_STYLES = `@layer ag-components {
     font-variant-numeric: tabular-nums;
     font-size: max(16px, var(--ag-control-font-size, 1rem));
   }
-  ag-number ag-number-slider {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
+  /* The step buttons replace the browser's small built-in spinner. */
+  ag-number > input::-webkit-inner-spin-button,
+  ag-number > input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  ag-number > input[aria-invalid="true"] {
+    border: 2px dashed var(--ag-error, crimson);
   }
 }`;
 
@@ -380,14 +388,17 @@ if (!customElements.get('ag-number-slider')) {
   customElements.define('ag-number-slider', AccessibleNumberSlider);
 }
 
-/** Accessible number input wrapper with optional Shadow DOM range slider sync. */
+/**
+ * Enhances a native `<input type="number">` with step buttons, feedback and an optional range slider.
+ * The `text` attribute switches to `type="text"`, which the browser never changes on scroll or
+ * silently empties, and adds the spinbutton semantics a number input otherwise provides itself.
+ */
 export class AccessibleNumber extends HTMLElement {
-  static observedAttributes = ['slider'];
+  static observedAttributes = ['slider', 'text'];
 
   private events?: AbortController;
   private observer?: MutationObserver;
   private status?: HTMLElement;
-  private control?: HTMLElementTagNameMap['ui-number-input'];
   private input?: HTMLInputElement;
   private sliderEl?: AccessibleNumberSlider;
   private shadow: ShadowRoot;
@@ -399,13 +410,10 @@ export class AccessibleNumber extends HTMLElement {
     this.shadow.innerHTML = '<slot></slot>';
   }
 
-  get slider(): boolean {
-    return this.hasAttribute('slider');
-  }
-
-  set slider(enabled: boolean) {
-    this.toggleAttribute('slider', Boolean(enabled));
-  }
+  get slider(): boolean { return this.hasAttribute('slider'); }
+  set slider(enabled: boolean) { this.toggleAttribute('slider', Boolean(enabled)); }
+  get text(): boolean { return this.hasAttribute('text'); }
+  set text(enabled: boolean) { this.toggleAttribute('text', Boolean(enabled)); }
 
   connectedCallback() {
     const rootNode = this.getRootNode();
@@ -414,13 +422,9 @@ export class AccessibleNumber extends HTMLElement {
 
     this.events?.abort();
     this.events = new AbortController();
-    this.observer?.disconnect();
-    this.observer = undefined;
-
     this.status = this.querySelector<HTMLElement>('[data-feedback]') ?? undefined;
-    const control = this.querySelector('ui-number-input');
-    this.control = control ?? undefined;
-    this.input = control?.querySelector('input') ?? undefined;
+    const input = this.querySelector<HTMLInputElement>(':scope > input') ?? undefined;
+    this.input = input;
 
     const options = { signal: this.events.signal };
     this.addEventListener('focusin', (event: FocusEvent) => {
@@ -428,63 +432,70 @@ export class AccessibleNumber extends HTMLElement {
       void audio.play('focus');
     }, options);
 
-    if (!control) return;
+    if (!input) return;
 
-    this.syncSpinbuttonFromControl();
+    this.syncType();
     this.syncSliderMount();
 
-    control.addEventListener('valuechange', event => afterChange(event, () => {
-      const value = event.detail.value;
-      this.syncSpinbutton(value);
-      if (value !== null && Number.isFinite(value)) {
-        this.sliderEl?.setValueSilent(value);
-      }
-      const label = this.getLabelText();
-      this.report(value === null ? 'No value' : `${label}: ${value}`);
+    this.addEventListener('click', event => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-step]');
+      if (!button || button.getAttribute('aria-disabled') === 'true') return;
+      this.step(Number(button.dataset.step));
+    }, options);
+
+    input.addEventListener('keydown', event => {
+      // A number input handles its own keys.
+      if (!this.text || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const { min, max } = this.bounds();
+      const action = {
+        ArrowUp: () => this.step(1),
+        ArrowDown: () => this.step(-1),
+        Home: Number.isFinite(min) ? () => this.commit(min) : undefined,
+        End: Number.isFinite(max) ? () => this.commit(max) : undefined,
+      }[event.key];
+      if (!action) return;
+      event.preventDefault();
+      if (!this.isBlocked()) action();
+    }, options);
+
+    input.addEventListener('input', () => this.sync(), options);
+
+    input.addEventListener('change', () => {
+      const value = this.value;
+      const invalid = input.validity.badInput || (value === null && input.value.trim() !== '');
+      if (invalid) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
       if (value !== null) {
-        const { min, max } = this.getNumericBounds();
-        void audio.play('tick', valuePitch(value, min, max));
+        const { min, max } = this.bounds();
+        const clamped = Math.min(max, Math.max(min, value));
+        if (clamped !== value) input.value = String(clamped);
+        const range = this.sliderBounds();
+        void audio.play('tick', valuePitch(clamped, range.min, range.max));
       }
-    }), options);
+      this.sync();
+      this.report(invalid ? 'Enter a number' : value === null ? 'No value' : `${this.label}: ${input.value}`);
+    }, options);
 
     this.addEventListener('numbersliderchange', (event: Event) => {
       const next = (event as CustomEvent<{ value: number }>).detail?.value;
-      if (!Number.isFinite(next) || this.isBlocked()) return;
-      if (control.value === next) return;
-      if (control.api) control.api.setValue(next);
-      else control.value = next;
+      if (!Number.isFinite(next) || this.isBlocked() || this.value === next) return;
+      this.commit(next);
     }, options);
 
-    const form = this.closest('form');
-    form?.addEventListener('reset', () => {
+    input.form?.addEventListener('reset', () => {
       queueMicrotask(() => {
         if (!this.isConnected) return;
-        this.syncSpinbuttonFromControl();
-        this.syncSliderProps();
+        input.removeAttribute('aria-invalid');
+        this.sync();
       });
     }, options);
 
-    const field = control.closest('ui-field');
-    this.observer = new MutationObserver(() => {
-      this.syncSpinbuttonFromControl();
-      this.syncSliderProps();
-    });
-    this.observer.observe(control, {
-      attributes: true,
-      attributeFilter: ['min', 'max', 'step', 'disabled', 'read-only'],
-    });
-    if (field) {
-      this.observer.observe(field, {
-        attributes: true,
-        attributeFilter: ['disabled'],
-      });
-    }
+    this.observer?.disconnect();
+    this.observer = new MutationObserver(() => this.sync());
+    this.observer.observe(input, { attributeFilter: ['min', 'max', 'step', 'disabled', 'readonly'] });
 
-    queueMicrotask(() => {
-      if (!this.isConnected) return;
-      this.syncSpinbuttonFromControl();
-      this.syncSliderProps();
-    });
+    // The slider's range input only exists once the SDK has upgraded it.
+    queueMicrotask(() => { if (this.isConnected) this.sync(); });
   }
 
   disconnectedCallback() {
@@ -494,114 +505,126 @@ export class AccessibleNumber extends HTMLElement {
   }
 
   attributeChangedCallback(name: string) {
-    if (name === 'slider' && this.isConnected) {
-      this.syncSliderMount();
-    }
+    if (!this.isConnected || !this.input) return;
+    if (name === 'slider') this.syncSliderMount();
+    else this.syncType();
   }
 
-  private getLabelText(): string {
-    return this.querySelector('ui-field-label > label, ui-field-label, label')?.textContent?.trim()
-      || this.input?.getAttribute('aria-label')?.trim()
-      || 'Value';
+  private get label(): string {
+    return this.input?.labels?.[0]?.textContent?.trim() || this.input?.getAttribute('aria-label')?.trim() || 'Value';
+  }
+
+  /** The typed number, or null when the field is empty or not a number. */
+  private get value(): number | null {
+    const raw = this.input?.value.trim() ?? '';
+    const value = Number(raw);
+    return raw !== '' && Number.isFinite(value) ? value : null;
   }
 
   private isBlocked(): boolean {
-    const control = this.control;
-    if (!control) return false;
-    const field = control.closest('ui-field');
-    return control.hasAttribute('disabled')
-      || control.hasAttribute('read-only')
-      || Boolean(field?.hasAttribute('disabled'))
-      || control.matches(':disabled');
+    return !this.input || this.input.readOnly || this.input.matches(':disabled');
   }
 
-  private getNumericBounds() {
-    const control = this.control;
-    const rawMin = Number(control?.getAttribute('min'));
-    const min = control?.hasAttribute('min') && Number.isFinite(rawMin) ? rawMin : 0;
-    const rawMax = Number(control?.getAttribute('max'));
-    const max = control?.hasAttribute('max') && Number.isFinite(rawMax) && rawMax > min ? rawMax : min + 100;
-    const rawStep = Number(control?.getAttribute('step'));
-    const step = control?.hasAttribute('step') && Number.isFinite(rawStep) && rawStep > 0 ? rawStep : 1;
-    return { min, max, step };
+  private attributeNumber(name: string, fallback: number): number {
+    const raw = this.input?.getAttribute(name);
+    const value = raw ? Number(raw) : NaN;
+    return Number.isFinite(value) ? value : fallback;
   }
 
-  private getCurrentValue(min: number): number {
-    const control = this.control;
-    if (!control) return min;
-    const sdkValue = control.value;
-    if (sdkValue !== undefined && sdkValue !== null && Number.isFinite(Number(sdkValue))) {
-      return Number(sdkValue);
+  private bounds() {
+    const step = this.attributeNumber('step', 1);
+    return {
+      min: this.attributeNumber('min', -Infinity),
+      max: this.attributeNumber('max', Infinity),
+      step: step > 0 ? step : 1,
+    };
+  }
+
+  /** Finite limits for the range slider and the pitch of the audio cue. */
+  private sliderBounds() {
+    const { min, max, step } = this.bounds();
+    const low = Number.isFinite(min) ? min : 0;
+    return { min: low, max: Number.isFinite(max) && max > low ? max : low + 100, step };
+  }
+
+  private step(direction: number) {
+    if (this.isBlocked()) return;
+    const { min, step } = this.bounds();
+    const value = this.value;
+    const next = value === null ? (Number.isFinite(min) ? min : 0) : value + direction * step;
+    this.commit(Number(next.toFixed(10)));
+  }
+
+  /** Set a value the user chose through a control, announcing it the way typing would. */
+  private commit(value: number) {
+    const input = this.input!;
+    const { min, max } = this.bounds();
+    const next = String(Math.min(max, Math.max(min, value)));
+    if (input.value === next) return;
+    input.value = next;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  private syncType() {
+    const input = this.input!;
+    const { min, step } = this.bounds();
+    input.type = this.text ? 'text' : 'number';
+    if (this.text) {
+      input.setAttribute('role', 'spinbutton');
+      // Mobile numeric keypads have no minus key, so keep the full keyboard for negative ranges.
+      if (min >= 0) input.inputMode = Number.isInteger(step) ? 'numeric' : 'decimal';
+      else input.removeAttribute('inputmode');
+    } else {
+      for (const name of ['role', 'inputmode', 'aria-valuemin', 'aria-valuemax', 'aria-valuenow']) input.removeAttribute(name);
     }
-    const attrValue = control.getAttribute('value') ?? control.getAttribute('default-value') ?? this.input?.value;
-    const parsed = attrValue !== null && attrValue !== undefined && attrValue !== '' ? Number(attrValue) : min;
-    return Number.isFinite(parsed) ? parsed : min;
+    this.sync();
   }
 
-  private syncSpinbuttonFromControl() {
-    const control = this.control;
-    if (!control) return;
-    const raw = control.value !== undefined
-      ? control.value
-      : (() => {
-        const attr = control.getAttribute('value') ?? control.getAttribute('default-value');
-        return attr !== null && attr !== '' ? Number(attr) : null;
-      })();
-    this.syncSpinbutton(raw !== null && Number.isFinite(Number(raw)) ? Number(raw) : null);
-  }
-
-  private syncSpinbutton(value: number | null) {
+  /** Bring the step buttons, text-mode semantics and slider in line with the input. */
+  private sync() {
     const input = this.input;
-    const control = this.control;
-    if (!input || !control) return;
-    input.setAttribute('role', 'spinbutton');
-    const min = control.getAttribute('min');
-    const max = control.getAttribute('max');
-    if (min !== null) input.setAttribute('aria-valuemin', min);
-    else input.removeAttribute('aria-valuemin');
-    if (max !== null) input.setAttribute('aria-valuemax', max);
-    else input.removeAttribute('aria-valuemax');
-    if (value === null || !Number.isFinite(value)) input.removeAttribute('aria-valuenow');
-    else input.setAttribute('aria-valuenow', String(value));
+    if (!input) return;
+    const { min, max } = this.bounds();
+    const value = this.value;
+
+    if (this.text) {
+      const state = { 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value };
+      for (const [name, number] of Object.entries(state)) {
+        if (number !== null && Number.isFinite(number)) input.setAttribute(name, String(number));
+        else input.removeAttribute(name);
+      }
+    }
+
+    const blocked = this.isBlocked();
+    this.querySelectorAll<HTMLButtonElement>(':scope > button[data-step]').forEach(button => {
+      const atBound = value !== null && (Number(button.dataset.step) < 0 ? value <= min : value >= max);
+      button.disabled = blocked;
+      // aria-disabled keeps focus on a button that has just reached a limit.
+      button.setAttribute('aria-disabled', String(blocked || atBound));
+    });
+
+    const range = this.sliderBounds();
+    this.sliderEl?.configure({
+      ...range,
+      value: value ?? range.min,
+      label: this.label,
+      disabled: input.matches(':disabled'),
+      readOnly: input.readOnly,
+    });
   }
 
   private syncSliderMount() {
-    const control = this.control;
-    if (!control) return;
-
     if (!this.slider) {
       this.sliderEl?.remove();
       this.sliderEl = undefined;
       return;
     }
-
-    let sliderEl = this.sliderEl ?? this.querySelector<AccessibleNumberSlider>('ag-number-slider') ?? undefined;
-    if (!sliderEl) {
-      sliderEl = document.createElement('ag-number-slider') as AccessibleNumberSlider;
-    }
-    this.sliderEl = sliderEl;
-    this.syncSliderProps();
-    if (sliderEl.previousElementSibling !== control) {
-      control.insertAdjacentElement('afterend', sliderEl);
-    }
-  }
-
-  private syncSliderProps() {
-    const control = this.control;
-    if (!control || !this.sliderEl) return;
-    const { min, max, step } = this.getNumericBounds();
-    const field = control.closest('ui-field');
-    const disabled = control.hasAttribute('disabled') || Boolean(field?.hasAttribute('disabled')) || control.matches(':disabled');
-    const readOnly = control.hasAttribute('read-only');
-    this.sliderEl.configure({
-      min,
-      max,
-      step,
-      value: this.getCurrentValue(min),
-      label: this.getLabelText(),
-      disabled,
-      readOnly,
-    });
+    this.sliderEl ??= this.querySelector<AccessibleNumberSlider>('ag-number-slider')
+      ?? document.createElement('ag-number-slider') as AccessibleNumberSlider;
+    this.sync();
+    const anchor = this.querySelector(':scope > button[data-step="1"]') ?? this.input!;
+    if (this.sliderEl.previousElementSibling !== anchor) anchor.after(this.sliderEl);
   }
 
   private report(text: string) {

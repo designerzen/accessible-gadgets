@@ -269,35 +269,33 @@ export const componentPages: readonly ComponentPage[] = [
     title: 'Number input',
     card: 'ag-number-08',
     tag: '<ag-number>',
-    primitive: 'ui-number-input · role="spinbutton" (+ optional ui-slider)',
-    description: 'Numeric spinbutton with native <label for>, explicit aria-valuemin/max/now attributes, 44px step buttons, optional synchronized range slider (slider attribute), and value-mapped pitch feedback.',
-    attributes: ['slider (on ag-number)', 'name', 'default-value', 'min', 'max', 'step', 'disabled', 'read-only'],
-    events: ['valuechange (ui-number-input)', 'feedback (detail: { text })'],
+    primitive: 'native <input type="number"> (+ optional ui-slider)',
+    description: 'Native number input with <label for>, 44px step buttons, an optional synchronized range slider (slider attribute), an opt-in text input (text attribute), and value-mapped pitch feedback.',
+    attributes: ['slider, text (on ag-number)', 'name, value, min, max, step, disabled, readonly (on input)'],
+    events: ['input, change (native)', 'feedback (detail: { text })'],
     keyboard: [
       { keys: 'Up / Down', effect: 'Increment or decrement by one step' },
-      { keys: 'Enter', effect: 'Commit typed numeric text' },
+      { keys: 'Enter / Tab', effect: 'Commit the typed number' },
+      { keys: 'Home / End (text option)', effect: 'Jump to the minimum or maximum' },
       { keys: 'Arrow Left / Right / Home / End (slider)', effect: 'Adjust value or jump to bounds via the optional range slider' },
     ],
     audioCue: 'Pitch-mapped tick across [min, max] on every accepted value change.',
     code: `<ag-number slider>
-  <ui-field>
-    <ui-field-label as-child><label for="field-quantity">Ticket quantity</label></ui-field-label>
-    <ui-number-input name="quantity" default-value="3" min="1" max="10">
-      <ui-number-input-group>
-        <ui-number-input-decrement><button type="button" aria-label="Decrease ticket quantity"><span aria-hidden="true">−</span></button></ui-number-input-decrement>
-        <ui-number-input-control><input id="field-quantity" name="quantity" value="3" role="spinbutton" aria-valuemin="1" aria-valuemax="10" aria-valuenow="3"></ui-number-input-control>
-        <ui-number-input-increment><button type="button" aria-label="Increase ticket quantity"><span aria-hidden="true">+</span></button></ui-number-input-increment>
-      </ui-number-input-group>
-    </ui-number-input>
-    <ui-field-description as-child>
-      <p id="field-quantity-hint">Choose a whole number from 1 to 10 using typing, arrow keys, step buttons, or the optional range slider.</p>
-    </ui-field-description>
-  </ui-field>
+  <label for="field-quantity">Ticket quantity</label>
+  <button type="button" data-step="-1" aria-label="Decrease ticket quantity"><span aria-hidden="true">−</span></button>
+  <input id="field-quantity" name="quantity" type="number" min="1" max="10" step="1" value="3"
+         aria-describedby="field-quantity-hint">
+  <button type="button" data-step="1" aria-label="Increase ticket quantity"><span aria-hidden="true">+</span></button>
+  <p id="field-quantity-hint">Choose a whole number from 1 to 10 using typing, arrow keys, step buttons, or the optional range slider.</p>
   <p data-feedback role="status" aria-atomic="true">Ticket quantity: 3</p>
-</ag-number>`,
+</ag-number>
+
+<!-- Opt in to a text field; ag-number adds the spinbutton semantics. -->
+<ag-number text>…</ag-number>`,
     checks: [
       'Type a quantity and commit it with Enter.',
       'Try the step buttons, up/down arrow keys, and the optional range slider to confirm two-way synchronization.',
+      'Turn on the Text input toggle and repeat the typing, arrow key and step button checks.',
       'Use the Range slider toggle button to hide or show the slider track and confirm values stay between 1 and 10.',
     ],
   },

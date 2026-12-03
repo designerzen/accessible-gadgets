@@ -42,7 +42,7 @@ The collection includes 17 examples across 15 reusable custom elements. Each com
 | `ag-radio` | `ui-radio-group` | Selection status and pitch by option position |
 | `ag-select` | `ui-select` | Selection status and pitch by option position |
 | `ag-input` | `ui-input` / native input | Validation status and accepted/error cues on commitment |
-| `ag-number` | `ui-number-input` (+ optional `slider`) | Live number, optional Shadow DOM range track, and pitch by value |
+| `ag-number` | native `<input type="number">` (+ optional `slider` and `text`) | Live number, optional Shadow DOM range track, and pitch by value |
 | `ag-textarea` | `ui-textarea` / native textarea | Live character count, new-line and capacity cues |
 | `ag-password` | `ui-password-input` | Show/hide status and distinct cues |
 | `ag-file` | `ui-file-input` | Accepted/rejected/removed status and cues |
@@ -147,7 +147,7 @@ soundButton.addEventListener('click', () => {
 </ag-checkbox>
 ```
 
-`data-feedback` identifies the element where the wrapper writes visible status text. A wrapper emits a bubbling `feedback` event with `{ text }` in its detail. UI SDK events remain available on their original elements. `<ag-number>` also accepts an optional boolean `slider` attribute (or `.slider` property) to mount a synchronized, Shadow DOM-encapsulated range slider track inside the field without duplicating form submission. See `src/collection-markup.ts` and `src/collection.ts` for complete composition examples for every control. All components can also be registered with `import './src/components/index'`.
+`data-feedback` identifies the element where the wrapper writes visible status text. A wrapper emits a bubbling `feedback` event with `{ text }` in its detail. UI SDK events remain available on their original elements. `<ag-number>` enhances a native `<input type="number">`; its boolean `text` attribute switches it to a text input. `<ag-number>` also accepts an optional boolean `slider` attribute (or `.slider` property) to mount a synchronized, Shadow DOM-encapsulated range slider track inside the field without duplicating form submission. See `src/collection-markup.ts` and `src/collection.ts` for complete composition examples for every control. All components can also be registered with `import './src/components/index'`.
 
 Progress and meter updates are silent by default. After an explicit user request, dispatch `new Event('announce')` on `ag-progress` or `ag-meter` to report the current value visually and audibly. The demo uses a step button for progress and a read button for the meter; it does not start a background task or upload any files.
 

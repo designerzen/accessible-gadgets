@@ -1,22 +1,23 @@
 import { audio } from './audio';
 
 export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
-  root.querySelectorAll<HTMLButtonElement>('[data-number-slider-toggle]').forEach(toggle => {
-    const numberEl = toggle.previousElementSibling as (HTMLElement & { slider: boolean }) | null;
-    if (!numberEl || numberEl.localName !== 'ag-number') return;
-    const syncToggle = () => {
-      const enabled = numberEl.slider;
-      toggle.setAttribute('aria-pressed', String(enabled));
-      const stateText = toggle.querySelector('span');
-      if (stateText) stateText.textContent = enabled ? 'On' : 'Off';
-    };
-    syncToggle();
-    toggle.addEventListener('click', () => {
-      numberEl.slider = !numberEl.slider;
+  for (const option of ['slider', 'text'] as const) {
+    root.querySelectorAll<HTMLButtonElement>(`[data-number-${option}-toggle]`).forEach(toggle => {
+      const numberEl = toggle.parentElement?.querySelector('ag-number');
+      if (!numberEl) return;
+      const syncToggle = () => {
+        toggle.setAttribute('aria-pressed', String(numberEl[option]));
+        const stateText = toggle.querySelector('span');
+        if (stateText) stateText.textContent = numberEl[option] ? 'On' : 'Off';
+      };
       syncToggle();
-      void audio.play(numberEl.slider ? 'on' : 'off');
-    }, { signal });
-  });
+      toggle.addEventListener('click', () => {
+        numberEl[option] = !numberEl[option];
+        syncToggle();
+        void audio.play(numberEl[option] ? 'on' : 'off');
+      }, { signal });
+    });
+  }
 
   const progress = root.querySelector('ag-progress');
   const progressBar = progress?.querySelector('ui-progress');
