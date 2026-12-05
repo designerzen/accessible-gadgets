@@ -95,14 +95,14 @@ import './src/components/slider';
     max="100"
     step="1"
     value="50"
-    unit="%"
+    units="%"
   ></ag-slider>
   <button type="reset">Reset</button>
 </form>
 ```
 
 - `value` is the initial value and reset target. Set the **`.value` property** for subsequent changes; UI SDK clamps and snaps it.
-- `min`, `max`, `step`, `label`, `unit`, `name`, `form`, `disabled`, and `read-only` can be changed as attributes.
+- `min`, `max`, `step`, `label`, `units` (with `unit` accepted as a legacy alias), `name`, `form`, `disabled`, and `read-only` can be changed as attributes (`.units` is also a property). Short 1–2 character `units` (`%`, `C`, `g`) display inline beside the `<output>` number while longer units (`BPM`) stack neatly below it without shifting controls.
 - `name`, `form`, `disabled`, and parent `<fieldset disabled>` / form reset participate in native form submission via `ElementInternals`. `new FormData(form)` includes its numeric value, form reset restores the initial value, and disabled controls are excluded.
 - `.value` reads the current number. Listen to standard bubbling `input` events for live updates and `change` events for committed interactions.
 - Minus/plus move one step and retain focus at the limits. They announce the resulting value through a polite live region. The range input supplies its own screen reader value announcements.

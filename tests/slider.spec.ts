@@ -85,6 +85,8 @@ for (const config of [
   'min="0" max="100" step="1" value="9" unit="%"',
   'min="0" max="1" step="0.05" value="0"',
   'min="-100" max="1000" step="0.5" value="-100"',
+  'min="0" max="500" step="1" value="9" units="g"',
+  'min="0" max="240" step="1" value="9" units="BPM"',
 ]) {
   test(`buttons and track stay put as the digit count changes: ${config}`, async ({ page }) => {
     await page.goto('/');
@@ -106,3 +108,61 @@ for (const config of [
     }
   });
 }
+
+test('units displays beside short units and below longer units, with unit fallback', async ({ page }) => {
+  await page.goto('/components/slider/');
+  const slider = page.locator('ag-slider');
+  const output = slider.locator('output');
+  const valueEl = slider.locator('[data-value]');
+  const unitEl = slider.locator('[data-unit]');
+  const range = slider.locator('input[type="range"]');
+
+  for (const [units, expectedText] of [
+    ['%', '50%'],
+    ['g', '50 g'],
+    ['C', '50 C'],
+    ['°C', '50°C'],
+  ] as const) {
+    await slider.evaluate((el: HTMLElement & { units: string }, next) => { el.units = next; }, units);
+    await expect(output).toHaveAttribute('data-unit-layout', 'inline');
+    await expect(output).toHaveText(expectedText);
+    await expect(range).toHaveAttribute('aria-valuetext', expectedText);
+    await expect(unitEl).toBeVisible();
+    const valueBox = await valueEl.boundingBox();
+    const unitBox = await unitEl.boundingBox();
+    expect(unitBox!.x).toBeGreaterThanOrEqual(valueBox!.x + valueBox!.width - 1);
+    expect(unitBox!.y + unitBox!.height).toBeGreaterThan(valueBox!.y);
+    expect(unitBox!.y).toBeLessThan(valueBox!.y + valueBox!.height);
+  }
+
+  for (const [units, expectedText] of [
+    ['BPM', '50 BPM'],
+    ['seconds', '50 seconds'],
+  ] as const) {
+    await slider.evaluate((el: HTMLElement & { units: string }, next) => { el.units = next; }, units);
+    await expect(output).toHaveAttribute('data-unit-layout', 'below');
+    await expect(output).toHaveText(expectedText);
+    await expect(range).toHaveAttribute('aria-valuetext', expectedText);
+    const valueBox = await valueEl.boundingBox();
+    const unitBox = await unitEl.boundingBox();
+    expect(unitBox!.y).toBeGreaterThanOrEqual(valueBox!.y + valueBox!.height - 1);
+    expect(Math.abs((unitBox!.x + unitBox!.width) - (valueBox!.x + valueBox!.width))).toBeLessThanOrEqual(1);
+  }
+
+  await slider.evaluate((el: HTMLElement & { units: string }) => { el.units = ''; });
+  await expect(unitEl).toBeHidden();
+  await expect(output).toHaveText('50');
+  await expect(range).toHaveAttribute('aria-valuetext', '50');
+
+  // Backward compatibility: `unit` works on its own, and `units` overrides `unit`.
+  await slider.evaluate(el => {
+    el.setAttribute('unit', '%');
+  });
+  await expect(output).toHaveAttribute('data-unit-layout', 'inline');
+  await expect(output).toHaveText('50%');
+  await slider.evaluate(el => {
+    el.setAttribute('units', 'BPM');
+  });
+  await expect(output).toHaveAttribute('data-unit-layout', 'below');
+  await expect(output).toHaveText('50 BPM');
+});

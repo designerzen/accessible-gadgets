@@ -59,11 +59,11 @@
     background: var(--ag-accent-soft, color-mix(in oklch, var(--ag-accent) 6%, var(--ag-surface)));
     border-color: var(--ag-accent);
   }
-  :where(.site-header a, .intro a, .preferences-bar a, .preferences-bar button, .preferences-bar select, .preferences-bar input, .component-directory a, #reset-example, .copy-code-button, .option-toggle, .card-code summary, .test-page-link, .page-navigation a, .skip-link):focus-visible {
+  :where(.site-header a, .intro a, .preferences-bar a, .preferences-bar button, .preferences-bar select, .preferences-bar input, .slider-units-field input, .component-directory a, #reset-example, .copy-code-button, .option-toggle, .card-code summary, .test-page-link, .page-navigation a, .skip-link):focus-visible {
     outline: var(--ag-focus-width) solid var(--ag-focus, var(--ag-accent));
     outline-offset: var(--ag-focus-offset);
   }
-  :where(.site-header a, .intro a, .preferences-bar button, .preferences-bar select, .preferences-bar input, .component-directory a, #reset-example, .copy-code-button, .option-toggle, .card-code summary, .test-page-link, .page-navigation a) {
+  :where(.site-header a, .intro a, .preferences-bar button, .preferences-bar select, .preferences-bar input, .slider-units-field input, .component-directory a, #reset-example, .copy-code-button, .option-toggle, .card-code summary, .test-page-link, .page-navigation a) {
     scroll-margin-block: 20px;
   }
 
@@ -350,6 +350,59 @@
   .option-toggle span {
     font-size: 0.75rem;
     font-weight: 600;
+  }
+  .slider-units-fieldset {
+    border: 0;
+    border-top: 1px solid var(--ag-border);
+    margin: 18px 0 0;
+    padding: 16px 0 0;
+    min-inline-size: 0;
+    max-width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: end;
+  }
+  .slider-units-fieldset legend {
+    float: inline-start;
+    width: 100%;
+    padding: 0;
+    margin-bottom: 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ag-text-muted);
+  }
+  .slider-units-fieldset .option-toggle {
+    margin-top: 0;
+    justify-content: center;
+  }
+  .slider-units-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 min(11rem, 100%);
+    font-size: 0.75rem;
+    color: var(--ag-text-muted);
+    cursor: pointer;
+  }
+  .slider-units-field input {
+    font: inherit;
+    font-size: max(16px, var(--ag-control-font-size));
+    color: var(--ag-text);
+    background: var(--ag-surface);
+    border: 1px solid var(--ag-control-border);
+    border-radius: var(--ag-radius-control);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    min-height: max(44px, var(--ag-target-size));
+    padding: 8px 12px;
+    margin: 0;
+  }
+  .slider-units-field input::placeholder {
+    color: var(--ag-text-muted);
+    opacity: 1;
   }
 
   .playground {

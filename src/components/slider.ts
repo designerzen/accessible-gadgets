@@ -4,6 +4,9 @@ import { audio, pulse, valuePitch } from '../audio';
 import { adoptComponentSheet } from './styles';
 import './repeat-button';
 
+const INLINE_UNIT_MAX_LENGTH = 2;
+const TIGHT_UNIT_RE = /^[%°′″]/;
+
 let nextId = 0;
 
 const SLIDER_STYLES = `
@@ -58,24 +61,68 @@ ui-field-label > label {
   grid-column: 3 / 5;
   grid-row: 1;
   justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  column-gap: 0.18em;
+  min-width: 0;
+  max-width: 100%;
   font-family: var(--ag-font-heading, inherit);
   font-size: clamp(1.25rem, 3.5vw, 2.25rem);
   font-weight: 500;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  white-space: nowrap;
-  text-align: end;
   color: var(--ag-text, currentColor);
 }
-/* Invisible zeros hold the width of the longest value without adding visible or spoken text. */
-.slider-output::after {
+.slider-output[data-unit-tight] {
+  column-gap: 0;
+}
+.slider-output[data-unit-layout="below"] {
+  flex-direction: column;
+  align-items: flex-end;
+  row-gap: 4px;
+}
+.slider-value {
+  display: block;
+  white-space: nowrap;
+  text-align: end;
+}
+/* Invisible zeros hold the width of the longest number without adding visible or spoken text. */
+.slider-value::after {
   content: attr(data-widest);
   display: block;
   height: 0;
   overflow: hidden;
   visibility: hidden;
   white-space: pre;
+}
+.slider-unit {
+  font-family: var(--ag-font-body, inherit);
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  color: var(--ag-text-muted, currentColor);
+  white-space: nowrap;
+}
+.slider-output[data-unit-tight] .slider-unit {
+  font-family: inherit;
+  font-size: 1em;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  line-height: 1;
+  color: inherit;
+}
+.slider-output[data-unit-layout="below"] .slider-unit {
+  font-family: var(--ag-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: end;
+  overflow-wrap: anywhere;
 }
 .step-button {
   grid-row: 2;
@@ -251,6 +298,9 @@ ui-slider-thumb {
   white-space: nowrap;
   margin: 0;
 }
+[hidden] {
+  display: none !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -294,7 +344,7 @@ ui-slider-thumb {
 /** An encapsulated, form-associated Shadow DOM slider composed from UI SDK's slider. */
 export class AccessibleSlider extends HTMLElement {
   static formAssociated = true;
-  static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'unit',
+  static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
     'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate'];
 
   private internals = this.attachInternals();
@@ -308,6 +358,9 @@ export class AccessibleSlider extends HTMLElement {
   private slider!: HTMLElementTagNameMap['ui-slider'];
   private labelEl!: HTMLLabelElement;
   private output!: HTMLOutputElement;
+  private valueEl!: HTMLElement;
+  private unitEl!: HTMLElement;
+  private unitSep = document.createTextNode('');
   private minus!: HTMLButtonElement;
   private plus!: HTMLButtonElement;
   private scale!: HTMLElement;
@@ -374,23 +427,39 @@ export class AccessibleSlider extends HTMLElement {
   get min() { const value = Number(this.getAttribute('min') ?? 0); return Number.isFinite(value) ? value : 0; }
   get max() { const value = Number(this.getAttribute('max') ?? 100); return Number.isFinite(value) && value > this.min ? value : this.min + 100; }
   get step() { const value = Number(this.getAttribute('step') ?? 1); return Number.isFinite(value) && value > 0 ? value : 1; }
+  get units(): string { return (this.getAttribute('units') ?? this.getAttribute('unit') ?? '').trim(); }
+  set units(value: string | null) {
+    const normalized = value?.trim() ?? '';
+    if (normalized) {
+      this.setAttribute('units', normalized);
+    } else {
+      this.removeAttribute('units');
+      this.removeAttribute('unit');
+    }
+  }
   get value() { return this.built ? Number(this.slider.value) : Number(this.getAttribute('value') ?? 50); }
   set value(value: number) {
     if (!Number.isFinite(value)) return;
     if (!this.built) { this.setAttribute('value', String(value)); return; }
     this.slider.api.setValue(value);
   }
+  private formatNumber(value: number, minimumFractionDigits = 0) {
+    return new Intl.NumberFormat(undefined, { minimumFractionDigits, maximumFractionDigits: 8 }).format(value);
+  }
   private formatValue(value: number, minimumFractionDigits = 0) {
-    return `${new Intl.NumberFormat(undefined, { minimumFractionDigits, maximumFractionDigits: 8 }).format(value)}${this.getAttribute('unit') || ''}`;
+    const num = this.formatNumber(value, minimumFractionDigits);
+    const units = this.units;
+    if (!units) return num;
+    return TIGHT_UNIT_RE.test(units) ? `${num}${units}` : `${num} ${units}`;
   }
   /** Both limits at the finest step precision, with every digit as a zero, one per line. */
-  private get widestValue() {
+  private get widestNumber() {
     const decimals = Math.max(...[this.min, this.max, this.step].map(value => {
       const fraction = value.toFixed(8).replace(/0+$/, '').split('.')[1];
       return fraction.length;
     }));
     return [this.min, this.max]
-      .map(value => this.formatValue(value, decimals).replace(/\p{Nd}/gu, new Intl.NumberFormat().format(0)))
+      .map(value => this.formatNumber(value, decimals).replace(/\p{Nd}/gu, new Intl.NumberFormat().format(0)))
       .join('\n');
   }
   private get formatted() { return this.formatValue(this.current); }
@@ -404,7 +473,7 @@ export class AccessibleSlider extends HTMLElement {
       <ui-field>
         <ui-slider default-value="${this.initialValue}" min="${this.min}" max="${this.max}" step="${this.step}" aria-labelledby="${id}-label">
           <ui-field-label as-child><label id="${id}-label"></label></ui-field-label>
-          <output class="slider-output" id="${id}-output" aria-live="off"></output>
+          <output class="slider-output" id="${id}-output" aria-live="off"><span class="slider-value" data-value></span><span class="slider-unit" data-unit hidden></span></output>
           <ag-repeat-button><button type="button" class="step-button" data-step="minus"><span aria-hidden="true">−</span></button></ag-repeat-button>
           <ui-slider-control>
             <ui-slider-track>
@@ -421,6 +490,9 @@ export class AccessibleSlider extends HTMLElement {
     this.slider = this.root.querySelector('ui-slider')!;
     this.labelEl = this.root.querySelector<HTMLLabelElement>(`#${id}-label`)!;
     this.output = this.root.querySelector<HTMLOutputElement>('output')!;
+    this.valueEl = this.output.querySelector<HTMLElement>('[data-value]')!;
+    this.unitEl = this.output.querySelector<HTMLElement>('[data-unit]')!;
+    this.valueEl.after(this.unitSep);
     this.minus = this.root.querySelector('[data-step="minus"]')!;
     this.plus = this.root.querySelector('[data-step="plus"]')!;
     this.scale = this.root.querySelector('.slider-scale')!;
@@ -463,13 +535,28 @@ export class AccessibleSlider extends HTMLElement {
     if (disabled) this.slider.setAttribute('disabled', '');
     else this.slider.removeAttribute('disabled');
 
+    const units = this.units;
+    const isLong = [...units].length > INLINE_UNIT_MAX_LENGTH;
+    const isTight = Boolean(units) && TIGHT_UNIT_RE.test(units);
+
     this.labelEl.textContent = this.label;
     this.slider.format = value => this.formatValue(value);
-    this.output.dataset.widest = this.widestValue;
+    this.valueEl.dataset.widest = this.widestNumber;
+    this.unitEl.textContent = units;
+    this.unitEl.hidden = !units;
+    this.unitSep.data = units && !isTight ? ' ' : '';
+    if (!units) {
+      delete this.output.dataset.unitLayout;
+      this.output.removeAttribute('data-unit-tight');
+    } else {
+      this.output.dataset.unitLayout = isLong ? 'below' : 'inline';
+      this.output.toggleAttribute('data-unit-tight', isTight && !isLong);
+    }
+
     this.minus.setAttribute('aria-label', `Decrease ${this.label.toLowerCase()}`);
     this.plus.setAttribute('aria-label', `Increase ${this.label.toLowerCase()}`);
-    this.root.querySelector('[data-min]')!.textContent = `${this.min}${this.getAttribute('unit') || ''}`;
-    this.root.querySelector('[data-max]')!.textContent = `${this.max}${this.getAttribute('unit') || ''}`;
+    this.root.querySelector('[data-min]')!.textContent = isLong ? this.formatNumber(this.min) : this.formatValue(this.min);
+    this.root.querySelector('[data-max]')!.textContent = isLong ? this.formatNumber(this.max) : this.formatValue(this.max);
     const segments = Math.min(20, Math.max(1, Math.floor((this.max - this.min) / this.step)));
     this.scale.style.setProperty('--ag-tick-segments', String(segments));
     const zero = this.scale.querySelector<HTMLElement>('.slider-zero')!;
@@ -480,7 +567,7 @@ export class AccessibleSlider extends HTMLElement {
   }
 
   private refresh() {
-    this.output.textContent = this.formatted;
+    this.valueEl.textContent = this.formatNumber(this.current);
     this.syncOutputFor();
     const blocked = this.hasAttribute('disabled') || this.formDisabled || this.hasAttribute('read-only') || this.matches(':disabled') || this.slider.matches(':disabled');
     const lastStep = this.min + Math.floor((this.max - this.min) / this.step + 1e-9) * this.step;

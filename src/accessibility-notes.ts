@@ -41,7 +41,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Reduced-motion settings cancel visual feedback pulse animations.',
     ],
     cognitivePlatform: [
-      'Values format with `Intl.NumberFormat` for user locale conventions while submitting plain numeric values in `FormData` and restoring defaults on form reset.',
+      'Values format with `Intl.NumberFormat` plus optional `units` (displayed beside 1–2 character units or stacked below longer units without shifting controls), while submitting plain numeric values in `FormData` and restoring defaults on form reset.',
       'Read-only prevents value changes while keeping the control focusable and submittable; disabled excludes it from tab order and form submission.',
       'Manual check needed: verify VoiceOver adjustable-control swipe gestures and NVDA/JAWS slider announcements on real hardware.',
     ],

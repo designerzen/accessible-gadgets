@@ -33,8 +33,8 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'slider',
     tag: '<ag-slider>',
     primitive: 'ui-slider · role="slider"',
-    description: 'Shadow-DOM encapsulated, form-associated range slider with native <label>, <output>, increment/decrement step buttons, and boundary announcements.',
-    attributes: ['label', 'min', 'max', 'step', 'value', 'unit', 'name', 'form', 'disabled', 'read-only'],
+    description: 'Shadow-DOM encapsulated, form-associated range slider with native <label>, <output> (plus adaptive inline/below units), increment/decrement step buttons, and boundary announcements.',
+    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
     events: ['input (live value)', 'change (committed)', 'valuechange / valuecommit (ui-slider)'],
     keyboard: [
       { keys: 'Left / Down', effect: 'Decrease by one step' },
@@ -50,11 +50,12 @@ export const componentPages: readonly ComponentPage[] = [
   max="100"
   step="1"
   value="50"
-  unit="%"
+  units="%"
 ></ag-slider>`,
     checks: [
       'Drag the thumb and check that the value updates before releasing.',
       'Use − / +, arrow keys, Home and End. Confirm the controls stop at the limits.',
+      'Try short inline units (%, g, C) and longer units (BPM) below the readout.',
       'Enable sound and compare the low, middle and high pitches.',
     ],
   },

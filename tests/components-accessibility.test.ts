@@ -57,6 +57,23 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(output.textContent).toBe('99%');
     expect(announcement.textContent).toBe('Audio output intensity: 99%');
 
+    // Units presets and custom units input switch between inline and stacked-below layout
+    const bpmPreset = document.querySelector<HTMLButtonElement>('[data-slider-unit="BPM"]')!;
+    await userEvent.click(bpmPreset);
+    await nextFrame();
+    expect(bpmPreset.getAttribute('aria-pressed')).toBe('true');
+    expect(output.dataset.unitLayout).toBe('below');
+    expect(output.textContent).toBe('99 BPM');
+    expect(range.getAttribute('aria-valuetext')).toBe('99 BPM');
+    await runAxe();
+
+    const unitsInput = document.querySelector<HTMLInputElement>('#slider-units-input')!;
+    await userEvent.fill(unitsInput, 'g');
+    await nextFrame();
+    expect(output.dataset.unitLayout).toBe('inline');
+    expect(output.textContent).toBe('99 g');
+    expect(range.getAttribute('aria-valuetext')).toBe('99 g');
+
     // Form integration + read-only + disabled
     const form = document.createElement('form');
     form.innerHTML = '<ag-slider label="Gain" name="gain" min="0" max="10" step="1" value="4"></ag-slider><button type="reset">Reset</button>';

@@ -14,7 +14,7 @@ const selectOptions = [
 ] as const;
 
 export const demoMarkupBySlug: Record<string, string> = {
-  slider: `<ag-slider label="Audio output intensity" value="50" min="0" max="100" step="1" unit="%" name="intensity"></ag-slider>`,
+  slider: `<ag-slider label="Audio output intensity" value="50" min="0" max="100" step="1" units="%" name="intensity"></ag-slider><fieldset class="slider-units-fieldset"><legend>Output units</legend><button type="button" class="option-toggle" data-slider-unit="%" aria-pressed="true">%</button><button type="button" class="option-toggle" data-slider-unit="g" aria-pressed="false">g</button><button type="button" class="option-toggle" data-slider-unit="C" aria-pressed="false">C</button><button type="button" class="option-toggle" data-slider-unit="BPM" aria-pressed="false">BPM</button><button type="button" class="option-toggle" data-slider-unit="" aria-pressed="false">None</button><label class="slider-units-field" for="slider-units-input"><span>Custom units</span><input id="slider-units-input" type="text" value="%" placeholder="e.g. BPM, C, g" autocomplete="off"></label></fieldset>`,
 
   button: `<ag-button><ui-button><button class="primary-button" type="button">Save notification settings</button></ui-button>${status('Ready to save settings')}</ag-button>`,
 

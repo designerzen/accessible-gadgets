@@ -1,6 +1,33 @@
 import { audio } from './audio';
 
 export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
+  root.querySelectorAll<HTMLElement>('.slider-units-fieldset').forEach(fieldset => {
+    const slider = fieldset.parentElement?.querySelector('ag-slider') as (HTMLElement & { units: string }) | null;
+    if (!slider) return;
+    const buttons = [...fieldset.querySelectorAll<HTMLButtonElement>('[data-slider-unit]')];
+    const input = fieldset.querySelector<HTMLInputElement>('#slider-units-input');
+    const syncPressed = () => {
+      const current = slider.units;
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String((button.dataset.sliderUnit ?? '') === current));
+      }
+    };
+    syncPressed();
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const next = button.dataset.sliderUnit ?? '';
+        slider.units = next;
+        if (input) input.value = next;
+        syncPressed();
+        void audio.play('select');
+      }, { signal });
+    }
+    input?.addEventListener('input', () => {
+      slider.units = input.value;
+      syncPressed();
+    }, { signal });
+  });
+
   for (const option of ['slider', 'text'] as const) {
     root.querySelectorAll<HTMLButtonElement>(`[data-number-${option}-toggle]`).forEach(toggle => {
       const numberEl = toggle.parentElement?.querySelector('ag-number');
