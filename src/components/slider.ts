@@ -202,6 +202,23 @@ ui-slider-thumb[data-dragging]::before {
       transparent 1px calc(100% / var(--ag-tick-segments, 20))
     );
 }
+.slider-zero {
+  position: absolute;
+  left: var(--ag-zero-position);
+  top: 0;
+  padding-top: 10px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.slider-zero::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -5px;
+  height: 10px;
+  border-left: 2px solid currentColor;
+  transform: translateX(-50%);
+}
 ui-field-description[as-child] {
   display: contents;
 }
@@ -391,7 +408,7 @@ export class AccessibleSlider extends HTMLElement {
             </ui-slider-track>
           </ui-slider-control>
           <button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button>
-          <p class="slider-scale" aria-hidden="true"><span data-min></span><span data-max></span></p>
+          <p class="slider-scale" aria-hidden="true"><span data-min></span><span class="slider-zero" hidden>0</span><span data-max></span></p>
         </ui-slider>
         <ui-field-description as-child><p id="${id}-desc">Drag the handle, use the minus and plus buttons, or press the arrow keys. Home and End jump to the limits.</p></ui-field-description>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>
@@ -443,6 +460,9 @@ export class AccessibleSlider extends HTMLElement {
     this.root.querySelector('[data-max]')!.textContent = `${this.max}${this.getAttribute('unit') || ''}`;
     const segments = Math.min(20, Math.max(1, Math.floor((this.max - this.min) / this.step)));
     this.scale.style.setProperty('--ag-tick-segments', String(segments));
+    const zero = this.scale.querySelector<HTMLElement>('.slider-zero')!;
+    zero.hidden = !(this.min < 0 && this.max > 0);
+    this.scale.style.setProperty('--ag-zero-position', `${-this.min / (this.max - this.min) * 100}%`);
     this.current = Number(this.slider.value);
     this.refresh();
   }

@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test';
 
+test('zero marker follows bounds that cross zero', async ({ page }) => {
+  await page.goto('/');
+  const slider = page.locator('ag-slider');
+  const marker = slider.locator('.slider-zero');
+  await expect(marker).toBeHidden();
+
+  for (const [min, max] of [[-12, 12], [-12, 24], [-24, 12], [0, 12], [-12, 0], [-24, -12], [12, 24]]) {
+    await slider.evaluate((el, bounds) => {
+      el.setAttribute('min', String(bounds[0]));
+      el.setAttribute('max', String(bounds[1]));
+    }, [min, max]);
+    if (min < 0 && max > 0) {
+      await expect(marker).toBeVisible();
+      await expect(marker).toHaveText('0');
+      const scaleBox = await slider.locator('.slider-scale').boundingBox();
+      const markerBox = await marker.boundingBox();
+      const expectedX = scaleBox!.x + scaleBox!.width * -min / (max - min);
+      expect(Math.abs(markerBox!.x + markerBox!.width / 2 - expectedX)).toBeLessThan(1);
+      const line = await marker.evaluate(el => {
+        const style = getComputedStyle(el, '::before');
+        return { height: parseFloat(style.height), width: parseFloat(style.borderLeftWidth) };
+      });
+      expect(line.height).toBeGreaterThan(5);
+      expect(line.width).toBeGreaterThan(0);
+    } else {
+      await expect(marker).toBeHidden();
+    }
+  }
+});
+
 test('slider changes in real time with buttons, keyboard and pointer', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
