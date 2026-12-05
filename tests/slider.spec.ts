@@ -92,6 +92,8 @@ for (const config of [
       document.body.insertAdjacentHTML('afterbegin', `<ag-slider id="layout-slider" label="Layout" ${attributes}></ag-slider>`);
     }, config);
     const slider = page.locator('#layout-slider');
+    await expect(slider.locator('output')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     const layout = () => slider.evaluate(el => [...el.shadowRoot!.querySelectorAll('.step-button, ui-slider-track, output')]
       .map(part => { const box = part.getBoundingClientRect(); return [box.x, box.width, box.height].map(Math.round); }));
     const initial = await layout();

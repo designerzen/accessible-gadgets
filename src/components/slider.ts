@@ -385,7 +385,7 @@ export class AccessibleSlider extends HTMLElement {
   }
   /** Both limits at the finest step precision, with every digit as a zero, one per line. */
   private get widestValue() {
-    const decimals = Math.max(...[this.min, this.step].map(value => {
+    const decimals = Math.max(...[this.min, this.max, this.step].map(value => {
       const fraction = value.toFixed(8).replace(/0+$/, '').split('.')[1];
       return fraction.length;
     }));
