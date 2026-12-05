@@ -106,6 +106,7 @@ import './src/components/slider';
 - `name`, `form`, `disabled`, and parent `<fieldset disabled>` / form reset participate in native form submission via `ElementInternals`. `new FormData(form)` includes its numeric value, form reset restores the initial value, and disabled controls are excluded.
 - `.value` reads the current number. Listen to standard bubbling `input` events for live updates and `change` events for committed interactions.
 - Minus/plus move one step and retain focus at the limits. They announce the resulting value through a polite live region. The range input supplies its own screen reader value announcements.
+- Hold minus/plus to repeat after 500 ms, at 10 actions per second. Set `repeat-after`, `repeat-rate`, `shift-rate`, `alt-rate`, and `ctrl-rate` on `ag-slider` to configure both buttons (see below).
 - Arrow keys move one step; Page Up / Down and Shift + arrows move larger steps; Home / End select the limits. Pointer and touch drag use UI SDK behavior.
 - Each changed value triggers one short tonal tick. Pitch maps continuously from −12 to +12 semitones: **220 Hz → 440 Hz → 880 Hz** across the range. Rapid pointer movement can skip numerical steps, so cues represent the values actually reported by the slider rather than queuing stale intermediate ticks.
 
@@ -114,6 +115,38 @@ const slider = document.querySelector('ag-slider')!;
 slider.value = 75;
 slider.addEventListener('input', () => console.log(slider.value));
 ```
+
+## Repeating buttons
+
+Import `src/components/repeat-button` to register `<ag-repeat-button>`, or import the slider or all components. Wrap one native `type="button"` control and listen for its bubbling, composed `action` event:
+
+```html
+<ag-repeat-button repeat-after="500" repeat-rate="10"
+  shift-rate="0.25" alt-rate="0.5" ctrl-rate="2">
+  <button type="button" aria-label="Increase quantity">+</button>
+</ag-repeat-button>
+```
+
+```ts
+document.querySelector('ag-repeat-button')!.addEventListener('action', event => {
+  // One action per tap or repeat; detail.repeat distinguishes held actions.
+  console.log((event as CustomEvent<{ repeat: boolean }>).detail.repeat);
+});
+```
+
+| Attribute | Default | Meaning |
+| --- | --- | --- |
+| `repeat-after` | `500` | Hold delay in milliseconds; `0` disables repetition |
+| `repeat-rate` | `10` | Actions per second after the delay; `0` disables repetition |
+| `shift-rate` | `0.25` | Rate multiplier while Shift is held |
+| `alt-rate` | `0.5` | Rate multiplier while Alt is held |
+| `ctrl-rate` | `2` | Rate multiplier while Ctrl is held |
+
+The `.repeatAfter` and `.repeatRate` properties reflect the corresponding attributes. Attribute changes apply during a hold. Modifier multipliers combine, update when keys change, and can be set to `0` to pause repetition or `1` to ignore that modifier. The effective rate is capped at 60 actions per second. Invalid or negative settings use the defaults.
+
+A short mouse/touch tap or Space/Enter press emits one action on release. A hold emits its first action after the delay and continues at the configured rate; release adds no extra action. Assistive technology and programmatic native clicks also emit one action. Listen to `action` for the operation rather than `click`, which remains the native release event.
+
+Repetition stops on release, pointer cancellation, leaving the control, losing focus, hiding the document, Escape, or disconnection. Set `disabled` or `aria-disabled="true"` on the native button to block actions; disabled fieldsets are respected. The wrapper adds no tab stop, accessible role, or visual styling, so the native button keeps its existing label, focus treatment, and appearance. The slider applies `display: contents` to the wrapper to retain its grid layout.
 
 ## Compose the other widgets
 

@@ -2,6 +2,7 @@ import '@ui-sdk/web/slider';
 import '@ui-sdk/web/field';
 import { audio, pulse, valuePitch } from '../audio';
 import { adoptComponentSheet } from './styles';
+import './repeat-button';
 
 let nextId = 0;
 
@@ -95,6 +96,9 @@ ui-field-label > label {
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+}
+ag-repeat-button {
+  display: contents;
 }
 .step-button:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ag-accent-soft, color-mix(in srgb, currentColor 16%, transparent));
@@ -290,7 +294,8 @@ ui-slider-thumb {
 /** An encapsulated, form-associated Shadow DOM slider composed from UI SDK's slider. */
 export class AccessibleSlider extends HTMLElement {
   static formAssociated = true;
-  static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'unit'];
+  static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'unit',
+    'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate'];
 
   private internals = this.attachInternals();
   private root = this.attachShadow({ mode: 'open' });
@@ -341,8 +346,8 @@ export class AccessibleSlider extends HTMLElement {
       ) return;
       void audio.play('focus');
     }, options);
-    this.minus.addEventListener('click', () => this.nudge(-1), options);
-    this.plus.addEventListener('click', () => this.nudge(1), options);
+    this.minus.addEventListener('action', () => this.nudge(-1), options);
+    this.plus.addEventListener('action', () => this.nudge(1), options);
     this.refresh();
   }
 
@@ -400,17 +405,17 @@ export class AccessibleSlider extends HTMLElement {
         <ui-slider default-value="${this.initialValue}" min="${this.min}" max="${this.max}" step="${this.step}" aria-labelledby="${id}-label">
           <ui-field-label as-child><label id="${id}-label"></label></ui-field-label>
           <output class="slider-output" id="${id}-output" aria-live="off"></output>
-          <button type="button" class="step-button" data-step="minus"><span aria-hidden="true">−</span></button>
+          <ag-repeat-button><button type="button" class="step-button" data-step="minus"><span aria-hidden="true">−</span></button></ag-repeat-button>
           <ui-slider-control>
             <ui-slider-track>
               <ui-slider-indicator></ui-slider-indicator>
               <ui-slider-thumb></ui-slider-thumb>
             </ui-slider-track>
           </ui-slider-control>
-          <button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button>
+          <ag-repeat-button><button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button></ag-repeat-button>
           <p class="slider-scale" aria-hidden="true"><span data-min></span><span class="slider-zero" hidden>0</span><span data-max></span></p>
         </ui-slider>
-        <ui-field-description as-child><p id="${id}-desc">Drag the handle, use the minus and plus buttons, or press the arrow keys. Home and End jump to the limits.</p></ui-field-description>
+        <ui-field-description as-child><p id="${id}-desc">Drag the handle, use the minus and plus buttons, or press the arrow keys. Hold a button to repeat; Shift or Alt slows repetition and Ctrl speeds it up. Home and End jump to the limits.</p></ui-field-description>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>
       </ui-field>`;
     this.slider = this.root.querySelector('ui-slider')!;
@@ -442,6 +447,13 @@ export class AccessibleSlider extends HTMLElement {
   }
 
   private configure() {
+    for (const button of this.root.querySelectorAll('ag-repeat-button')) {
+      for (const attribute of ['repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate']) {
+        const value = this.getAttribute(attribute);
+        if (value === null) button.removeAttribute(attribute);
+        else button.setAttribute(attribute, value);
+      }
+    }
     for (const attribute of ['min', 'max', 'step', 'read-only']) {
       const value = this.getAttribute(attribute);
       if (value === null) this.slider.removeAttribute(attribute);
