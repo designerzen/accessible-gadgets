@@ -165,6 +165,10 @@ The remaining 14 `<ag-*>` custom elements attach an open Shadow DOM `<slot>` for
 import './src/components/checkbox';
 import { audio } from './src/audio';
 
+// Optional: share your app's existing AudioContext (and optional bus/destination node).
+// Accessible Gadgets never closes a host-owned AudioContext.
+audio.setAudioContext(myAppAudioContext, myUiGainBus);
+
 // Call from an explicit user interaction, such as a sound preference button.
 soundButton.addEventListener('click', () => {
   audio.setEnabled(!audio.enabled);
@@ -198,7 +202,7 @@ Progress and meter updates are silent by default. After an explicit user request
 The target is WCAG 2.2 AA plus selected AAA criteria and Apple's iOS/iPadOS accessibility guidance. Enhanced checks cover 44px targets, text contrast, focus, reduced motion and mobile text scaling. See [the accessibility testing record](./ACCESSIBILITY.md) for the exact scope and the unverified real-device acceptance checklist. CI fails on automated violations; a green build is not a certification of full accessibility or full AAA conformance.
 
 - Sound starts **off**. The UI provides a sound toggle and independent cue-volume control. Preferences persist in local storage when available.
-- One shared button-synth instance creates its AudioContext on the first enabled interaction. Muting immediately silences active voices. The engine limits voice counts and cleans up finished nodes; page exit disposes the context.
+- One shared `audio` singleton (registered on `globalThis` via `Symbol.for('accessible-gadgets.audio')`) drives all `<ag-*>` components. By default, it lazily creates a single `AudioContext` on the first enabled interaction and disposes it on page exit. Call `audio.setAudioContext(ctx, destination?)` to route all widgets through an existing host-owned `AudioContext` (and optional destination `AudioNode`)—host contexts are never closed, and passing `null` detaches cleanly. Muting immediately silences active voices; the engine limits voice counts and cleans up finished nodes.
 - All sound cues have a visible counterpart. Focus outlines, labels, textual states and live values remain usable without audio or local storage.
 - Text fields give a cue when a value is committed; textareas signal new lines and capacity rather than every keystroke. Password characters are never sonified or copied into status text, and the visibility toggle keeps a stable accessible name with `aria-pressed`.
 - Textareas keep their visible count in real time while announcing it on blur or near/at capacity, rather than on every keystroke. Field errors are linked to their input and remain available when it is refocused.

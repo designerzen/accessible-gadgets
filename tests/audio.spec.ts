@@ -54,3 +54,69 @@ test('sound is opt-in, persists, mutes immediately, and live cues use Web Audio'
   await toggle.click();
   expect(await page.evaluate(() => localStorage.getItem('ag-sound'))).toBe('off');
 });
+
+test('widgets share a host-supplied AudioContext and destination without closing it', async ({ page }) => {
+  await page.goto('/');
+  const result = await page.evaluate(async () => {
+    // @ts-expect-error Vite resolves browser source imports.
+    const { audio } = await import('/src/audio.ts');
+    const sharedMatches = (globalThis as Record<PropertyKey, unknown>)[Symbol.for('accessible-gadgets.audio')] === audio;
+
+    const hostCtx = new AudioContext();
+    const hostBus = hostCtx.createGain();
+    hostBus.connect(hostCtx.destination);
+
+    let hostOscillators = 0;
+    const origCreateOsc = hostCtx.createOscillator.bind(hostCtx);
+    hostCtx.createOscillator = () => {
+      hostOscillators++;
+      return origCreateOsc();
+    };
+
+    const otherCtx = new AudioContext();
+    const otherGain = otherCtx.createGain();
+    let threwMismatch = false;
+    try {
+      audio.setAudioContext(hostCtx, otherGain);
+    } catch (error) {
+      threwMismatch = error instanceof RangeError;
+    }
+    await otherCtx.close();
+
+    audio.setAudioContext(hostCtx, hostBus);
+    const attached = audio.audioContext === hostCtx;
+    audio.setEnabled(true);
+    await audio.play('tick', 0);
+    const afterPlayCount = hostOscillators;
+
+    await audio.dispose();
+    const stillOpenAfterDispose = hostCtx.state !== 'closed';
+
+    audio.setAudioContext(null);
+    const detached = audio.audioContext === undefined;
+    const stillOpenAfterDetach = hostCtx.state !== 'closed';
+    audio.setEnabled(false);
+    await hostCtx.close();
+
+    return {
+      sharedMatches,
+      threwMismatch,
+      attached,
+      afterPlayCount,
+      stillOpenAfterDispose,
+      detached,
+      stillOpenAfterDetach,
+    };
+  });
+
+  expect(result).toEqual({
+    sharedMatches: true,
+    threwMismatch: true,
+    attached: true,
+    afterPlayCount: expect.any(Number),
+    stillOpenAfterDispose: true,
+    detached: true,
+    stillOpenAfterDetach: true,
+  });
+  expect(result.afterPlayCount).toBeGreaterThan(0);
+});
