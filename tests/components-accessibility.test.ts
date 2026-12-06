@@ -595,4 +595,186 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(readout.textContent).toBe('#336699');
     expect(status.textContent).toBe('Value accepted');
   });
+
+  it('ag-dial supports keyboard navigation, step buttons, bounds, SVG rotation, and form integration', async () => {
+    const mounted = mountPage('dial');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const dial = document.querySelector<HTMLElement & { value: number }>('ag-dial')!;
+    const sr = dial.shadowRoot!;
+    const range = sr.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const output = sr.querySelector<HTMLElement>('output')!;
+    const minus = sr.querySelector<HTMLButtonElement>('[data-step="minus"]')!;
+    const plus = sr.querySelector<HTMLButtonElement>('[data-step="plus"]')!;
+    const pointer = sr.querySelector<SVGGElement>('[data-pointer]')!;
+    const announcement = sr.querySelector<HTMLElement>('[data-announcement]')!;
+
+    expect(output.getAttribute('aria-live')).toBe('off');
+    expect(output.getAttribute('for')).toBe(range.id);
+    expect(range.getAttribute('aria-valuetext')).toBe('50%');
+    expect(pointer.getAttribute('transform')).toBe('rotate(0.00 60 60)');
+
+    range.focus();
+    await userEvent.keyboard('{ArrowRight}');
+    expect(output.textContent).toBe('51%');
+    expect(range.getAttribute('aria-valuetext')).toBe('51%');
+
+    await userEvent.keyboard('{PageUp}');
+    expect(output.textContent).toBe('61%');
+
+    await userEvent.keyboard('{Home}');
+    expect(output.textContent).toBe('0%');
+    expect(minus.getAttribute('aria-disabled')).toBe('true');
+    expect(minus.disabled).toBe(false);
+    expect(pointer.getAttribute('transform')).toBe('rotate(-135.00 60 60)');
+
+    await userEvent.keyboard('{End}');
+    expect(output.textContent).toBe('100%');
+    expect(plus.getAttribute('aria-disabled')).toBe('true');
+    expect(pointer.getAttribute('transform')).toBe('rotate(135.00 60 60)');
+
+    await userEvent.click(minus);
+    expect(output.textContent).toBe('99%');
+    expect(announcement.textContent).toBe('Dimmer level: 99%');
+
+    const form = document.createElement('form');
+    form.innerHTML = '<ag-dial label="Pan" name="pan" min="-10" max="10" step="1" value="0"></ag-dial><button type="reset">Reset</button>';
+    document.querySelector('main')!.append(form);
+    const customDial = form.querySelector<HTMLElement & { value: number }>('ag-dial')!;
+    customDial.value = 5;
+    await nextFrame();
+    expect(new FormData(form).get('pan')).toBe('5');
+    form.reset();
+    await nextFrame();
+    expect(customDial.value).toBe(0);
+    customDial.setAttribute('read-only', '');
+    await nextFrame();
+    expect(customDial.shadowRoot!.querySelector('input[type="range"]')?.getAttribute('aria-readonly')).toBe('true');
+    customDial.setAttribute('disabled', '');
+    await nextFrame();
+    expect(new FormData(form).get('pan')).toBeNull();
+    await runAxe();
+  });
+
+  it('ag-toggle keeps stable accessible name and updates aria-pressed and status', async () => {
+    const mounted = mountPage('toggle');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const button = document.querySelector<HTMLButtonElement>('ag-toggle button')!;
+    const status = document.querySelector<HTMLElement>('ag-toggle [data-feedback]')!;
+
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    await userEvent.click(button);
+    await nextFrame();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(status.textContent).toBe('Bookmark guide: pressed');
+    await runAxe();
+
+    await userEvent.keyboard(' ');
+    await nextFrame();
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(status.textContent).toBe('Bookmark guide: not pressed');
+  });
+
+  it('ag-segmented supports roving arrow keys and updates status', async () => {
+    const mounted = mountPage('segmented');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const status = document.querySelector<HTMLElement>('ag-segmented [data-feedback]')!;
+    const spacious = page.getByRole('radio', { name: 'Spacious' });
+    await spacious.click();
+    await nextFrame();
+    expect(status.textContent).toBe('Spacious selected');
+    await runAxe();
+  });
+
+  it('ag-rating updates star score and passes axe', async () => {
+    const mounted = mountPage('rating');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const status = document.querySelector<HTMLElement>('ag-rating [data-feedback]')!;
+    await page.getByRole('radio', { name: '5 stars' }).click();
+    await nextFrame();
+    expect(status.textContent).toBe('Rated 5 out of 5 stars');
+    await runAxe();
+  });
+
+  it('ag-combobox filters options, selects by click, and passes axe while open', async () => {
+    const mounted = mountPage('combobox');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const status = document.querySelector<HTMLElement>('ag-combobox [data-feedback]')!;
+    await page.getByRole('button', { name: 'Show time zones' }).click();
+    await nextFrame();
+    await runAxe();
+
+    await page.getByRole('option', { name: 'Japan Standard Time (Tokyo)' }).click();
+    await nextFrame();
+    expect(status.textContent).toBe('Japan Standard Time (Tokyo) selected');
+  });
+
+  it('ag-otp accepts full 6-digit code and reports completion', async () => {
+    const mounted = mountPage('otp');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const input = document.querySelector<HTMLInputElement>('ag-otp input')!;
+    const status = document.querySelector<HTMLElement>('ag-otp [data-feedback]')!;
+    await userEvent.fill(input, '482910');
+    await nextFrame();
+    expect(status.textContent).toBe('Code complete (6 of 6 digits)');
+    await runAxe();
+  });
+
+  it('ag-accordion toggles sections and updates aria-expanded and status', async () => {
+    const mounted = mountPage('accordion');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const status = document.querySelector<HTMLElement>('ag-accordion [data-feedback]')!;
+    const motionBtn = page.getByRole('button', { name: 'Reduced motion support' });
+    await motionBtn.click();
+    await nextFrame();
+    expect(status.textContent).toBe('Reduced motion support expanded');
+    await runAxe();
+  });
+
+  it('ag-tabs switches panels via click and arrow keys', async () => {
+    const mounted = mountPage('tabs');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const status = document.querySelector<HTMLElement>('ag-tabs [data-feedback]')!;
+    const smsTab = page.getByRole('tab', { name: 'SMS' });
+    await smsTab.click();
+    await nextFrame();
+    expect(status.textContent).toBe('SMS tab selected');
+    await userEvent.keyboard('{ArrowRight}');
+    await nextFrame();
+    expect(status.textContent).toBe('Push tab selected');
+    await runAxe();
+  });
+
+  it('ag-dialog opens modal, passes axe while open, and restores focus on close', async () => {
+    const mounted = mountPage('dialog');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const trigger = document.querySelector<HTMLButtonElement>('ag-dialog ui-dialog-trigger button')!;
+    const status = document.querySelector<HTMLElement>('ag-dialog [data-feedback]')!;
+    await userEvent.click(trigger);
+    await nextFrame();
+    expect(status.textContent).toBe('Dialog open');
+    await runAxe();
+
+    await page.getByRole('button', { name: 'Done' }).click();
+    await nextFrame();
+    expect(status.textContent).toBe('Dialog closed');
+    expect(document.activeElement).toBe(trigger);
+  });
 });

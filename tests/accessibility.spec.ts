@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { componentPages } from '../src/pages';
 import { assertEnhancedTargets, wcagTags } from './a11y';
 
 test('collection meets automated WCAG AA checks and desktop layout fits', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.goto('/');
-  await expect(page.locator('.widget-card')).toHaveCount(17);
+  await expect(page.locator('.widget-card')).toHaveCount(componentPages.length);
   const results = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
   expect(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

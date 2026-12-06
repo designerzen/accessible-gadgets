@@ -205,7 +205,7 @@ describe('Inclusion across sensory, visual, motor, directional, and platform nee
     }
   });
 
-  it('ensures static index.html and all 17 component HTML entry points declare lang, unrestricted viewport, skip link, and matching title', () => {
+  it('ensures static index.html and all component HTML entry points declare lang, unrestricted viewport, skip link, and matching title', () => {
     expect(indexHtml).toMatch(/<html\s+lang="en"/i);
     expect(indexHtml).toMatch(/<meta\s+name="viewport"\s+content="width=device-width,\s*initial-scale=1"/i);
     expect(indexHtml).not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=/i);

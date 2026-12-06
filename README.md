@@ -12,7 +12,7 @@ pnpm dev
 ```sh
 pnpm build        # Type-check and generate dist/
 pnpm test         # Vitest accessibility/inclusion suite + Playwright Chromium E2E suite
-pnpm test:vitest  # Vitest browser accessibility and inclusion tests across all 18 pages
+pnpm test:vitest  # Vitest browser accessibility and inclusion tests across all 27 pages
 pnpm test:e2e     # Chromium integration, audio rendering and accessibility checks
 pnpm test:ios     # After building: iPhone/iPad WebKit emulation and enhanced checks
 ```
@@ -21,7 +21,7 @@ For a fresh Playwright installation, run `pnpm exec playwright install chromium 
 
 ## Live test pages and GitHub Pages
 
-The root index links to every test page and also contains all live examples with collapsible code snippets. Dedicated pages live under `components/<name>/`, with one live example, technical specs and copy-ready code under **Usage & code**, a manual testing checklist, reset, an **Accessibility & inclusion considerations** breakdown below the primary component information, and previous/index/next navigation. There are 17 pages, including date/time and color variants of the input component. For example, open `/components/slider/` while running `pnpm dev`.
+The root index links to every test page and also contains all live examples with collapsible code snippets. Dedicated pages live under `components/<name>/`, with one live example, technical specs and copy-ready code under **Usage & code**, a manual testing checklist, reset, an **Accessibility & inclusion considerations** breakdown below the primary component information, and previous/index/next navigation. There are 26 pages, including date/time and color variants of the input component. For example, open `/components/slider/` or `/components/dial/` while running `pnpm dev`.
 
 `pnpm build` pre-renders full semantic HTML (`<header>`, `<main>`, `<nav>`, `<footer>`, with zero `<div>` elements and no `<div id="app">`) via `vite.config.ts` from `src/page-markup.ts` and `src/collection-markup.ts`, emitting `dist/index.html` and every `dist/components/<name>/index.html`. Relative asset URLs and navigation support deployment under `/accessible-gadgets/` as well as a root domain. `pnpm test:built` tests the production output under the repository subpath after building, including links, direct reloads, interactions and automated accessibility checks on every page.
 
@@ -31,22 +31,31 @@ To enable the first deployment, select **Settings → Pages → Build and deploy
 
 ## Components
 
-The collection includes 17 examples across 15 reusable custom elements. Each component has its own source file and imports only its relevant UI SDK entry. UI SDK ships these entries in the shared `@ui-sdk/web` package; `@ui-sdk/core` is its peer dependency. Both are installed through pnpm and pinned by the lockfile.
+The collection includes 26 examples across 24 reusable custom elements. Each component has its own source file and imports only its relevant UI SDK entry. UI SDK ships these entries in the shared `@ui-sdk/web` package; `@ui-sdk/core` is its peer dependency. Both are installed through pnpm and pinned by the lockfile.
 
 | Custom element | Underlying control | Feedback |
 | --- | --- | --- |
 | `ag-slider` | `ui-slider` / native range input | Live value, ± buttons, pitch proportional to value |
+| `ag-dial` | Shadow DOM rotary SVG + native range input | Live value, 270° arc & pointer, ± repeat buttons, pitch proportional to value |
 | `ag-button` | `ui-button` / native button | Activation status and soft click |
+| `ag-toggle` | `ui-toggle` / native button | Pressed/not pressed status and distinct on/off cues |
 | `ag-checkbox` | `ui-checkbox` | Visible check and different on/off cues |
 | `ag-switch` | `ui-switch` | Visible state and different on/off cues |
 | `ag-radio` | `ui-radio-group` | Selection status and pitch by option position |
+| `ag-segmented` | `ui-segmented-control` | Sliding indicator, selection status, and pitch by segment position |
+| `ag-rating` | `ui-rating` | Star score status and pitch proportional to star count |
 | `ag-select` | `ui-select` | Selection status and pitch by option position |
+| `ag-combobox` | `ui-combobox` | Filterable listbox selection status and pitch by option position |
 | `ag-input` | `ui-input` / native input | Validation status and accepted/error cues on commitment |
 | `ag-number` | native `<input type="number">` (+ optional `slider` and `text`) | Live number, optional Shadow DOM range track, and pitch by value |
 | `ag-textarea` | `ui-textarea` / native textarea | Live character count, new-line and capacity cues |
 | `ag-password` | `ui-password-input` | Show/hide status and distinct cues |
+| `ag-otp` | `ui-otp-input` | Digit progress ticks and completion chime |
 | `ag-file` | `ui-file-input` | Accepted/rejected/removed status and cues |
 | `ag-details` | `ui-collapsible` | Expanded/collapsed status and cues |
+| `ag-accordion` | `ui-accordion` | Multi-section expanded/collapsed status and distinct on/off cues |
+| `ag-tabs` | `ui-tabs` | Tab selection status and pitch by tab position |
+| `ag-dialog` | `ui-dialog` | Modal open/closed status and distinct on/off cues |
 | `ag-progress` | `ui-progress` | Percentage and explicit progress/completion cue |
 | `ag-meter` | `ui-meter` | Measurement and explicit level cue |
 | `ag-link` | Native anchor | Focus and activation feedback |

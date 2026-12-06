@@ -60,6 +60,37 @@ export const componentPages: readonly ComponentPage[] = [
     ],
   },
   {
+    slug: 'dial',
+    title: 'Dial',
+    card: 'ag-dial-18',
+    tag: '<ag-dial>',
+    primitive: 'Shadow DOM rotary SVG + native <input type="range">',
+    description: 'Shadow-DOM encapsulated, form-associated rotary dial with 270° arc gauge, pointer drag, repeat-enabled − / + step buttons, units, and pitch-mapped audio.',
+    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
+    events: ['input (live value)', 'change (committed)'],
+    keyboard: [
+      { keys: 'Left / Down', effect: 'Decrease by one step' },
+      { keys: 'Right / Up', effect: 'Increase by one step' },
+      { keys: 'Page Down / Page Up / Shift + Arrows', effect: 'Move by a larger step' },
+      { keys: 'Home / End', effect: 'Jump to minimum or maximum' },
+    ],
+    audioCue: 'Pitch-mapped tick from 220 Hz to 880 Hz across the range; focus cue on entry.',
+    code: `<ag-dial
+  label="Dimmer level"
+  name="dimmer"
+  min="0"
+  max="100"
+  step="1"
+  value="50"
+  units="%"
+></ag-dial>`,
+    checks: [
+      'Drag up/down or left/right on the dial and check that the arc, pointer, and readout stay in sync.',
+      'Use − / +, arrow keys, Page Up/Down, Home, and End. Confirm the controls stop at the limits.',
+      'Enable sound and compare the low, middle, and high pitches across the dial sweep.',
+    ],
+  },
+  {
     slug: 'button',
     title: 'Button',
     card: 'ag-button-02',
@@ -577,6 +608,307 @@ export const componentPages: readonly ComponentPage[] = [
       'Open the native color picker.',
       'Choose a different color and commit the selection.',
       'Check the swatch, hex output, accepted status and optional sound.',
+    ],
+  },
+  {
+    slug: 'toggle',
+    title: 'Toggle button',
+    card: 'ag-toggle-19',
+    tag: '<ag-toggle>',
+    primitive: 'ui-toggle · native <button aria-pressed>',
+    description: 'Stateful press-and-hold toggle button preserving a stable accessible name while reporting pressed state visually, structurally, and audibly.',
+    attributes: ['default-pressed', 'pressed', 'disabled'],
+    events: ['pressedchange (ui-toggle)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Enter / Space', effect: 'Toggle between pressed and not pressed states' },
+    ],
+    audioCue: 'Distinct "on" tone when pressed and "off" tone when released.',
+    code: `<ag-toggle>
+  <ui-toggle>
+    <button type="button">
+      <ui-toggle-icon aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </ui-toggle-icon>
+      <span>Bookmark guide</span>
+    </button>
+  </ui-toggle>
+  <p data-feedback role="status" aria-atomic="true">Bookmark guide: not pressed</p>
+</ag-toggle>`,
+    checks: [
+      'Activate the toggle button with a click, Enter, and Space.',
+      'Check that aria-pressed, filled icon state, status text, and sound agree.',
+      'Confirm the button label remains stable in both states.',
+    ],
+  },
+  {
+    slug: 'segmented',
+    title: 'Segmented control',
+    card: 'ag-segmented-20',
+    tag: '<ag-segmented>',
+    primitive: 'ui-segmented-control · role="radiogroup" + role="radio"',
+    description: 'Single-choice segmented button bar with a native <label>, sliding active indicator, single tab stop, roving arrow keys, and option-indexed pitch feedback.',
+    attributes: ['name', 'default-value', 'value', 'orientation', 'disabled'],
+    events: ['valuechange (ui-segmented-control)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Tab', effect: 'Enter or leave the segmented control as one stop' },
+      { keys: 'Arrow keys', effect: 'Move selection between segments' },
+    ],
+    audioCue: 'Pitch-indexed tick proportional to the selected segment position.',
+    code: `<ag-segmented>
+  <ui-field>
+    <ui-field-label as-child><label id="field-density-label">Layout density</label></ui-field-label>
+    <ui-segmented-control name="density" default-value="comfortable" aria-labelledby="field-density-label" aria-describedby="field-density-hint">
+      <ui-segmented-control-indicator></ui-segmented-control-indicator>
+      <ui-segmented-control-item value="compact">Compact</ui-segmented-control-item>
+      <ui-segmented-control-item value="comfortable">Comfortable</ui-segmented-control-item>
+      <ui-segmented-control-item value="spacious">Spacious</ui-segmented-control-item>
+    </ui-segmented-control>
+    <ui-field-description as-child>
+      <p id="field-density-hint">Switch between compact, comfortable, and spacious spacing.</p>
+    </ui-field-description>
+  </ui-field>
+  <p data-feedback role="status" aria-atomic="true">Comfortable selected</p>
+</ag-segmented>`,
+    checks: [
+      'Click each segment and confirm the active indicator moves cleanly.',
+      'Tab into the control and switch segments with the arrow keys.',
+      'Enable sound and compare the rising pitch across segments.',
+    ],
+  },
+  {
+    slug: 'rating',
+    title: 'Rating',
+    card: 'ag-rating-21',
+    tag: '<ag-rating>',
+    primitive: 'ui-rating · role="radiogroup" + star radios',
+    description: 'Accessible 5-star rating control with native field labeling, 44px star targets, hover preview, arrow-key navigation, and pitch-mapped audio per star.',
+    attributes: ['name', 'default-value', 'value', 'max', 'step', 'disabled', 'read-only'],
+    events: ['valuechange (ui-rating)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Tab', effect: 'Enter or leave the rating group as one stop' },
+      { keys: 'Arrow keys', effect: 'Increase or decrease the selected star score' },
+    ],
+    audioCue: 'Pitch-mapped tick proportional to the chosen star count.',
+    code: `<ag-rating>
+  <ui-field>
+    <ui-field-label as-child><label id="field-rating-label">Documentation clarity</label></ui-field-label>
+    <ui-rating name="clarity" max="5" default-value="3" aria-labelledby="field-rating-label" aria-describedby="field-rating-hint">
+      <template>
+        <ui-rating-item>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </ui-rating-item>
+      </template>
+    </ui-rating>
+    <ui-field-description as-child>
+      <p id="field-rating-hint">Rate from 1 to 5 stars using pointer or arrow keys.</p>
+    </ui-field-description>
+  </ui-field>
+  <p data-feedback role="status" aria-atomic="true">Rated 3 out of 5 stars</p>
+</ag-rating>`,
+    checks: [
+      'Click different stars and confirm filled stars and status text match.',
+      'Tab into the rating and adjust the score with Left and Right arrow keys.',
+      'Enable sound and listen for the pitch rising from 1 to 5 stars.',
+    ],
+  },
+  {
+    slug: 'combobox',
+    title: 'Combobox',
+    card: 'ag-combobox-22',
+    tag: '<ag-combobox>',
+    primitive: 'ui-combobox · role="combobox" + filterable listbox',
+    description: 'Searchable dropdown pairing a native text input, 44px popup trigger, live option filtering, Escape restoration, and pitch-indexed selection cues.',
+    attributes: ['name', 'default-value', 'value', 'disabled', 'allow-custom-value'],
+    events: ['valuechange / querychange / openchange (ui-combobox)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Type characters', effect: 'Filter the option list in real time' },
+      { keys: 'Up / Down', effect: 'Open popup and highlight matching options' },
+      { keys: 'Enter', effect: 'Select the highlighted option' },
+      { keys: 'Escape', effect: 'Close the popup and restore focus to the input' },
+    ],
+    audioCue: 'Pitch-indexed tick proportional to the selected option index.',
+    code: `<ag-combobox>
+  <ui-combobox name="timezone" default-value="utc">
+    <ui-combobox-label as-child><label for="field-timezone">Preferred time zone</label></ui-combobox-label>
+    <span class="combobox-row">
+      <ui-combobox-input>
+        <input id="field-timezone" placeholder="Search time zones…" aria-describedby="field-timezone-hint" />
+      </ui-combobox-input>
+      <ui-combobox-trigger>
+        <button type="button" aria-label="Show time zones"></button>
+      </ui-combobox-trigger>
+    </span>
+    <ui-combobox-content hidden>
+      <ui-combobox-empty>No matching time zones.</ui-combobox-empty>
+      <ui-combobox-list>
+        <ui-combobox-item value="utc" label="UTC (Coordinated Universal Time)">UTC (Coordinated Universal Time)<ui-combobox-item-indicator aria-hidden="true">✓</ui-combobox-item-indicator></ui-combobox-item>
+        <ui-combobox-item value="america-ny" label="Eastern Time (New York)">Eastern Time (New York)<ui-combobox-item-indicator aria-hidden="true">✓</ui-combobox-item-indicator></ui-combobox-item>
+      </ui-combobox-list>
+    </ui-combobox-content>
+  </ui-combobox>
+  <p id="field-timezone-hint" class="field-hint">Type to filter or open the list to choose a time zone.</p>
+  <p data-feedback role="status" aria-atomic="true">UTC (Coordinated Universal Time) selected</p>
+</ag-combobox>`,
+    checks: [
+      'Type a partial query like "Tokyo" and select the filtered match with Enter.',
+      'Open the popup via the trigger button and press Escape to close it.',
+      'Confirm the selected value, status text, and pitch feedback agree.',
+    ],
+  },
+  {
+    slug: 'otp',
+    title: 'Verification code',
+    card: 'ag-otp-23',
+    tag: '<ag-otp>',
+    primitive: 'ui-otp-input · single input + visual character slots',
+    description: 'Segmented six-digit verification code input backed by a single native input for seamless paste, autofill, undo, and pitch-mapped entry cues.',
+    attributes: ['name', 'max-length', 'pattern', 'disabled', 'read-only'],
+    events: ['valuechange / valuecommit (ui-otp-input)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Digits 0–9', effect: 'Fill the active slot and advance automatically' },
+      { keys: 'Left / Right / Backspace', effect: 'Move between slots or delete digits' },
+      { keys: 'Paste (Ctrl/Cmd + V)', effect: 'Fill all slots at once from clipboard' },
+    ],
+    audioCue: 'Pitch-mapped tick per entered digit; confirmation chime when all 6 digits are complete.',
+    code: `<ag-otp>
+  <ui-field>
+    <ui-field-label as-child><label>Verification code</label></ui-field-label>
+    <ui-otp-input name="code" max-length="6" pattern="digits">
+      <ui-otp-input-group>
+        <ui-otp-input-slot></ui-otp-input-slot>
+        <ui-otp-input-slot></ui-otp-input-slot>
+        <ui-otp-input-slot></ui-otp-input-slot>
+      </ui-otp-input-group>
+      <ui-otp-input-separator aria-hidden="true">–</ui-otp-input-separator>
+      <ui-otp-input-group>
+        <ui-otp-input-slot></ui-otp-input-slot>
+        <ui-otp-input-slot></ui-otp-input-slot>
+        <ui-otp-input-slot></ui-otp-input-slot>
+      </ui-otp-input-group>
+    </ui-otp-input>
+    <ui-field-description as-child>
+      <p id="field-otp-hint">Enter or paste a 6-digit numeric verification code.</p>
+    </ui-field-description>
+  </ui-field>
+  <p data-feedback role="status" aria-atomic="true">0 of 6 digits entered</p>
+</ag-otp>`,
+    checks: [
+      'Type six digits and confirm each slot fills and reports progress.',
+      'Paste a 6-digit code and confirm all slots populate at once.',
+      'Enable sound and listen for rising ticks ending with a completion chime.',
+    ],
+  },
+  {
+    slug: 'accordion',
+    title: 'Accordion',
+    card: 'ag-accordion-24',
+    tag: '<ag-accordion>',
+    primitive: 'ui-accordion · heading + button[aria-expanded] + panel',
+    description: 'Multi-section collapsible accordion with semantic heading triggers, 44px hit targets, synchronized aria-expanded state, and open/close audio cues.',
+    attributes: ['default-value', 'value', 'multiple', 'collapsible', 'disabled'],
+    events: ['valuechange (ui-accordion)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Tab', effect: 'Move between accordion section headers' },
+      { keys: 'Enter / Space', effect: 'Expand or collapse the focused section' },
+    ],
+    audioCue: 'Plays "on" when a section expands and "off" when all sections collapse.',
+    code: `<ag-accordion>
+  <ui-accordion default-value="audio">
+    <ui-accordion-item value="audio">
+      <ui-accordion-header>
+        <h3><ui-accordion-trigger><button type="button" aria-expanded="true">Audio feedback policy</button></ui-accordion-trigger></h3>
+      </ui-accordion-header>
+      <ui-accordion-panel>
+        <p>Sound cues start muted and only play after explicit opt-in.</p>
+      </ui-accordion-panel>
+    </ui-accordion-item>
+    <ui-accordion-item value="motion">
+      <ui-accordion-header>
+        <h3><ui-accordion-trigger><button type="button" aria-expanded="false">Reduced motion support</button></ui-accordion-trigger></h3>
+      </ui-accordion-header>
+      <ui-accordion-panel hidden>
+        <p>All transitions and feedback pulses disable automatically when reduced motion is preferred.</p>
+      </ui-accordion-panel>
+    </ui-accordion-item>
+  </ui-accordion>
+  <p data-feedback role="status" aria-atomic="true">Audio feedback policy expanded</p>
+</ag-accordion>`,
+    checks: [
+      'Expand and collapse each section using pointer clicks and keyboard.',
+      'Check that opening another section updates aria-expanded and status text.',
+      'Enable sound and verify distinct open and all-collapsed cues.',
+    ],
+  },
+  {
+    slug: 'tabs',
+    title: 'Tabs',
+    card: 'ag-tabs-25',
+    tag: '<ag-tabs>',
+    primitive: 'ui-tabs · role="tablist" + role="tab" + role="tabpanel"',
+    description: 'Tabbed content switcher with arrow-key roving focus, Home/End navigation, clear active indicator border, and tab-indexed pitch feedback.',
+    attributes: ['default-value', 'value', 'orientation', 'activation-mode'],
+    events: ['valuechange (ui-tabs)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Tab', effect: 'Move between the active tab and its panel content' },
+      { keys: 'Left / Right', effect: 'Switch between tabs in the tablist' },
+      { keys: 'Home / End', effect: 'Jump to the first or last tab' },
+    ],
+    audioCue: 'Pitch-indexed tick proportional to the active tab position.',
+    code: `<ag-tabs>
+  <ui-tabs default-value="email">
+    <ui-tabs-list aria-label="Notification channels">
+      <ui-tabs-tab value="email"><button type="button">Email</button></ui-tabs-tab>
+      <ui-tabs-tab value="sms"><button type="button">SMS</button></ui-tabs-tab>
+      <ui-tabs-tab value="push"><button type="button">Push</button></ui-tabs-tab>
+    </ui-tabs-list>
+    <ui-tabs-panel value="email"><p>Receive structured daily summaries in your inbox.</p></ui-tabs-panel>
+    <ui-tabs-panel value="sms" hidden><p>Receive urgent security alerts by text message.</p></ui-tabs-panel>
+    <ui-tabs-panel value="push" hidden><p>Receive real-time desktop notifications while signed in.</p></ui-tabs-panel>
+  </ui-tabs>
+  <p data-feedback role="status" aria-atomic="true">Email tab selected</p>
+</ag-tabs>`,
+    checks: [
+      'Select each tab with a pointer and confirm only its panel is visible.',
+      'Focus the active tab and navigate with Left, Right, Home, and End.',
+      'Enable sound and listen for distinct pitches per tab.',
+    ],
+  },
+  {
+    slug: 'dialog',
+    title: 'Dialog',
+    card: 'ag-dialog-26',
+    tag: '<ag-dialog>',
+    primitive: 'ui-dialog · role="dialog" + modal focus management',
+    description: 'Modal dialog overlay with labelled title and description, focus containment, Escape and backdrop dismissal, focus restoration, and open/close cues.',
+    attributes: ['default-open', 'open', 'modal'],
+    events: ['openchange / openchangecomplete (ui-dialog)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Enter / Space', effect: 'Open the dialog from its trigger button' },
+      { keys: 'Tab / Shift + Tab', effect: 'Move focus within the open dialog' },
+      { keys: 'Escape', effect: 'Close the dialog and return focus to the trigger' },
+    ],
+    audioCue: 'Plays "on" when the dialog opens and "off" when it closes.',
+    code: `<ag-dialog>
+  <ui-dialog>
+    <ui-dialog-trigger>
+      <button type="button">Open export summary</button>
+    </ui-dialog-trigger>
+    <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+    <ui-dialog-content hidden>
+      <ui-dialog-title>Export accessibility report</ui-dialog-title>
+      <ui-dialog-description>Your report includes component specs, WCAG criteria, and contrast measurements in plain JSON.</ui-dialog-description>
+      <menu class="dialog-actions">
+        <li><ui-dialog-close><button type="button">Cancel</button></ui-dialog-close></li>
+        <li><ui-dialog-close><button type="button" class="primary-button">Done</button></ui-dialog-close></li>
+      </menu>
+    </ui-dialog-content>
+  </ui-dialog>
+  <p data-feedback role="status" aria-atomic="true">Dialog closed</p>
+</ag-dialog>`,
+    checks: [
+      'Open the dialog and confirm focus moves inside the modal.',
+      'Press Escape or activate Done and confirm focus returns to the trigger button.',
+      'Enable sound and verify distinct open and close cues.',
     ],
   },
 ] as const;

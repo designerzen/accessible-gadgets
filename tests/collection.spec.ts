@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { componentPages } from '../src/pages';
 
 test('button, checkbox, switch, radio and select respond to keyboard and clicks', async ({ page }) => {
   await page.goto('/');
@@ -83,7 +84,7 @@ test('mobile layout, reduced motion, unique identifiers, and no runtime errors',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.widget-card')).toHaveCount(17);
+  await expect(page.locator('.widget-card')).toHaveCount(componentPages.length);
   await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
   expect(await page.evaluate(() => document.querySelectorAll('div').length)).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

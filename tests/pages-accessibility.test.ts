@@ -29,9 +29,9 @@ describe('Index page accessibility and inclusion', () => {
     await nextFrame();
 
     expect(document.title).toBe('Accessible Gadgets — Accessible Web Components');
-    expect(document.querySelectorAll('.widget-card')).toHaveLength(17);
+    expect(document.querySelectorAll('.widget-card')).toHaveLength(componentPages.length);
     expect(document.querySelectorAll('.cue-tag, .component-number')).toHaveLength(0);
-    expect([...document.querySelectorAll('.widget-card h3')].map(el => el.textContent?.trim())).toEqual(
+    expect([...document.querySelectorAll('.widget-card > .card-header h3')].map(el => el.textContent?.trim())).toEqual(
       componentPages.map(page => page.title),
     );
     expect([...document.querySelectorAll('.card-code summary')].map(el => el.textContent?.trim())).toEqual(
@@ -91,7 +91,7 @@ describe.each(componentPages)('$title page ($slug) accessibility, inclusion, and
 
     expect(document.title).toBe(`${component.title} test — Accessible Gadgets`);
     expect(document.querySelectorAll('.widget-card')).toHaveLength(1);
-    expect(document.querySelectorAll('.widget-card h3, .cue-tag, .component-number')).toHaveLength(0);
+    expect(document.querySelectorAll('.widget-card > .card-header h3, .cue-tag, .component-number')).toHaveLength(0);
     expect(document.querySelector('.component-docs')).not.toBeNull();
     expect(document.querySelector('[data-code-source]')?.textContent?.trim().length).toBeGreaterThan(10);
     assertLandmarks();

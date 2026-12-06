@@ -1,17 +1,26 @@
 // Import only the components an application uses to keep its bundle small.
 import './slider';
+import './dial';
 import './button';
 import './repeat-button';
+import './toggle';
 import './checkbox';
 import './switch';
 import './radio';
+import './segmented';
+import './rating';
 import './select';
+import './combobox';
 import './input';
 import './number';
 import './textarea';
 import './password';
+import './otp';
 import './file';
 import './details';
+import './accordion';
+import './tabs';
+import './dialog';
 import './progress';
 import './meter';
 import './link';

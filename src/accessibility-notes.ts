@@ -520,6 +520,267 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Manual check needed: test native color picker keyboard navigation and screen reader color/hex announcements on macOS, Windows, and iOS Safari.',
     ],
   },
+  dial: {
+    summary:
+      'Shadow-DOM rotary dial backed by a native range input and repeat-enabled step buttons, combining tactile radial feedback with single-tap motor alternatives.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.11 Non-text Contrast',
+      '2.1.1 Keyboard',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.5 Target Size (AAA)',
+      '2.5.7 Dragging Movements',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Pairs a native `<label for>` and `<output for>` with a native `<input type="range">` so assistive technology exposes standard slider semantics and `aria-valuetext`.',
+      'Form-associated `ElementInternals` preserves `FormData` submission, `form.reset()`, `read-only`, and `disabled` across the Shadow DOM boundary.',
+    ],
+    keyboardMotor: [
+      'Supports Arrow keys, Page Up/Down, Shift + arrows, Home/End, linear vertical/horizontal pointer dragging, and single-tap `−` / `+` repeat buttons (WCAG 2.5.7).',
+      'Step buttons enforce >= 44×44 CSS-pixel targets and keep focus at bounds using `aria-disabled="true"`.',
+    ],
+    visualSensory: [
+      'Draws a high-contrast 270° SVG arc, tick marks, and rotating pointer that adapt to all five themes and `forced-colors: active`.',
+      'Pitch-mapped tonal ticks (220 Hz to 880 Hz) accompany value changes when sound is opted in.',
+    ],
+    cognitivePlatform: [
+      'Displays min/max scale endpoints and formatted `<output>` with optional units without shifting layout.',
+      'Manual check needed: test VoiceOver adjustable-control swipe gestures and touch dragging on real iOS and Android devices.',
+    ],
+  },
+  toggle: {
+    summary:
+      'Stateful toggle button that maintains a consistent accessible name while clearly communicating pressed and unpressed states visually, structurally, and audibly.',
+    criteria: [
+      '1.4.1 Use of Color',
+      '1.4.3 / 1.4.6 Contrast (AAA)',
+      '2.1.1 Keyboard',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.3 Label in Name',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+    ],
+    semantics: [
+      'Wraps a native `<button type="button">` with `aria-pressed="true" | "false"` managed by `ui-toggle`, keeping the accessible name constant across both states.',
+      'Marks the decorative icon with `aria-hidden="true"` so screen readers announce only the text label and pressed state.',
+    ],
+    keyboardMotor: [
+      'Activates identically with pointer click, Space, and Enter, with a minimum 44×44 CSS-pixel touch target.',
+    ],
+    visualSensory: [
+      'Distinguishes pressed state via filled icon geometry, accent surface contrast, and `forced-colors: active` Highlight styling.',
+      'Distinct rising "on" and falling "off" cues play when audio is enabled.',
+    ],
+    cognitivePlatform: [
+      'Avoids flipping the visible button text when toggled, preventing ambiguity for screen reader and speech-control users.',
+      'Manual check needed: verify pressed-state announcements with NVDA, JAWS, and VoiceOver.',
+    ],
+  },
+  segmented: {
+    summary:
+      'Single-choice segmented button bar behaving as an accessible radio group with a single tab stop, roving arrow keys, and a sliding high-contrast indicator.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.1 Use of Color',
+      '1.4.11 Non-text Contrast',
+      '2.1.1 Keyboard',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Uses `<ui-field>` with `<ui-field-label as-child><label>` and `<ui-field-description as-child><p>` to name and describe the `radiogroup`.',
+      'Each segment exposes radio selection state and updates the polite status region with the selected label.',
+    ],
+    keyboardMotor: [
+      'Provides a single Tab stop into the control and roving Arrow-key navigation between segments.',
+      'Every segment maintains >= 44×44 CSS-pixel hit dimensions and wraps gracefully on narrow viewports.',
+    ],
+    visualSensory: [
+      'Combines an accent indicator fill, bold typography, and `forced-colors: active` Highlight styling so selection never relies on color alone.',
+      'Indicator slide transitions disable automatically under `prefers-reduced-motion: reduce`.',
+    ],
+    cognitivePlatform: [
+      'Best suited for 2–4 mutually exclusive short options; pitch-indexed audio ticks mirror segment position from left to right.',
+      'Manual check needed: confirm arrow-key announcement cadence with VoiceOver and NVDA.',
+    ],
+  },
+  rating: {
+    summary:
+      'Interactive 5-star rating group built on radio semantics with 44px star targets, hover preview, keyboard adjustment, and pitch-mapped audio cues.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.1 Use of Color',
+      '1.4.11 Non-text Contrast',
+      '2.1.1 Keyboard',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Exposes each star as a labelled radio control inside a named rating group linked to `<ui-field-label>` and `<ui-field-description>`.',
+      'Reports the numeric score ("Rated 3 out of 5 stars") in a polite status paragraph.',
+    ],
+    keyboardMotor: [
+      'Single Tab stop enters the rating group; Arrow keys increment or decrement the selected star value.',
+      'Every star target is at least 44×44 CSS pixels to prevent adjacent mis-taps.',
+    ],
+    visualSensory: [
+      'Conveys filled vs. unfilled stars through solid fill vs. crisp outline geometry, not color alone, with Highlight mapping in forced-colors mode.',
+      'Audio pitch rises across stars 1 to 5 when sound cues are enabled.',
+    ],
+    cognitivePlatform: [
+      'Explicitly states the maximum scale ("out of 5 stars") in both the field description and status text.',
+      'Manual check needed: test swipe and tap selection on iOS VoiceOver and Android TalkBack.',
+    ],
+  },
+  combobox: {
+    summary:
+      'Searchable dropdown pairing a native text input with a filterable listbox popup, 44px toggle button, Escape focus restoration, and pitch-indexed cues.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.11 Non-text Contrast',
+      '2.1.1 Keyboard',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Associates a native `<label for>` with the `<input>` and links the popup listbox via `aria-controls` and `aria-expanded`.',
+      'Excludes decorative checkmarks from the status announcement while reporting the chosen option label.',
+    ],
+    keyboardMotor: [
+      'Typing filters matches live; Down/Up arrows navigate options, Enter commits, and Escape closes the popup while keeping focus on the input.',
+      'Both the input, popup trigger button, and every option item meet >= 44px minimum target height.',
+    ],
+    visualSensory: [
+      'Highlighted options display an inset 3px focus outline and soft accent fill; selected options use bold text and a visible checkmark.',
+      'Plays a pitch-indexed tick matching the selected option position.',
+    ],
+    cognitivePlatform: [
+      'Shows an explicit empty-state message ("No matching time zones.") when a query matches zero items.',
+      'Manual check needed: test virtual cursor + typing interactions in VoiceOver and NVDA.',
+    ],
+  },
+  otp: {
+    summary:
+      'Segmented verification code input powered by a single native input so paste, autofill, undo, and screen reader editing work reliably across platforms.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.3.5 Identify Input Purpose',
+      '1.4.11 Non-text Contrast',
+      '2.1.1 Keyboard',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Uses one underlying native input with `autocomplete="one-time-code"` and `inputmode="numeric"` rather than six disconnected inputs.',
+      'Decorative separators carry `aria-hidden="true"`, and a polite status region summarizes digits entered without reading back sensitive digits unnecessarily.',
+    ],
+    keyboardMotor: [
+      'Supports full clipboard paste, Backspace, Left/Right navigation, and native undo/redo.',
+      'Visual character slots are 44×46 CSS pixels and wrap cleanly at 320px width.',
+    ],
+    visualSensory: [
+      'Highlights the active slot with a 3px focus outline and high-contrast border in all themes and forced-colors mode.',
+      'Plays rising pitch ticks as digits fill and a confirmation chime upon reaching all 6 digits.',
+    ],
+    cognitivePlatform: [
+      'Splits the six-digit code into two visual groups of three (3–3) to reduce transcription errors.',
+      'Manual check needed: test SMS autofill and paste on iOS Safari and Android Chrome.',
+    ],
+  },
+  accordion: {
+    summary:
+      'Multi-section collapsible disclosure group pairing semantic heading triggers with synchronized `aria-expanded` state and distinct open/close feedback.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '2.1.1 Keyboard',
+      '2.4.6 Headings and Labels',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Places each native `<button type="button">` inside an `<h3>` heading so screen reader users can scan sections by heading navigation.',
+      'Links each trigger to its panel via `aria-controls` and exposes open/closed state with `aria-expanded`.',
+    ],
+    keyboardMotor: [
+      'Tab moves between section headers and Enter or Space toggles the focused panel.',
+      'Full-width header buttons meet >= 44px minimum height with generous padding.',
+    ],
+    visualSensory: [
+      'Rotates a decorative chevron icon (`aria-hidden`) to indicate expansion, disabling rotation transitions under `prefers-reduced-motion`.',
+      'Plays distinct "on" and "off" audio cues when sections expand or all collapse.',
+    ],
+    cognitivePlatform: [
+      'Keeps section titles concise and announces the expanded section name in the polite status region.',
+      'Manual check needed: confirm heading-level navigation and expanded state announcements in VoiceOver and NVDA.',
+    ],
+  },
+  tabs: {
+    summary:
+      'Tabbed view switcher implementing the WAI-ARIA Tabs pattern with arrow-key roving focus, Home/End shortcuts, and tab-indexed audio cues.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.1 Use of Color',
+      '2.1.1 Keyboard',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Exposes `role="tablist"` with an accessible name, native `<button>` tabs with `role="tab"` and `aria-selected`, and `role="tabpanel"` regions.',
+      'Hides inactive panels with the `hidden` attribute so they are excluded from tab order and the accessibility tree.',
+    ],
+    keyboardMotor: [
+      'Tab enters the active tab and moves next to its panel; Left/Right arrows switch tabs and Home/End jump to the ends.',
+      'Every tab button enforces >= 44×44 CSS-pixel minimum dimensions.',
+    ],
+    visualSensory: [
+      'Indicates the active tab with a 3px bottom border, bold weight, and `forced-colors: active` Highlight styling.',
+      'Plays a pitch-indexed tick corresponding to the selected tab position.',
+    ],
+    cognitivePlatform: [
+      'Keeps tab labels short and scannable while confirming tab switches in the polite status paragraph.',
+      'Manual check needed: verify tablist position announcements ("1 of 3") in NVDA, JAWS, and VoiceOver.',
+    ],
+  },
+  dialog: {
+    summary:
+      'Modal dialog overlay with labelled title and description, focus containment, Escape dismissal, and reliable focus restoration to the trigger button.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '2.1.1 Keyboard',
+      '2.1.2 No Keyboard Trap',
+      '2.4.3 Focus Order',
+      '2.4.7 / 2.4.13 Focus',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+    ],
+    semantics: [
+      'Exposes `role="dialog"` and `aria-modal="true"` linked to `<ui-dialog-title>` via `aria-labelledby` and `<ui-dialog-description>` via `aria-describedby`.',
+      'Uses a semantic `<menu>` for dialog actions and reports open/closed state in the polite status region.',
+    ],
+    keyboardMotor: [
+      'Moves focus inside the modal on open, keeps Tab cycling inside the dialog, closes on Escape or backdrop press, and restores focus to the trigger button.',
+      'Trigger and close buttons enforce >= 44×44 CSS-pixel touch targets.',
+    ],
+    visualSensory: [
+      'Separates the dialog from background content with a translucent backdrop, high-contrast border, and elevation shadow.',
+      'Plays distinct "on" and "off" audio cues on open and close when sound is enabled.',
+    ],
+    cognitivePlatform: [
+      'Provides both an explicit Cancel and Done action so users always have a clear exit path.',
+      'Manual check needed: test background inertness and VoiceOver virtual cursor containment on iOS Safari.',
+    ],
+  },
 };
 
 function escapeHtml(text: string): string {

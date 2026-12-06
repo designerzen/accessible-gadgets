@@ -50,6 +50,10 @@ for (const component of componentPages) {
         await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
         await expect(page.locator('ag-slider output')).toHaveText('51%');
         break;
+      case 'dial':
+        await page.getByRole('button', { name: 'Increase dimmer level' }).click();
+        await expect(page.locator('ag-dial output')).toHaveText('51%');
+        break;
       case 'button':
         await page.getByRole('button', { name: 'Save notification settings' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('Activated');
@@ -132,6 +136,41 @@ for (const component of componentPages) {
           el.dispatchEvent(new Event('change', { bubbles: true }));
         });
         await expect(page.locator('[data-feedback]')).toHaveText('Value accepted');
+        break;
+      case 'toggle':
+        await page.getByRole('button', { name: 'Bookmark guide' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Bookmark guide: pressed');
+        break;
+      case 'segmented':
+        await page.getByRole('radio', { name: 'Spacious' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Spacious selected');
+        break;
+      case 'rating':
+        await page.getByRole('radio', { name: '5 stars' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Rated 5 out of 5 stars');
+        break;
+      case 'combobox':
+        await page.getByRole('button', { name: 'Show time zones' }).click();
+        await page.getByRole('option', { name: 'Japan Standard Time (Tokyo)' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Japan Standard Time (Tokyo) selected');
+        break;
+      case 'otp':
+        await page.getByRole('textbox', { name: 'Verification code' }).fill('123456');
+        await expect(page.locator('[data-feedback]')).toHaveText('Code complete (6 of 6 digits)');
+        break;
+      case 'accordion':
+        await page.getByRole('button', { name: 'Reduced motion support' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Reduced motion support expanded');
+        break;
+      case 'tabs':
+        await page.getByRole('tab', { name: 'SMS' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('SMS tab selected');
+        break;
+      case 'dialog':
+        await page.getByRole('button', { name: 'Open export summary' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Dialog open');
+        await page.getByRole('button', { name: 'Done' }).click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Dialog closed');
         break;
     }
     const changedState = await new AxeBuilder({ page }).withTags(wcagTags).analyze();

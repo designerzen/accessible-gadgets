@@ -59,7 +59,7 @@ export function renderPageChrome(
     : `<header class="intro">
         <p class="eyebrow">Web Components · UI SDK · Web Audio</p>
         <h1 id="page-title">Accessible Gadgets</h1>
-        <p class="page-description">17 accessible web controls built on UI SDK and native HTML inputs, paired with visible status regions, theme modes, and optional button-synth audio cues.</p>
+        <p class="page-description">${componentPages.length} accessible web controls built on UI SDK and native HTML inputs, paired with visible status regions, theme modes, and optional button-synth audio cues.</p>
       </header>`;
 
   const directoryMarkup = !componentPage
