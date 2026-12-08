@@ -22,7 +22,7 @@ export default defineConfig({
   base: './',
   build: {
     rolldownOptions: {
-      input: [resolve('index.html'), ...readdirSync('components').map(slug => resolve('components', slug, 'index.html'))],
+      input: [resolve('index.html'), ...readdirSync('components').map(slug => resolve('components', slug, 'index.html')), resolve('components/slider/compact/index.html')],
     },
   },
 });

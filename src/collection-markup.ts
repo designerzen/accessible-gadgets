@@ -79,6 +79,10 @@ export const demoMarkupBySlug: Record<string, string> = {
 
 export function renderDemoMarkup(slug: string, basePath = './'): string {
   const raw = demoMarkupBySlug[slug] ?? '';
+  if (slug === 'slider') {
+    const href = basePath === '../' ? './compact/' : './components/slider/compact/';
+    return `${raw}<p><a class="test-page-link" href="${href}">Try the compact vertical slider variant →</a></p>`;
+  }
   if (slug === 'link' && basePath === '../') {
     return raw
       .replace('href="#slider"', 'href="../slider/"')

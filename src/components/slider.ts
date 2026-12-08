@@ -29,6 +29,13 @@ ui-field {
   min-width: 0;
   max-width: 100%;
 }
+.slider-panel {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.slider-heading { display: none; }
 ui-slider {
   --step-button-size: max(44px, var(--ag-step-size, 46px));
   display: grid;
@@ -298,6 +305,130 @@ ui-slider-thumb {
   white-space: nowrap;
   margin: 0;
 }
+/* Vertical faders keep their full hit targets while occupying a narrow channel strip. */
+:host([orientation="vertical"]) {
+  width: var(--ag-slider-width, 180px);
+}
+:host([orientation="vertical"]) .slider-panel {
+  padding: 12px;
+  border: 2px groove var(--ag-control-border, currentColor);
+}
+:host([orientation="vertical"]) .slider-heading {
+  display: block;
+  max-width: 100%;
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+  font-family: var(--ag-font-heading, inherit);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+:host([orientation="vertical"]) ui-slider {
+  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  column-gap: 10px;
+  row-gap: 14px;
+}
+:host([orientation="vertical"]) ui-slider-control {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-content: center;
+  height: var(--ag-slider-height, 360px);
+  padding-block: 22px;
+  touch-action: pan-x pinch-zoom !important;
+}
+:host([orientation="vertical"]) ui-slider-control::before,
+:host([orientation="vertical"]) ui-slider-control::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  width: 32%;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom,
+    var(--ag-control-border, currentColor) 0 2px,
+    transparent 2px calc((100% - 2px) / 9));
+}
+:host([orientation="vertical"]) ui-slider-control::before { left: 0; }
+:host([orientation="vertical"]) ui-slider-control::after { right: 0; }
+:host([orientation="vertical"]) ui-slider-track {
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:host([orientation="vertical"]) ui-slider-track::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 4px;
+  transform: translateX(-50%);
+  background: var(--ag-control-border, currentColor);
+}
+:host([orientation="vertical"]) ui-slider-indicator { display: none; }
+:host([orientation="vertical"]) ui-slider-thumb {
+  top: auto;
+  width: var(--ag-fader-thumb-width, 88px);
+  max-width: 100%;
+  height: 44px;
+  border-radius: 1px;
+}
+:host([orientation="vertical"]) ui-slider-thumb::before {
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--ag-fader-thumb-border, var(--ag-control-border, currentColor));
+  background: var(--ag-fader-thumb-background, var(--ag-surface-muted, Canvas));
+  box-shadow: none;
+}
+:host([orientation="vertical"]) ui-slider-thumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  border-top: 2px solid var(--ag-fader-thumb-border, var(--ag-control-border, currentColor));
+  pointer-events: none;
+}
+:host([orientation="vertical"]) .step-button {
+  grid-row: 2;
+  width: 100%;
+}
+:host([orientation="vertical"]) [data-step="minus"] { grid-column: 1; }
+:host([orientation="vertical"]) [data-step="plus"] { grid-column: 2; }
+:host([orientation="vertical"]) label[data-slot="field-label"],
+:host([orientation="vertical"]) ui-field-label > label {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+}
+:host([orientation="vertical"]) .slider-output {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  justify-self: center;
+  justify-content: center;
+  font-size: 1.5rem;
+}
+:host([orientation="vertical"]) .slider-output[data-unit-layout="below"] { align-items: center; }
+:host([orientation="vertical"]) .slider-scale { display: none; }
+:host([compact][orientation="vertical"]) {
+  width: var(--ag-slider-width, 144px);
+}
+:host([compact][orientation="vertical"]) ui-slider-control {
+  height: var(--ag-slider-height, 300px);
+}
+:host([compact]) p[data-slot="field-description"],
+:host([compact]) ui-field-description > p {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 [hidden] {
   display: none !important;
 }
@@ -330,6 +461,17 @@ ui-slider-thumb {
     background: Canvas;
     border-color: ButtonText;
   }
+  :host([orientation="vertical"]) ui-slider-track::before,
+  :host([orientation="vertical"]) ui-slider-control::before,
+  :host([orientation="vertical"]) ui-slider-control::after {
+    forced-color-adjust: none;
+    --ag-control-border: ButtonText;
+  }
+  :host([orientation="vertical"]) ui-slider-thumb::before {
+    background: Canvas;
+    border-color: ButtonText;
+  }
+  :host([orientation="vertical"]) ui-slider-thumb::after { border-color: ButtonText; }
   .step-button[aria-disabled="true"] {
     color: GrayText;
     border-style: dashed;
@@ -345,7 +487,7 @@ ui-slider-thumb {
 export class AccessibleSlider extends HTMLElement {
   static formAssociated = true;
   static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
-    'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate'];
+    'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate', 'orientation', 'compact', 'heading'];
 
   private internals = this.attachInternals();
   private root = this.attachShadow({ mode: 'open' });
@@ -424,6 +566,8 @@ export class AccessibleSlider extends HTMLElement {
   }
 
   get label() { return this.getAttribute('label') || 'Value'; }
+  get orientation(): 'horizontal' | 'vertical' { return this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal'; }
+  set orientation(value: 'horizontal' | 'vertical') { this.setAttribute('orientation', value); }
   get min() { const value = Number(this.getAttribute('min') ?? 0); return Number.isFinite(value) ? value : 0; }
   get max() { const value = Number(this.getAttribute('max') ?? 100); return Number.isFinite(value) && value > this.min ? value : this.min + 100; }
   get step() { const value = Number(this.getAttribute('step') ?? 1); return Number.isFinite(value) && value > 0 ? value : 1; }
@@ -470,6 +614,8 @@ export class AccessibleSlider extends HTMLElement {
     this.initialValue = Number.isFinite(rawInitial) ? rawInitial : 50;
     adoptComponentSheet(this.root, SLIDER_STYLES);
     this.root.innerHTML = `
+      <fieldset class="slider-panel">
+      <legend class="slider-heading" aria-hidden="true"></legend>
       <ui-field>
         <ui-slider default-value="${this.initialValue}" min="${this.min}" max="${this.max}" step="${this.step}" aria-labelledby="${id}-label">
           <ui-field-label as-child><label id="${id}-label"></label></ui-field-label>
@@ -486,7 +632,8 @@ export class AccessibleSlider extends HTMLElement {
         </ui-slider>
         <ui-field-description as-child><p id="${id}-desc">Drag the handle, use the minus and plus buttons, or press the arrow keys. Hold a button to repeat; Shift or Alt slows repetition and Ctrl speeds it up. Home and End jump to the limits.</p></ui-field-description>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>
-      </ui-field>`;
+      </ui-field>
+      </fieldset>`;
     this.slider = this.root.querySelector('ui-slider')!;
     this.labelEl = this.root.querySelector<HTMLLabelElement>(`#${id}-label`)!;
     this.output = this.root.querySelector<HTMLOutputElement>('output')!;
@@ -519,6 +666,14 @@ export class AccessibleSlider extends HTMLElement {
   }
 
   private configure() {
+    this.slider.setAttribute('orientation', this.orientation);
+    this.root.querySelector('.slider-heading')!.textContent = this.getAttribute('heading') || this.label;
+    const control = this.root.querySelector('ui-slider-control')!;
+    if (this.orientation === 'vertical') {
+      if (this.slider.firstElementChild !== control) this.slider.prepend(control);
+    } else if (control.nextElementSibling !== this.plus.parentElement) {
+      this.plus.parentElement!.before(control);
+    }
     for (const button of this.root.querySelectorAll('ag-repeat-button')) {
       for (const attribute of ['repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate']) {
         const value = this.getAttribute(attribute);

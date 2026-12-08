@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#210908" />
+    <meta name="description" content="Compact vertical slider variant with accessible mixer faders." />
+    <title>Compact vertical sliders — Accessible Gadgets</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#mixer">Skip to mixer</a>
+    <main id="mixer" tabindex="-1">
+      <header>
+        <a href="../">← Slider examples</a>
+        <h1>Compact vertical sliders</h1>
+        <p>Three narrow channel strips with a vertical track, paired scale marks, and controls stacked below the handle.</p>
+      </header>
+      <form class="fader-bank" aria-label="Audio mixer">
+        <ag-slider orientation="vertical" compact heading="Melody" label="Harmonies" name="harmonies" value="25" units="%"></ag-slider>
+        <ag-slider orientation="vertical" compact heading="SFX" label="Samples" name="samples" value="20" units="%"></ag-slider>
+        <ag-slider orientation="vertical" compact heading="Person Trim" label="Person Trim" name="person-trim" value="77" units="%"></ag-slider>
+      </form>
+      <p class="hint">Drag upward to increase. Use −/+ for single steps or hold to repeat. Arrow Up/Down, Page Up/Down, Home, and End work from the handle.</p>
+    </main>
+    <script type="module">
+      import '../../../src/components/slider';
+      import '../../../src/compact-slider.css';
+    </script>
+  </body>
+</html>

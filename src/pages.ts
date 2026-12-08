@@ -34,7 +34,7 @@ export const componentPages: readonly ComponentPage[] = [
     tag: '<ag-slider>',
     primitive: 'ui-slider · role="slider"',
     description: 'Shadow-DOM encapsulated, form-associated range slider with native <label>, <output> (plus adaptive inline/below units), increment/decrement step buttons, and boundary announcements.',
-    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
+    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only', 'orientation (horizontal / vertical)', 'compact', 'heading'],
     events: ['input (live value)', 'change (committed)', 'valuechange / valuecommit (ui-slider)'],
     keyboard: [
       { keys: 'Left / Down', effect: 'Decrease by one step' },
@@ -51,6 +51,12 @@ export const componentPages: readonly ComponentPage[] = [
   step="1"
   value="50"
   units="%"
+></ag-slider>
+
+<!-- Compact vertical channel strip: scale, buttons, label, then value. -->
+<ag-slider orientation="vertical" compact
+  heading="Melody" label="Harmonies"
+  name="harmonies" value="25" units="%"
 ></ag-slider>`,
     checks: [
       'Drag the thumb and check that the value updates before releasing.',
