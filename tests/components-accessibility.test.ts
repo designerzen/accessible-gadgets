@@ -120,6 +120,17 @@ describe('Component accessibility and inclusion behaviors', () => {
     const primaryBtn = document.querySelector<HTMLButtonElement>('ag-button .primary-button')!;
     expect(['grid', 'inline-grid']).toContain(getComputedStyle(primaryBtn).display);
 
+    const close = document.querySelector<HTMLButtonElement>('ag-button[variant="close"] button')!;
+    expect(close.getAttribute('aria-label')).toBe('Close notification');
+    expect(close.closest('ag-button')!.hasAttribute('data-has-icon')).toBe(true);
+    expect(close.getBoundingClientRect().width).toBeGreaterThanOrEqual(44);
+    expect(close.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    const customIcon = document.querySelector<SVGElement>('ag-button [data-button-icon]')!;
+    expect(customIcon.getAttribute('aria-hidden')).toBe('true');
+    expect(getComputedStyle(customIcon).gridArea).toBe('icon');
+    const tertiary = document.querySelector<HTMLButtonElement>('ag-button[variant="tertiary"] button')!;
+    expect(getComputedStyle(tertiary).borderStyle).toBe('solid');
+
     // Focusable disabled button blocks activation and uses dashed boundary
     const ariaDisabledHost = document.querySelector<HTMLElement>('ag-button:has(button[aria-disabled="true"])')!;
     const ariaDisabledBtn = ariaDisabledHost.querySelector<HTMLButtonElement>('button[aria-disabled="true"]')!;

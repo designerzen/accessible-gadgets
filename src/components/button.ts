@@ -208,6 +208,39 @@ const BUTTON_STYLES = `@layer ag-components {
     --ag-button-edge: color-mix(in oklch, var(--ag-accent, ButtonText) 55%, light-dark(black, transparent));
   }
 
+  /* Tertiary actions have less visual weight but retain a visible boundary. */
+  ag-button[variant="tertiary"] button,
+  ag-button[variant="close"] button {
+    --ag-button-bg: transparent;
+    --ag-button-bg-hover: var(--ag-surface-hover, Canvas);
+    --ag-button-bg-active: var(--ag-surface-active, Canvas);
+    --ag-button-border: var(--ag-control-border, currentColor);
+    --ag-button-edge: transparent;
+    --ag-button-gradient: none;
+    --ag-button-gradient-hover: none;
+  }
+
+  /* Close remains a named native button with a 44px target. */
+  ag-button[variant="close"][data-has-icon] button {
+    grid-template-columns: var(--ag-button-icon-size) 0;
+    grid-template-areas: "icon text";
+    column-gap: 0;
+    font-size: 0;
+    padding-inline: var(--ag-button-padding-block);
+    overflow: hidden;
+  }
+
+  /* An author-supplied SVG is decorative; button text supplies the name. */
+  ag-button[data-custom-icon] button > [data-button-icon] {
+    grid-area: icon;
+    width: var(--ag-button-icon-size);
+    height: var(--ag-button-icon-size);
+    color: var(--ag-button-icon-color);
+    pointer-events: none;
+  }
+  ag-button[data-custom-icon] button::before,
+  ag-button[data-custom-icon] button::after { content: none; }
+
   /* Ghost variant: transparent resting fill with crisp >= 3:1 boundary */
   ag-button[variant="ghost"] button,
   ag-button button.ghost {
@@ -416,7 +449,7 @@ const DIRECTIONAL_ICONS = new Set(['arrow-up-right', 'arrow-right']);
 function resolveIconUri(name: string | null): string | null {
   if (!name || name === 'none') return null;
   if (name in NAMED_ICONS) return NAMED_ICONS[name];
-  if (name.startsWith('data:') || name.startsWith('url(') || name.startsWith('/') || name.startsWith('./')) {
+  if (/^(data:image\/|https?:\/\/|\/|\.\.?\/)/i.test(name)) {
     return name;
   }
   return null;
@@ -427,17 +460,20 @@ function syncButtonAttributes(host: HTMLElement) {
   if (!nativeBtn) return;
 
   const iconAttr = host.getAttribute('icon') ?? nativeBtn.getAttribute('data-icon');
+  const customIcon = nativeBtn.querySelector<HTMLElement>(':scope > [data-button-icon]');
+  if (customIcon) customIcon.setAttribute('aria-hidden', 'true');
+  host.toggleAttribute('data-custom-icon', !!customIcon);
   const explicitNone = iconAttr === 'none';
   const defaultPrimaryIcon = !iconAttr && (host.getAttribute('variant') === 'primary' || nativeBtn.classList.contains('primary-button'))
     ? 'arrow-up-right'
     : null;
-  const resolvedName = explicitNone ? null : (iconAttr ?? defaultPrimaryIcon);
+  const resolvedName = explicitNone ? null : (iconAttr ?? (host.getAttribute('variant') === 'close' ? 'close' : defaultPrimaryIcon));
   const iconUri = resolveIconUri(resolvedName);
 
-  if (iconUri) {
+  if (iconUri || customIcon) {
     host.setAttribute('data-has-icon', '');
-    const cssUrl = iconUri.startsWith('url(') ? iconUri : `url("${iconUri}")`;
-    nativeBtn.style.setProperty('--ag-button-icon', cssUrl);
+    if (iconUri) nativeBtn.style.setProperty('--ag-button-icon', `url(${JSON.stringify(iconUri)})`);
+    else nativeBtn.style.removeProperty('--ag-button-icon');
     if (resolvedName && DIRECTIONAL_ICONS.has(resolvedName)) {
       host.setAttribute('data-directional-icon', '');
     } else {

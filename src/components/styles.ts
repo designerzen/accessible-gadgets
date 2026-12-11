@@ -131,6 +131,7 @@ export const NAMED_ICONS: Record<string, string> = {
   'arrow-right': ICON_ARROW_RIGHT,
   'arrow-down': ICON_ARROW_DOWN,
   'arrow-up': ICON_ARROW_UP,
+  close: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' d='M4 4l8 8M12 4l-8 8'/%3E%3C/svg%3E",
   plus: ICON_PLUS,
   check: ICON_CHECK,
   download: ICON_DOWNLOAD,

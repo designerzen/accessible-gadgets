@@ -104,7 +104,7 @@ export const componentPages: readonly ComponentPage[] = [
     tag: '<ag-button>',
     primitive: 'ui-button · native <button>',
     description: 'Container-responsive, zero-wrapper CSS Grid button with OKLCH light-dark() / color-mix() / contrast-color() styling, dual-layer decorative icons, tactile depth, and live status feedback.',
-    attributes: ['variant (primary | secondary | ghost | danger)', 'icon (named icon or URL | none)', 'icon-position (start | end)', 'align (start | center | end)', 'full-width', 'responsive-icon', 'hue (OKLCH hue angle)', 'disabled / aria-disabled (on native <button>)'],
+    attributes: ['variant (primary | secondary | tertiary | ghost | danger | close)', 'icon (named icon, image URL or none; or use a direct child SVG with data-button-icon)', 'icon-position (start | end)', 'align (start | center | end)', 'full-width', 'responsive-icon', 'hue (OKLCH hue angle)', 'disabled / aria-disabled (on native <button>)'],
     events: ['action (ui-button)', 'click (native <button>)', 'feedback (detail: { text })'],
     keyboard: [
       { keys: 'Enter', effect: 'Activate the button' },
@@ -118,6 +118,15 @@ export const componentPages: readonly ComponentPage[] = [
   <p data-feedback role="status" aria-atomic="true">Ready to save settings</p>
 </ag-button>
 
+<!-- Use primary for the main action, secondary for alternatives, tertiary for quieter actions.
+     Danger signals a destructive action; close is a compact named dismissal control. -->
+<ag-button variant="tertiary"><button type="button">Remind me later</button></ag-button>
+<ag-button variant="close"><button type="button" aria-label="Close notification">Close notification</button></ag-button>
+<!-- Custom SVG is decorative; the text supplies the accessible name. -->
+<ag-button><button type="button"><svg data-button-icon viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8" /></svg>Custom action</button></ag-button>
+<!-- A relative or HTTPS image URL can also be supplied via icon. -->
+<ag-button icon="/icons/star.svg"><button type="button">Favourite</button></ag-button>
+
 <!-- Variants, icon side, text alignment, OKLCH hue & container-query collapse -->
 <ag-button variant="ghost" icon="arrow-right" icon-position="end">
   <ui-button><button type="button">Preview digest</button></ui-button>
@@ -128,7 +137,7 @@ export const componentPages: readonly ComponentPage[] = [
     checks: [
       'Activate the button with a click, Enter and Space, and confirm Activated increments cleanly.',
       'Drag the Container width slider below 128px and verify the responsive button collapses to a 44×44px icon square while retaining its accessible name.',
-      'Check Primary, Secondary, Ghost, Danger, aria-disabled, and custom OKLCH hue states across themes and Light/Dark modes.',
+      'Check Primary, Secondary, Tertiary, Ghost, Danger, Close, aria-disabled, and custom OKLCH hue states across themes and Light/Dark modes.',
       'Enable sound and listen for the soft press click; verify reduced-motion disables depth motion.',
     ],
   },
