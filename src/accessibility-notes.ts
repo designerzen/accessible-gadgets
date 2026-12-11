@@ -810,6 +810,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
     ],
     visualSensory: [
       'Container queries (`container: ag-figure-frame / inline-size`) automatically stack `placement="start"` / `end` layouts below 26rem and move `placement="overlay"` captions below the image below 19rem so text is never cramped or clipped.',
+      'Smart image loading reserves intrinsic `width`/`height` aspect ratios to prevent layout shift, surfaces a high-contrast native `<progress>` bar (`aria-busy="true"`) during fetch/decode, and applies a smooth decode-gated blur-up fade that disables automatically under `prefers-reduced-motion: reduce`.',
       'Overlay captions sit on a high-contrast surface placard (`>= 7:1` AAA contrast), light/dark `<source>` artwork responds to explicit color-mode toggles as well as OS `prefers-color-scheme`, and resizing plays optional pitch-mapped ticks.',
     ],
     cognitivePlatform: [

@@ -938,9 +938,9 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'ag-figure-27',
     tag: '<ag-figure>',
     primitive: 'native <figure> + <picture> + <figcaption> · role="figure"',
-    description: 'Configurable, container-responsive, and keyboard/pointer-resizable figure widget with smart alt text (per-source art-direction, anti-redundancy deduplication, caption/filename synthesis, decorative mode, and error fallback).',
-    attributes: ['placement (top | bottom | start | end | overlay | inset)', 'aspect (auto | 16/9 | 4/3 | 3/2 | 1/1 | 21/9 | 4/5)', 'fit (cover | contain | scale-down | none)', 'focal', 'caption-align (start | center | end)', 'media-ratio', 'resizable', 'width', 'min-width', 'step', 'zoomable', 'decorative', 'alt'],
-    events: ['ag-resize (detail: { widthPercent, widthPx })', 'altchange (detail: { strategy, alt })', 'feedback (detail: { text })'],
+    description: 'Configurable, container-responsive, and keyboard/pointer-resizable figure widget with smart alt text, streaming progress-bar image loading, and decode-gated fade-in.',
+    attributes: ['placement (top | bottom | start | end | overlay | inset)', 'aspect (auto | 16/9 | 4/3 | 3/2 | 1/1 | 21/9 | 4/5)', 'fit (cover | contain | scale-down | none)', 'focal', 'caption-align (start | center | end)', 'media-ratio', 'fade-duration', 'stream-progress', 'resizable', 'width', 'min-width', 'step', 'zoomable', 'decorative', 'alt'],
+    events: ['ag-resize (detail: { widthPercent, widthPx })', 'ag-loadprogress (detail: { state, progress })', 'altchange (detail: { strategy, alt })', 'feedback (detail: { text })'],
     keyboard: [
       { keys: 'Left / Right / Up / Down (on resize handle)', effect: 'Resize figure width by one step (Shift for double step)' },
       { keys: 'Home / End (on resize handle)', effect: 'Jump to minimum or 100% full width' },

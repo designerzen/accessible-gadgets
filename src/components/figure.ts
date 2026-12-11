@@ -12,13 +12,23 @@ export type SmartAltStrategy =
   | 'synthesized-filename'
   | 'empty';
 
+export type FigureLoadState = 'idle' | 'loading' | 'loaded' | 'error';
+
+export interface AgFigureReloadOptions {
+  src?: string;
+  simulateMs?: number;
+}
+
 export interface AgFigureElement extends HTMLElement {
   readonly altStrategy: SmartAltStrategy;
   readonly resolvedAlt: string;
+  readonly loadState: FigureLoadState;
+  readonly loadProgress: number | null;
   widthPercent: number;
   setWidthPercent(percent: number, announce?: boolean): void;
   resetSize(): void;
   openLightbox(): void;
+  reload(options?: AgFigureReloadOptions): Promise<void>;
 }
 
 const FIGURE_STYLES = `@layer ag-components {
@@ -40,7 +50,6 @@ const FIGURE_STYLES = `@layer ag-components {
     --ag-figure-pad: clamp(0.75rem, 0.55rem + 1.4cqi, 1.15rem);
     --ag-figure-gap: clamp(0.65rem, 0.45rem + 1.1cqi, 1rem);
     --ag-figure-media-track: 1.15fr;
-    --ag-figure-aspect: auto;
     --ag-figure-fit: cover;
     --ag-figure-focal: center;
     --ag-figure-width: 100%;
@@ -141,18 +150,125 @@ const FIGURE_STYLES = `@layer ag-components {
     display: block;
     position: relative;
     min-width: 0;
+    min-height: 120px;
+    aspect-ratio: var(--ag-figure-aspect, var(--ag-figure-intrinsic-aspect, auto));
     background-color: var(--ag-figure-surface-muted);
     overflow: hidden;
   }
 
   ag-figure picture img {
+    --ag-figure-fade-duration: 380ms;
     display: block;
     width: 100%;
     height: 100%;
     max-width: 100%;
-    aspect-ratio: var(--ag-figure-aspect);
+    aspect-ratio: var(--ag-figure-aspect, var(--ag-figure-intrinsic-aspect, auto));
     object-fit: var(--ag-figure-fit);
     object-position: var(--ag-figure-focal);
+    opacity: 1;
+    filter: none;
+    scale: 1;
+    transition:
+      opacity var(--ag-figure-fade-duration) cubic-bezier(0.2, 0, 0.2, 1),
+      filter var(--ag-figure-fade-duration) ease-out,
+      scale var(--ag-figure-fade-duration) cubic-bezier(0.2, 0, 0.2, 1);
+  }
+
+  ag-figure[data-load-state="loading"] picture img {
+    opacity: 0;
+    filter: blur(8px);
+    scale: 1.02;
+    transition: none;
+  }
+
+  /* Smart loading progress overlay inside <picture> */
+  ag-figure .figure-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    padding: clamp(0.75rem, 2.5cqi, 1.25rem);
+    background-color: var(--ag-surface-muted, Canvas);
+  }
+  ag-figure .figure-loader[hidden] {
+    display: none !important;
+  }
+  ag-figure .figure-loader-card {
+    width: min(100%, 18rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 12px 14px;
+    background-color: var(--ag-surface, Canvas);
+    border: 1px solid var(--ag-control-border, currentColor);
+    border-radius: var(--ag-radius-control, 2px);
+    box-shadow: 0 4px 14px var(--ag-shadow, oklch(0% 0 0 / 0.12));
+  }
+  ag-figure .figure-progress-label {
+    font-size: 0.8125rem;
+    font-weight: 560;
+    color: var(--ag-text, currentColor);
+  }
+  ag-figure .figure-progress-readout {
+    font-family: var(--ag-font-mono, monospace);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ag-text-muted, currentColor);
+  }
+  ag-figure progress.figure-progress {
+    grid-column: 1 / -1;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 8px;
+    border: 1px solid var(--ag-control-border, currentColor);
+    border-radius: var(--ag-radius-round, 999px);
+    background-color: var(--ag-track, Canvas);
+    overflow: hidden;
+  }
+  ag-figure progress.figure-progress::-webkit-progress-bar {
+    background-color: var(--ag-track, Canvas);
+    border-radius: var(--ag-radius-round, 999px);
+  }
+  ag-figure progress.figure-progress::-webkit-progress-value {
+    background-color: var(--ag-accent, Highlight);
+    border-radius: var(--ag-radius-round, 999px);
+  }
+  ag-figure progress.figure-progress::-moz-progress-bar {
+    background-color: var(--ag-accent, Highlight);
+    border-radius: var(--ag-radius-round, 999px);
+  }
+  ag-figure progress.figure-progress:indeterminate {
+    background-image: linear-gradient(
+      90deg,
+      transparent 0%,
+      var(--ag-accent, Highlight) 35%,
+      var(--ag-accent, Highlight) 65%,
+      transparent 100%
+    );
+    background-size: 45% 100%;
+    background-repeat: no-repeat;
+    animation: ag-figure-indeterminate 1.25s ease-in-out infinite;
+  }
+  @keyframes ag-figure-indeterminate {
+    0% { background-position: -45% 0; }
+    100% { background-position: 145% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ag-figure picture img,
+    ag-figure[data-load-state="loading"] picture img {
+      filter: none;
+      scale: 1;
+      transition: none !important;
+    }
+    ag-figure progress.figure-progress:indeterminate {
+      animation: none !important;
+      background-position: 50% 0;
+    }
   }
 
   /* Aspect ratio presets */
@@ -162,7 +278,7 @@ const FIGURE_STYLES = `@layer ag-components {
   ag-figure[aspect="1/1"] figure { --ag-figure-aspect: 1 / 1; }
   ag-figure[aspect="21/9"] figure { --ag-figure-aspect: 21 / 9; }
   ag-figure[aspect="4/5"] figure { --ag-figure-aspect: 4 / 5; }
-  ag-figure[aspect="auto"] figure { --ag-figure-aspect: auto; }
+  ag-figure[aspect="auto"] figure { --ag-figure-aspect: var(--ag-figure-intrinsic-aspect, auto); }
 
   /* Object-fit presets */
   ag-figure[fit="cover"] figure { --ag-figure-fit: cover; }
@@ -521,6 +637,19 @@ const FIGURE_STYLES = `@layer ag-components {
       color: HighlightText;
       border-color: Highlight;
     }
+    ag-figure .figure-loader-card,
+    ag-figure progress.figure-progress {
+      border-color: ButtonText;
+      box-shadow: none;
+    }
+    ag-figure progress.figure-progress::-webkit-progress-value {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+    ag-figure progress.figure-progress::-moz-progress-bar {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
   }
 }`;
 
@@ -688,10 +817,188 @@ defineFeedback('ag-figure', host => {
   if (!errorFallback) {
     errorFallback = host.ownerDocument.createElement('section');
     errorFallback.className = 'figure-error-fallback';
-    errorFallback.setAttribute('aria-label', 'Image fallback description');
     errorFallback.innerHTML = `<span class="figure-error-label">Image unavailable</span><p class="figure-error-alt"></p>`;
     picture.append(errorFallback);
   }
+
+  // Smart loading progress overlay inside <picture> (native <progress>, hidden once loaded/errored)
+  let loaderSection = picture.querySelector<HTMLElement>('.figure-loader');
+  if (!loaderSection) {
+    const progressId = `ag-fig-prog-${++nextFigureId}`;
+    loaderSection = host.ownerDocument.createElement('section');
+    loaderSection.className = 'figure-loader';
+    loaderSection.hidden = true;
+    loaderSection.innerHTML = `<span class="figure-loader-card"><span class="figure-progress-label" id="${progressId}-label">Loading image</span><output class="figure-progress-readout" for="${progressId}" aria-live="off"></output><progress id="${progressId}" class="figure-progress" max="100" aria-labelledby="${progressId}-label"></progress></span>`;
+    picture.append(loaderSection);
+  }
+  const progressBar = loaderSection.querySelector<HTMLProgressElement>('progress.figure-progress')!;
+  const progressReadout = loaderSection.querySelector<HTMLOutputElement>('.figure-progress-readout')!;
+
+  let currentLoadState: FigureLoadState = 'idle';
+  let currentLoadProgress: number | null = null;
+  let activeLoadAbort: AbortController | undefined;
+  let activeBlobUrl: string | undefined;
+
+  const revokeBlobUrl = () => {
+    if (activeBlobUrl) {
+      URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = undefined;
+    }
+  };
+  host.signal.addEventListener('abort', () => {
+    activeLoadAbort?.abort();
+    revokeBlobUrl();
+  }, { once: true });
+
+  const setLoadState = (state: FigureLoadState, progress: number | null = null) => {
+    currentLoadState = state;
+    currentLoadProgress = progress;
+    host.dataset.loadState = state;
+
+    if (state === 'loading') {
+      figure.setAttribute('aria-busy', 'true');
+      loaderSection!.hidden = false;
+      if (progress !== null && Number.isFinite(progress)) {
+        const pct = Math.min(100, Math.max(0, Math.round(progress)));
+        progressBar.max = 100;
+        progressBar.value = pct;
+        progressBar.setAttribute('aria-valuetext', `${pct}%`);
+        progressReadout.textContent = `${pct}%`;
+      } else {
+        progressBar.removeAttribute('value');
+        progressBar.setAttribute('aria-valuetext', 'Loading');
+        progressReadout.textContent = '…';
+      }
+    } else {
+      figure.removeAttribute('aria-busy');
+      loaderSection!.hidden = true;
+      if (state === 'loaded') {
+        progressBar.value = 100;
+        progressBar.setAttribute('aria-valuetext', '100%');
+        progressReadout.textContent = '100%';
+      }
+    }
+
+    host.dispatchEvent(
+      new CustomEvent('ag-loadprogress', {
+        detail: { state, progress },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  };
+
+  const revealDecodedImage = async (signal?: AbortSignal, announce = false) => {
+    try {
+      if (typeof img.decode === 'function') {
+        await img.decode();
+      }
+    } catch {
+      // Decode can reject for certain SVGs or already-errored images; proceed cleanly.
+    }
+    if (signal?.aborted || host.signal.aborted) return;
+    setLoadState('loaded', 100);
+    applySmartAlt(false);
+    if (announce) {
+      host.report('Image loaded');
+      void audio.play('select');
+    }
+  };
+
+  const streamFetchIntoImage = async (url: string, signal: AbortSignal): Promise<boolean> => {
+    if (typeof fetch !== 'function' || !/^https?:|^\/|^\.\.?\//i.test(url)) return false;
+    try {
+      const response = await fetch(url, { signal });
+      if (!response.ok || !response.body) return false;
+      const contentLength = Number(response.headers.get('content-length') || 0);
+      const reader = response.body.getReader();
+      const chunks: BlobPart[] = [];
+      let received = 0;
+
+      if (contentLength > 0) setLoadState('loading', 0);
+      else setLoadState('loading', null);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (signal.aborted) return false;
+        if (value) {
+          chunks.push(value);
+          received += value.byteLength;
+          if (contentLength > 0) {
+            setLoadState('loading', Math.min(99, (received / contentLength) * 100));
+          }
+        }
+      }
+
+      if (signal.aborted) return false;
+      const contentType = response.headers.get('content-type') || 'image/*';
+      const blob = new Blob(chunks, { type: contentType });
+      revokeBlobUrl();
+      activeBlobUrl = URL.createObjectURL(blob);
+      img.src = activeBlobUrl;
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const reload = async (options?: AgFigureReloadOptions): Promise<void> => {
+    activeLoadAbort?.abort();
+    activeLoadAbort = new AbortController();
+    const { signal } = activeLoadAbort;
+    host.signal.addEventListener('abort', () => activeLoadAbort?.abort(), { once: true });
+
+    const targetSrc = options?.src ?? img.getAttribute('src') ?? '';
+    const simulateMs = options?.simulateMs ?? 0;
+
+    setLoadState('loading', simulateMs > 0 ? 0 : null);
+    host.report('Loading image…');
+
+    if (simulateMs > 0) {
+      if (options?.src) img.src = options.src;
+      const start = performance.now();
+      await new Promise<void>(resolve => {
+        const tick = (now: number) => {
+          if (signal.aborted || host.signal.aborted) {
+            resolve();
+            return;
+          }
+          const elapsed = now - start;
+          const ratio = Math.min(1, elapsed / simulateMs);
+          // Smooth ease-out curve for realistic network chunk perception
+          const eased = 1 - (1 - ratio) ** 2;
+          setLoadState('loading', Math.min(99, Math.round(eased * 100)));
+          if (ratio < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            resolve();
+          }
+        };
+        requestAnimationFrame(tick);
+      });
+      if (signal.aborted || host.signal.aborted) return;
+      await revealDecodedImage(signal, true);
+      return;
+    }
+
+    if (targetSrc && !targetSrc.startsWith('data:') && !targetSrc.startsWith('blob:')) {
+      const streamed = await streamFetchIntoImage(targetSrc, signal);
+      if (signal.aborted || host.signal.aborted) return;
+      if (streamed) {
+        await revealDecodedImage(signal, true);
+        return;
+      }
+    }
+
+    // Native browser image reload fallback (supports cross-origin & data URIs)
+    if (options?.src) {
+      img.src = options.src;
+    }
+    if (img.complete && img.naturalWidth > 0) {
+      await revealDecodedImage(signal, true);
+    }
+  };
 
   let currentStrategy: SmartAltStrategy = 'empty';
   let currentResolvedAlt = '';
@@ -762,6 +1069,19 @@ defineFeedback('ag-figure', host => {
     const mediaRatio = host.getAttribute('media-ratio')?.trim();
     if (mediaRatio) figure.style.setProperty('--ag-figure-media-track', mediaRatio);
     else figure.style.removeProperty('--ag-figure-media-track');
+
+    const fadeDuration = host.getAttribute('fade-duration')?.trim();
+    if (fadeDuration) img.style.setProperty('--ag-figure-fade-duration', fadeDuration);
+    else img.style.removeProperty('--ag-figure-fade-duration');
+
+    // Reserve intrinsic aspect ratio from width/height attributes to prevent CLS during loading
+    const attrW = Number(img.getAttribute('width'));
+    const attrH = Number(img.getAttribute('height'));
+    if (attrW > 0 && attrH > 0) {
+      figure.style.setProperty('--ag-figure-intrinsic-aspect', `${attrW} / ${attrH}`);
+    } else {
+      figure.style.removeProperty('--ag-figure-intrinsic-aspect');
+    }
 
     const customAspect = host.getAttribute('aspect')?.trim();
     if (customAspect && !['16/9', '4/3', '3/2', '1/1', '21/9', '4/5', 'auto'].includes(customAspect)) {
@@ -873,7 +1193,14 @@ defineFeedback('ag-figure', host => {
     const clonedPic = picture.cloneNode(true) as HTMLPictureElement;
     clonedPic.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     clonedPic.querySelector('.figure-error-fallback')?.remove();
+    clonedPic.querySelector('.figure-loader')?.remove();
     clonedPic.removeAttribute('aria-hidden');
+    const clonedImg = clonedPic.querySelector<HTMLImageElement>('img');
+    if (clonedImg) {
+      clonedImg.style.opacity = '1';
+      clonedImg.style.filter = 'none';
+      clonedImg.style.scale = '1';
+    }
     mediaHost.append(clonedPic);
 
     const captionEl = lightboxDialog.querySelector<HTMLElement>('.figure-lightbox-caption')!;
@@ -1014,13 +1341,17 @@ defineFeedback('ag-figure', host => {
     }
   };
 
-  // Wire image load & error state
+  // Wire image load & error state with decode-gated fade reveal
   host.listen(img, 'load', () => {
-    host.dataset.loadState = 'loaded';
-    applySmartAlt(false);
+    if (currentLoadState === 'loading' && activeLoadAbort && !activeLoadAbort.signal.aborted) {
+      // If a simulated or streamed reload owns the lifecycle, let it finish its sequence.
+      return;
+    }
+    void revealDecodedImage(undefined, false);
   });
   host.listen(img, 'error', () => {
-    host.dataset.loadState = 'error';
+    activeLoadAbort?.abort();
+    setLoadState('error', null);
     applySmartAlt(false);
     host.report('Image unavailable; showing text description');
   });
@@ -1033,7 +1364,7 @@ defineFeedback('ag-figure', host => {
   });
   hostObserver.observe(host, {
     attributes: true,
-    attributeFilter: ['placement', 'aspect', 'fit', 'focal', 'caption-align', 'media-ratio', 'decorative', 'alt', 'resizable', 'zoomable'],
+    attributeFilter: ['placement', 'aspect', 'fit', 'focal', 'caption-align', 'media-ratio', 'fade-duration', 'decorative', 'alt', 'resizable', 'zoomable'],
   });
   host.signal.addEventListener('abort', () => hostObserver.disconnect(), { once: true });
 
@@ -1061,6 +1392,8 @@ defineFeedback('ag-figure', host => {
   Object.defineProperties(host, {
     altStrategy: { get: () => currentStrategy, configurable: true },
     resolvedAlt: { get: () => currentResolvedAlt, configurable: true },
+    loadState: { get: () => currentLoadState, configurable: true },
+    loadProgress: { get: () => currentLoadProgress, configurable: true },
     widthPercent: {
       get: () => currentPercent,
       set: (value: number) => setWidthPercent(value, false),
@@ -1069,12 +1402,47 @@ defineFeedback('ag-figure', host => {
     setWidthPercent: { value: (pct: number, announce = false) => setWidthPercent(pct, announce), configurable: true },
     resetSize: { value: () => setWidthPercent(initialPercent, true), configurable: true },
     openLightbox: { value: () => openLightbox(), configurable: true },
+    reload: { value: (opts?: AgFigureReloadOptions) => reload(opts), configurable: true },
   });
 
   applyGeometryTokens();
   ensureControls();
   setWidthPercent(initialPercent, false);
   applySmartAlt();
+
+  // Initialize smart loading state: instant reveal for cached/complete images, progress bar + fade for in-flight images
+  if (img.complete && img.naturalWidth > 0) {
+    setLoadState('loaded', 100);
+  } else {
+    setLoadState('loading', null);
+    queueMicrotask(() => {
+      if (currentLoadState === 'loading' && !activeLoadAbort && img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
+        setLoadState('error', null);
+      }
+    });
+    if (host.hasAttribute('stream-progress')) {
+      const startStream = () => {
+        if (currentLoadState === 'loading' && !host.signal.aborted) {
+          void reload();
+        }
+      };
+      if (img.loading === 'lazy' && typeof IntersectionObserver === 'function') {
+        const io = new IntersectionObserver(
+          entries => {
+            if (entries.some(entry => entry.isIntersecting)) {
+              io.disconnect();
+              startStream();
+            }
+          },
+          { rootMargin: '200px' },
+        );
+        io.observe(host);
+        host.signal.addEventListener('abort', () => io.disconnect(), { once: true });
+      } else {
+        startStream();
+      }
+    }
+  }
 }, FIGURE_STYLES);
 
 declare global {

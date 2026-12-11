@@ -93,13 +93,16 @@ export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
   });
 
   root.querySelectorAll<HTMLElement>('.figure-configurator').forEach(configurator => {
-    const figure = configurator.parentElement?.querySelector<HTMLElement & { altStrategy: string; resolvedAlt: string }>('ag-figure');
+    const figure = configurator.parentElement?.querySelector<
+      HTMLElement & { altStrategy: string; resolvedAlt: string; reload: (opts?: { simulateMs?: number }) => Promise<void> }
+    >('ag-figure');
     if (!figure) return;
 
     const placementBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-placement]')];
     const aspectBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-aspect]')];
     const fitBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-fit]')];
     const decorativeBtn = configurator.querySelector<HTMLButtonElement>('[data-figure-decorative]');
+    const replayLoadBtn = configurator.querySelector<HTMLButtonElement>('[data-figure-replay-load]');
     const strategyEl = configurator.querySelector<HTMLElement>('[data-figure-alt-strategy]');
     const altOutput = configurator.querySelector<HTMLOutputElement>('[data-figure-alt-output]');
 
@@ -159,6 +162,9 @@ export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
       else figure.setAttribute('decorative', '');
       syncButtons();
       void audio.play(figure.hasAttribute('decorative') ? 'on' : 'off');
+    }, { signal });
+    replayLoadBtn?.addEventListener('click', () => {
+      void figure.reload({ simulateMs: 900 });
     }, { signal });
 
     figure.addEventListener('altchange', syncAltReadout, { signal });

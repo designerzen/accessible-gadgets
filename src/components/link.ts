@@ -209,9 +209,9 @@ const LINK_STYLES = `@layer ag-components {
 
   /* Variant: inline (flows inside body copy while retaining >= 44px touch target height) */
   ag-link[variant="inline"] a {
-    display: inline;
+    display: inline-grid;
     min-width: 44px;
-    min-height: 0;
+    min-height: max(44px, var(--ag-target-size, 44px));
     padding-block: 0.8rem;
     padding-inline: 0.15rem;
     font-size: inherit;

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { commands, page, userEvent } from 'vitest/browser';
 import {
   contrastRatio,
   effectiveBackground,
@@ -1016,6 +1016,71 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(synthFileHost.dataset.loadState).toBe('error');
     expect(synthFileHost.querySelector('.figure-error-alt')!.textContent).toBe('Solar panel array');
 
+    await runAxe();
+  });
+
+  it('ag-figure provides smart progressive image loading with native <progress>, fade-in, axe compliance while loading, and reduced-motion restraint', async () => {
+    const mounted = mountPage('figure');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const host = document.querySelector<
+      HTMLElement & {
+        loadState: string;
+        loadProgress: number | null;
+        reload: (opts?: { simulateMs?: number }) => Promise<void>;
+      }
+    >('ag-figure')!;
+    const figure = host.querySelector('figure')!;
+    const img = host.querySelector('img')!;
+    const loader = host.querySelector<HTMLElement>('.figure-loader')!;
+    const progress = host.querySelector<HTMLProgressElement>('progress.figure-progress')!;
+    const status = host.querySelector<HTMLElement>('[data-feedback]')!;
+
+    // Initially loaded cleanly with loader hidden and image visible
+    expect(host.loadState).toBe('loaded');
+    expect(loader.hidden).toBe(true);
+    expect(figure.hasAttribute('aria-busy')).toBe(false);
+    expect(parseFloat(getComputedStyle(img).opacity)).toBe(1);
+
+    // Track progress updates during simulated progressive load
+    const observedProgress: Array<number | null> = [];
+    host.addEventListener('ag-loadprogress', (event: Event) => {
+      observedProgress.push((event as CustomEvent<{ state: string; progress: number | null }>).detail.progress);
+    });
+
+    const loadPromise = host.reload({ simulateMs: 180 });
+    await nextFrame();
+
+    // While loading: aria-busy, visible <progress>, blurred/faded image, and zero axe violations
+    expect(host.loadState).toBe('loading');
+    expect(figure.getAttribute('aria-busy')).toBe('true');
+    expect(loader.hidden).toBe(false);
+    expect(progress.getAttribute('aria-labelledby')).toBeTruthy();
+    expect(parseFloat(getComputedStyle(img).opacity)).toBe(0);
+    await runAxe();
+
+    await loadPromise;
+    await nextFrame();
+
+    // Loaded: loader hidden, aria-busy cleared, progress reached 100, status announced
+    expect(host.loadState).toBe('loaded');
+    expect(host.loadProgress).toBe(100);
+    expect(loader.hidden).toBe(true);
+    expect(figure.hasAttribute('aria-busy')).toBe(false);
+    expect(status.textContent).toBe('Image loaded');
+    expect(observedProgress.some(val => typeof val === 'number' && val > 0 && val < 100)).toBe(true);
+    expect(observedProgress.at(-1)).toBe(100);
+
+    // Under prefers-reduced-motion: reduce, blur and transition animations are disabled
+    await commands.emulateMedia({ reducedMotion: 'reduce' });
+    const reducedLoad = host.reload({ simulateMs: 60 });
+    await nextFrame();
+    expect(getComputedStyle(img).filter).toBe('none');
+    expect(parseFloat(getComputedStyle(img).transitionDuration)).toBeLessThanOrEqual(0.01);
+    await reducedLoad;
+    await nextFrame();
+    expect(parseFloat(getComputedStyle(img).opacity)).toBe(1);
     await runAxe();
   });
 });
