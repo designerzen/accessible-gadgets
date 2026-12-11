@@ -102,9 +102,9 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'ag-button-02',
     tag: '<ag-button>',
     primitive: 'ui-button · native <button>',
-    description: 'Native button wrapper that tracks activations in a live status paragraph and announces presses audibly when enabled.',
-    attributes: ['disabled', 'aria-disabled', 'type (on native <button>)'],
-    events: ['action (ui-button)', 'feedback (detail: { text })'],
+    description: 'Container-responsive, zero-wrapper CSS Grid button with OKLCH light-dark() / color-mix() / contrast-color() styling, dual-layer decorative icons, tactile depth, and live status feedback.',
+    attributes: ['variant (primary | secondary | ghost | danger)', 'icon (named icon or URL | none)', 'icon-position (start | end)', 'align (start | center | end)', 'full-width', 'responsive-icon', 'hue (OKLCH hue angle)', 'disabled / aria-disabled (on native <button>)'],
+    events: ['action (ui-button)', 'click (native <button>)', 'feedback (detail: { text })'],
     keyboard: [
       { keys: 'Enter', effect: 'Activate the button' },
       { keys: 'Space', effect: 'Activate the button on key release' },
@@ -115,11 +115,20 @@ export const componentPages: readonly ComponentPage[] = [
     <button class="primary-button" type="button">Save notification settings</button>
   </ui-button>
   <p data-feedback role="status" aria-atomic="true">Ready to save settings</p>
+</ag-button>
+
+<!-- Variants, icon side, text alignment, OKLCH hue & container-query collapse -->
+<ag-button variant="ghost" icon="arrow-right" icon-position="end">
+  <ui-button><button type="button">Preview digest</button></ui-button>
+</ag-button>
+<ag-button variant="primary" icon="check" icon-position="start" responsive-icon full-width>
+  <ui-button><button type="button">Save changes</button></ui-button>
 </ag-button>`,
     checks: [
-      'Activate the button with a click, Enter and Space.',
-      'Check that Activated appears after every press.',
-      'Enable sound and listen for the soft click.',
+      'Activate the button with a click, Enter and Space, and confirm Activated increments cleanly.',
+      'Drag the Container width slider below 128px and verify the responsive button collapses to a 44×44px icon square while retaining its accessible name.',
+      'Check Primary, Secondary, Ghost, Danger, aria-disabled, and custom OKLCH hue states across themes and Light/Dark modes.',
+      'Enable sound and listen for the soft press click; verify reduced-motion disables depth motion.',
     ],
   },
   {
@@ -530,21 +539,27 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'ag-link-15',
     tag: '<ag-link>',
     primitive: 'native <a> element',
-    description: 'Standard anchor navigation wrapper preserving native link semantics, 44px target height, clear focus outline, and activation feedback.',
-    attributes: ['href', 'target', 'rel (standard HTML anchor attributes)'],
+    description: 'Accessible anchor wrapper with automatic link-kind icons (internal, external, anchor, download, contact), optical underlines, hover/active/visited/current/disabled states, automatic new-tab safety & screen-reader hints, and anchor focus management.',
+    attributes: ['variant (standalone | action | card | inline | subtle)', 'icon (named icon or URL | none)', 'href / target / download / aria-current / aria-disabled (on native <a>)'],
     events: ['click (native <a>)', 'feedback (detail: { text })'],
     keyboard: [
-      { keys: 'Enter', effect: 'Follow the link' },
+      { keys: 'Enter', effect: 'Follow the link or transfer focus to an in-page anchor target' },
     ],
-    audioCue: 'Confirmation "select" cue when activated; focus cue on entry.',
+    audioCue: 'Confirmation "select" cue when activated; silent on unavailable or current-page links.',
     code: `<ag-link>
   <a class="demo-link" href="#slider">Jump to Slider example</a>
   <p data-feedback role="status" aria-atomic="true">Follow the link to explore</p>
-</ag-link>`,
+</ag-link>
+
+<!-- Action card, external (auto rel + SR hint), download, inline, current & disabled -->
+<ag-link variant="action"><a href="../button/">Explore Button component</a></ag-link>
+<ag-link><a href="https://www.w3.org/TR/WCAG22/" target="_blank">WCAG 2.2 Specification</a></ag-link>
+<ag-link variant="inline"><a href="#a11y-breakdown-title">accessibility considerations</a></ag-link>`,
     checks: [
-      'Tab to the link and check the focus outline.',
-      'Enable sound and follow the link using Enter.',
-      'Confirm that it opens the slider test page.',
+      'Tab through each link and confirm the 3px focus outline, contrast halo, and solid thickened underline.',
+      'Inspect contextual icons: internal (→), in-page anchor (↓), external (↗ with auto rel="noopener noreferrer" and new-tab SR hint), and download.',
+      'Activate the in-page anchor link and verify keyboard focus transfers to the destination heading.',
+      'Confirm current-page (aria-current="page") and disabled (aria-disabled="true") links prevent navigation cleanly.',
     ],
   },
   {

@@ -76,4 +76,19 @@ export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
     input.addEventListener('input', syncColor, { signal });
     input.addEventListener('change', syncColor, { signal });
   });
+
+  root.querySelectorAll<HTMLElement>('.button-container-playground').forEach(playground => {
+    const slider = playground.querySelector<HTMLInputElement>('#button-container-width');
+    const readout = playground.querySelector<HTMLOutputElement>('.container-width-readout');
+    const box = playground.querySelector<HTMLElement>('[data-button-resize-box]');
+    if (!slider || !box) return;
+    const syncWidth = () => {
+      const px = `${slider.value}px`;
+      box.style.width = px;
+      if (readout) readout.textContent = px;
+      slider.setAttribute('aria-valuetext', `${slider.value} pixels`);
+    };
+    syncWidth();
+    slider.addEventListener('input', syncWidth, { signal });
+  });
 }

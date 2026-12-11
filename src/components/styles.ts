@@ -82,6 +82,7 @@ export function sharedFeedbackCss(tag: string): string {
   ${tag} :focus-visible {
     outline: var(--ag-focus-width, 3px) solid var(--ag-focus, var(--ag-accent, currentColor));
     outline-offset: var(--ag-focus-offset, 3px);
+    box-shadow: 0 0 0 calc(var(--ag-focus-offset, 3px) + 1px) var(--ag-focus-halo, transparent);
   }
   ${tag} :where(button, input, textarea, select, summary, a[href]) {
     scroll-margin-block: 20px;
@@ -98,6 +99,11 @@ export function sharedFeedbackCss(tag: string): string {
   ${tag} [hidden] {
     display: none !important;
   }
+  @media (forced-colors: active) {
+    ${tag} :focus-visible {
+      box-shadow: none;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     ${tag} *,
     ${tag} *::before,
@@ -111,18 +117,35 @@ export function sharedFeedbackCss(tag: string): string {
 }
 
 export const ICON_ARROW_UP_RIGHT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M4.5 11.5L11.5 4.5M6 4.5h5.5V10'/%3E%3C/svg%3E";
+export const ICON_ARROW_RIGHT = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M3 8h9.5M8.5 4l4 4-4 4'/%3E%3C/svg%3E";
+export const ICON_ARROW_DOWN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M8 3v9.5M4 8.5l4 4 4-4'/%3E%3C/svg%3E";
 export const ICON_PLUS = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' d='M8 3v10M3 8h10'/%3E%3C/svg%3E";
 export const ICON_ARROW_UP = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M8 13V3.5M4 7.5L8 3.5l4 4'/%3E%3C/svg%3E";
 export const ICON_CHEVRON_DOWN = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M3.5 6L8 10.5 12.5 6'/%3E%3C/svg%3E";
+export const ICON_CHECK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.25 3.25L13 4.5'/%3E%3C/svg%3E";
+export const ICON_DOWNLOAD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10'/%3E%3C/svg%3E";
+export const ICON_MAIL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='3.5' width='12' height='9' rx='1.5' fill='none' stroke='%23000' stroke-width='1.6'/%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.75 4.5L8 8.75l5.25-4.25'/%3E%3C/svg%3E";
+
+export const NAMED_ICONS: Record<string, string> = {
+  'arrow-up-right': ICON_ARROW_UP_RIGHT,
+  'arrow-right': ICON_ARROW_RIGHT,
+  'arrow-down': ICON_ARROW_DOWN,
+  'arrow-up': ICON_ARROW_UP,
+  plus: ICON_PLUS,
+  check: ICON_CHECK,
+  download: ICON_DOWNLOAD,
+  mail: ICON_MAIL,
+  chevron: ICON_CHEVRON_DOWN,
+};
 
 /** CSS properties for a purely decorative SVG mask pseudo-element icon. */
-export function decorativeIconCss(uri: string, size = '1em'): string {
+export function decorativeIconCss(uri: string, size = 'var(--ag-icon-style-size, 1em)'): string {
   return `content: '';
     display: inline-block;
     width: ${size};
     height: ${size};
     flex-shrink: 0;
-    background-color: currentColor;
+    background-color: var(--ag-icon-style-color, currentColor);
     -webkit-mask: url("${uri}") center / contain no-repeat;
     mask: url("${uri}") center / contain no-repeat;
     forced-color-adjust: none;`;

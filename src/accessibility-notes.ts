@@ -48,9 +48,10 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   button: {
     summary:
-      'Preserves native button activation semantics for pointer, Enter, and Space while confirming repeated activations visually, structurally, and optionally in audio.',
+      'Zero-wrapper CSS Grid button combining native activation semantics, container-query responsiveness, OKLCH light-dark() / color-mix() / contrast-color() styling, dual-layer decorative icons, and live status announcements.',
     criteria: [
       '1.4.3 / 1.4.6 Contrast (AAA)',
+      '1.4.11 Non-text Contrast',
       '2.1.1 Keyboard',
       '2.4.7 / 2.4.13 Focus',
       '2.5.3 Label in Name',
@@ -59,21 +60,22 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Wraps a real `<button type="button">` with a descriptive action label ("Save notification settings") and CSS decorative arrow (`content: \'↗\' / \'\'`) excluded from the accessibility tree.',
+      'Wraps a real `<button type="button">` without requiring inner label wrappers (`display: inline-grid` auto-places bare text nodes alongside masked `::before`/`::after` decorative icons excluded from the accessibility tree).',
       'Repeated presses increment the status count ("Activated", "Activated (2)") so polite live regions re-announce consecutive activations rather than suppressing identical strings.',
+      'Supports focusable disabled buttons via `aria-disabled="true"` (blocking activation while keeping keyboard focus) alongside native `disabled`.',
     ],
     keyboardMotor: [
       'Responds identically to pointer click, Space, and Enter keys without requiring pointer precision.',
-      'Enforces a minimum 44×44 CSS-pixel hit target with encapsulated `@layer ag-components` hover and focus-visible boundaries.',
+      'Enforces >= 44×44 CSS-pixel targets and uses `container: ag-button / inline-size` with `cqi` units so opt-in `responsive-icon` buttons collapse to a centered 44×44px icon square in narrow containers while preserving the full accessible name.',
     ],
     visualSensory: [
-      'Uses high-contrast accent/on-accent tokens in both light and dark color schemes and preserves system button styling in forced-colors mode.',
-      'Soft click synthesis is opt-in and paired with a status pulse that respects `prefers-reduced-motion`.',
+      'Derives hover, active, border, and depth tokens procedurally with OKLCH `light-dark()` and `color-mix(in oklch, ...)`, progressively enhancing foreground contrast with `contrast-color()` where supported.',
+      'Pairs a 3px `:focus-visible` outline with a high-contrast focus halo (`--ag-focus-halo`), maps cleanly to system colors under `forced-colors: active`, and disables press transforms and icon depth shadows under `prefers-reduced-motion: reduce` and `prefers-contrast: more`.',
     ],
     cognitivePlatform: [
-      'Keeps visible button text aligned with the accessible name for speech-control users (WCAG 2.5.3).',
-      'Supports native form submission/reset roles and UI SDK pending/focusable-when-disabled states when configured by a host app.',
-      'Manual check needed: verify live-region pacing with NVDA and VoiceOver during rapid repeated activations.',
+      'Keeps visible button text aligned with the accessible name for speech-control users (WCAG 2.5.3) and mirrors directional icons automatically in `dir="rtl"`.',
+      'Supports Primary, Secondary, Ghost, Danger, and custom OKLCH `hue` styles while maintaining >= 7:1 AAA text contrast and >= 3:1 boundary contrast.',
+      'Manual check needed: verify live-region pacing with NVDA and VoiceOver during rapid repeated activations and collapsed icon-only states.',
     ],
   },
   checkbox: {
@@ -437,9 +439,10 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
   },
   link: {
     summary:
-      'Preserves true `<a href>` anchor navigation semantics, focus management on in-page targets, and descriptive cross-page destinations.',
+      'Preserves true `<a href>` anchor semantics while adding automatic link-kind icons, optical underlines, hover/active/visited/current/disabled states, new-tab safety & screen-reader notices, and in-page focus transfer.',
     criteria: [
       '1.4.1 Use of Color',
+      '1.4.6 Contrast (AAA)',
       '2.1.1 Keyboard',
       '2.4.3 Focus Order',
       '2.4.4 Link Purpose',
@@ -447,20 +450,21 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '2.5.5 Target Size (AAA)',
     ],
     semantics: [
-      'Uses a native `<a>` element with an `href` so browsers expose link role, context menus, open-in-new-tab, and Enter activation.',
-      'Decorative arrow glyph is rendered via CSS (`content: \'↗\' / \'\'`), keeping the accessible link name clean ("Jump to Slider example" / "Open Slider test page").',
+      'Uses native `<a>` elements so browsers retain link role, context menus, open-in-new-tab, and Enter activation.',
+      'Automatically classifies internal (`→`), in-page anchor (`↓`), external (`↗`), download, and contact links via masked decorative icons excluded from the accessibility tree.',
+      'Automatically appends `rel="noopener noreferrer"` and a screen-reader `(opens in a new tab)` hint on `target="_blank"` links, and blocks activation on `aria-disabled="true"` or `aria-current="page"` links.',
     ],
     keyboardMotor: [
-      'Meets the 44×44 CSS-pixel minimum hit target height/width and activates on Enter without requiring a pointer.',
-      'On the index page, `#slider` is programmatically focusable (`tabindex="-1"`) so following the anchor moves keyboard focus as well as scroll position.',
+      'Frames every link (including `variant="inline"`, `action`, and `subtle`) to meet >= 44×44 CSS-pixel touch targets with balanced optical padding.',
+      'Following an in-page `#anchor` link programmatically transfers keyboard focus to the destination target (adding `tabindex="-1"` when needed) so keyboard and screen-reader users resume reading at the target.',
     ],
     visualSensory: [
-      'Retains visible underline styling (`text-underline-offset: 4px`) so links are distinguishable without relying solely on color.',
-      'Displays a >= 3px focus outline and plays an optional navigation cue upon activation.',
+      'Pairs calibrated AAA unvisited (`--ag-link`) and visited (`--ag-link-visited`) OKLCH tokens with crisp underlines (`text-underline-offset: 0.28em`, `text-decoration-skip-ink: auto`) that thicken on hover and focus.',
+      'Uses `color-mix(in oklch, ...)` hover/active frames, a 3px focus outline with `--ag-focus-halo`, directional RTL arrow mirroring, `forced-colors: active` `LinkText`/`VisitedText` mapping, and `prefers-reduced-motion` icon restraint.',
     ],
     cognitivePlatform: [
-      'Destination text clearly explains where the link leads both on the index page and on the standalone test page.',
-      'Manual check needed: verify focus placement after following the in-page anchor and cross-page navigation in real screen readers.',
+      'Clearly distinguishes destination type, current-page state (`aria-current="page"`), and unavailable links (`aria-disabled="true"`) visually and structurally.',
+      'Manual check needed: verify focus transfer on in-page anchors and new-tab hint speech across VoiceOver, NVDA, and TalkBack.',
     ],
   },
   'date-time': {

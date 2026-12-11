@@ -112,6 +112,58 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(status.textContent).toBe('Activated (3)');
   });
 
+  it('ag-button supports variants, OKLCH hue, focusable aria-disabled, inline-grid layout, and container-query icon collapse', async () => {
+    const mounted = mountPage('button');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const primaryBtn = document.querySelector<HTMLButtonElement>('ag-button .primary-button')!;
+    expect(['grid', 'inline-grid']).toContain(getComputedStyle(primaryBtn).display);
+
+    // Focusable disabled button blocks activation and uses dashed boundary
+    const ariaDisabledHost = document.querySelector<HTMLElement>('ag-button:has(button[aria-disabled="true"])')!;
+    const ariaDisabledBtn = ariaDisabledHost.querySelector<HTMLButtonElement>('button[aria-disabled="true"]')!;
+    expect(getComputedStyle(ariaDisabledBtn).borderStyle).toBe('dashed');
+    let feedbackFired = false;
+    ariaDisabledHost.addEventListener('feedback', () => { feedbackFired = true; });
+    await userEvent.click(ariaDisabledBtn, { force: true });
+    expect(feedbackFired).toBe(false);
+
+    // Custom OKLCH hue button meets AAA text contrast
+    const hueBtn = document.querySelector<HTMLButtonElement>('ag-button[hue] button')!;
+    expect(contrastRatio(getComputedStyle(hueBtn).color, getComputedStyle(hueBtn).backgroundColor)).toBeGreaterThanOrEqual(7);
+
+    // Container query collapses responsive-icon button cleanly below 128px while preserving accessible name & 44px target
+    const widthSlider = document.querySelector<HTMLInputElement>('#button-container-width')!;
+    const resizeBox = document.querySelector<HTMLElement>('[data-button-resize-box]')!;
+    const responsiveBtn = resizeBox.querySelector<HTMLButtonElement>('button')!;
+    expect(parseFloat(getComputedStyle(responsiveBtn).fontSize)).toBeGreaterThan(10);
+
+    widthSlider.value = '80';
+    widthSlider.dispatchEvent(new Event('input', { bubbles: true }));
+    await nextFrame();
+
+    expect(resizeBox.style.width).toBe('80px');
+    expect(parseFloat(getComputedStyle(responsiveBtn).fontSize)).toBe(0);
+    const collapsedRect = responsiveBtn.getBoundingClientRect();
+    expect(collapsedRect.width).toBeGreaterThanOrEqual(44);
+    expect(collapsedRect.height).toBeGreaterThanOrEqual(44);
+    expect(responsiveBtn.scrollHeight).toBeLessThanOrEqual(responsiveBtn.clientHeight + 1);
+    expect(responsiveBtn.textContent?.trim()).toBe('Save changes');
+    expect(responsiveBtn.title).toBe('Save changes');
+    await runAxe();
+
+    // Direct native <button> without <ui-button> also works and reports activations
+    const plainHost = document.createElement('ag-button');
+    plainHost.setAttribute('variant', 'ghost');
+    plainHost.setAttribute('icon', 'check');
+    plainHost.innerHTML = '<button type="button">Plain native</button><p data-feedback role="status"></p>';
+    document.querySelector('main')!.append(plainHost);
+    await nextFrame();
+    await userEvent.click(plainHost.querySelector('button')!);
+    expect(plainHost.querySelector('[data-feedback]')!.textContent).toBe('Activated');
+  });
+
   it('ag-checkbox supports Space toggle and indeterminate mixed state', async () => {
     const mounted = mountPage('checkbox');
     cleanup = mounted.dispose;
@@ -539,6 +591,7 @@ describe('Component accessibility and inclusion behaviors', () => {
     const link = document.querySelector<HTMLAnchorElement>('ag-link a')!;
     const status = document.querySelector<HTMLElement>('ag-link [data-feedback]')!;
     expect(link.getAttribute('href')).toBe('../slider/');
+    expect(link.dataset.linkKind).toBe('internal');
 
     link.addEventListener('click', event => event.preventDefault());
     await userEvent.click(link);
@@ -551,6 +604,70 @@ describe('Component accessibility and inclusion behaviors', () => {
     cleanup = indexMounted.dispose;
     await nextFrame();
     expect(document.querySelector('#slider')?.getAttribute('tabindex')).toBe('-1');
+  });
+
+  it('ag-link classifies link kinds, secures target="_blank" links, transfers focus on #anchors, and handles current/disabled states', async () => {
+    const mounted = mountPage('link');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    // External link gets kind, rel="noopener noreferrer", and SR-only new-tab hint
+    const externalLink = document.querySelector<HTMLAnchorElement>('ag-link a[target="_blank"]')!;
+    expect(externalLink.dataset.linkKind).toBe('external');
+    expect(externalLink.getAttribute('rel')).toContain('noopener');
+    expect(externalLink.getAttribute('rel')).toContain('noreferrer');
+    expect(externalLink.querySelector('[data-new-tab-hint]')?.textContent).toContain('opens in a new tab');
+
+    // Download link classification & feedback
+    const downloadLink = document.querySelector<HTMLAnchorElement>('ag-link a[download]')!;
+    expect(downloadLink.dataset.linkKind).toBe('download');
+    let downloadDetail = '';
+    downloadLink.closest('ag-link')!.addEventListener('feedback', (e: Event) => {
+      downloadDetail = (e as CustomEvent<{ text: string }>).detail.text;
+    });
+    downloadLink.addEventListener('click', event => event.preventDefault());
+    await userEvent.click(downloadLink);
+    expect(downloadDetail).toBe('Starting download');
+
+    // In-page anchor link transfers keyboard focus to destination heading
+    const anchorLink = document.querySelector<HTMLAnchorElement>('ag-link a[href="#checklist-title"]')!;
+    expect(anchorLink.dataset.linkKind).toBe('anchor');
+    await userEvent.click(anchorLink);
+    await nextFrame();
+    expect(document.activeElement).toBe(document.getElementById('checklist-title'));
+
+    // Current-page link blocks navigation and reports Current page
+    const currentLink = document.querySelector<HTMLAnchorElement>('ag-link a[aria-current="page"]')!;
+    let currentDetail = '';
+    currentLink.closest('ag-link')!.addEventListener('feedback', (e: Event) => {
+      currentDetail = (e as CustomEvent<{ text: string }>).detail.text;
+    });
+    await userEvent.click(currentLink);
+    expect(currentDetail).toBe('Current page');
+
+    // Disabled link blocks navigation, reports unavailable, and uses dashed styling
+    const disabledLink = document.querySelector<HTMLAnchorElement>('ag-link a[aria-disabled="true"]')!;
+    expect(getComputedStyle(disabledLink).borderStyle).toBe('dashed');
+    let disabledDetail = '';
+    disabledLink.closest('ag-link')!.addEventListener('feedback', (e: Event) => {
+      disabledDetail = (e as CustomEvent<{ text: string }>).detail.text;
+    });
+    await userEvent.click(disabledLink, { force: true });
+    expect(disabledDetail).toBe('Link unavailable');
+
+    // Inline prose link meets 44px target height and >= 7:1 AAA contrast
+    const inlineLink = document.querySelector<HTMLAnchorElement>('ag-link[variant="inline"] a')!;
+    expect(inlineLink.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
+    expect(contrastRatio(getComputedStyle(inlineLink).color, effectiveBackground(inlineLink))).toBeGreaterThanOrEqual(7);
+
+    // Mailto contact link classification
+    const mailHost = document.createElement('ag-link');
+    mailHost.innerHTML = '<a href="mailto:a11y@example.com">Email accessibility team</a>';
+    document.querySelector('main')!.append(mailHost);
+    await nextFrame();
+    expect(mailHost.querySelector('a')!.dataset.linkKind).toBe('contact');
+
+    await runAxe();
   });
 
   it('date-time inputs have accessible labels, commit values cleanly, and recover when cleared', async () => {
