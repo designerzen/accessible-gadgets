@@ -281,6 +281,28 @@ ag-repeat-button {
   line-height: 1.6;
   color: var(--ag-text-muted, currentColor);
 }
+.dial-exact {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.875rem;
+}
+.dial-number {
+  width: 9ch;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: max(44px, var(--ag-target-size, 44px));
+  padding: 8px;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  color: var(--ag-text, CanvasText);
+  background: var(--ag-surface, Canvas);
+  border: 1px solid var(--ag-control-border, currentColor);
+  border-radius: var(--ag-radius-control, 4px);
+  scroll-margin-block: 20px;
+}
 :focus-visible {
   outline: var(--ag-focus-width, 3px) solid var(--ag-focus, var(--ag-accent, currentColor));
   outline-offset: var(--ag-focus-offset, 3px);
@@ -369,6 +391,7 @@ export class AccessibleDial extends HTMLElement {
   private unitSep = document.createTextNode('');
   private stage!: HTMLElement;
   private input!: HTMLInputElement;
+  private numberInput!: HTMLInputElement;
   private arc!: SVGPathElement;
   private pointerGroup!: SVGGElement;
   private minus!: HTMLButtonElement;
@@ -379,6 +402,24 @@ export class AccessibleDial extends HTMLElement {
     if (!this.built) this.build();
     this.events = new AbortController();
     const options = { signal: this.events.signal };
+
+    // Keep incomplete drafts (such as a minus sign or decimal point) editable.
+    // Commit once on Enter or blur rather than snapping every keystroke.
+    this.numberInput.addEventListener('input', event => event.stopPropagation(), options);
+    this.numberInput.addEventListener('change', event => {
+      event.stopPropagation();
+      this.commitNumber();
+    }, options);
+    this.numberInput.addEventListener('blur', () => this.commitNumber(), options);
+    this.numberInput.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this.commitNumber();
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        this.numberInput.value = String(this.current);
+      }
+    }, options);
 
     this.input.addEventListener('input', () => {
       if (this.isBlocked) {
@@ -596,8 +637,9 @@ export class AccessibleDial extends HTMLElement {
         </span>
         <ag-repeat-button><button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button></ag-repeat-button>
         <p class="dial-scale" aria-hidden="true"><span data-min></span><span data-max></span></p>
+        <label class="dial-exact"><span data-exact-label></span><input class="dial-number" type="number" inputmode="decimal" /></label>
       </section>
-      <p class="dial-desc" id="${id}-desc">Drag vertically or horizontally on the dial, use the minus and plus buttons, or press the arrow keys. Hold Shift while dragging or pressing arrows for finer or larger steps.</p>
+      <p class="dial-desc" id="${id}-desc">Type an exact value and press Enter or leave the field to apply it. You can also drag vertically or horizontally on the dial, use the minus and plus buttons, or press the arrow keys. Hold Shift while dragging or pressing arrows for finer or larger steps.</p>
       <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>`;
 
     this.labelEl = this.root.querySelector<HTMLLabelElement>(`#${id}-label`)!;
@@ -607,6 +649,7 @@ export class AccessibleDial extends HTMLElement {
     this.valueEl.after(this.unitSep);
     this.stage = this.root.querySelector<HTMLElement>('.dial-stage')!;
     this.input = this.root.querySelector<HTMLInputElement>(`#${id}-input`)!;
+    this.numberInput = this.root.querySelector<HTMLInputElement>('.dial-number')!;
     this.arc = this.root.querySelector<SVGPathElement>('[data-arc]')!;
     this.pointerGroup = this.root.querySelector<SVGGElement>('[data-pointer]')!;
     this.minus = this.root.querySelector<HTMLButtonElement>('[data-step="minus"]')!;
@@ -629,6 +672,12 @@ export class AccessibleDial extends HTMLElement {
     this.input.max = String(this.max);
     this.input.step = String(this.step);
     this.input.disabled = this.isDisabled;
+    this.numberInput.min = String(this.min);
+    this.numberInput.max = String(this.max);
+    this.numberInput.step = String(this.step);
+    this.numberInput.disabled = this.isDisabled;
+    this.numberInput.readOnly = this.isReadOnly;
+    this.root.querySelector('[data-exact-label]')!.textContent = `Set ${this.label.toLowerCase()}${this.units ? ` (${this.units})` : ''}`;
     if (this.isReadOnly) this.input.setAttribute('aria-readonly', 'true');
     else this.input.removeAttribute('aria-readonly');
     this.stage.toggleAttribute('data-disabled', this.isDisabled);
@@ -664,6 +713,7 @@ export class AccessibleDial extends HTMLElement {
     const angle = -135 + ratio * 270;
 
     this.input.value = String(this.current);
+    this.numberInput.value = String(this.current);
     this.input.setAttribute('aria-valuetext', this.formatted);
     this.valueEl.textContent = this.formatNumber(this.current);
     this.arc.setAttribute('stroke-dashoffset', String(Number((100 - ratio * 100).toFixed(2))));
@@ -697,6 +747,15 @@ export class AccessibleDial extends HTMLElement {
     if (button.getAttribute('aria-disabled') === 'true') return;
     const next = this.clampAndSnap(this.current + direction * this.step);
     this.commitValue(next, { emitInput: true, emitChange: true, announce: true });
+  }
+
+  private commitNumber() {
+    const value = this.numberInput.valueAsNumber;
+    if (this.isBlocked || !Number.isFinite(value)) {
+      this.numberInput.value = String(this.current);
+      return;
+    }
+    this.commitValue(this.clampAndSnap(value), { emitInput: true, emitChange: true, announce: false });
   }
 }
 

@@ -542,7 +542,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Form-associated `ElementInternals` preserves `FormData` submission, `form.reset()`, `read-only`, and `disabled` across the Shadow DOM boundary.',
     ],
     keyboardMotor: [
-      'Supports Arrow keys, Page Up/Down, Shift + arrows, Home/End, linear vertical/horizontal pointer dragging, and single-tap `−` / `+` repeat buttons (WCAG 2.5.7).',
+      'Supports exact numeric entry with a labelled native number input, Arrow keys, Page Up/Down, Shift + arrows, Home/End, linear vertical/horizontal pointer dragging, and single-tap `−` / `+` repeat buttons (WCAG 2.5.7).',
       'Step buttons enforce >= 44×44 CSS-pixel targets and keep focus at bounds using `aria-disabled="true"`.',
     ],
     visualSensory: [

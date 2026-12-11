@@ -71,7 +71,7 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'ag-dial-18',
     tag: '<ag-dial>',
     primitive: 'Shadow DOM rotary SVG + native <input type="range">',
-    description: 'Shadow-DOM encapsulated, form-associated rotary dial with 270° arc gauge, pointer drag, repeat-enabled − / + step buttons, units, and pitch-mapped audio.',
+    description: 'Shadow-DOM encapsulated, form-associated rotary dial with 270° arc gauge, exact numeric entry, pointer drag, repeat-enabled − / + step buttons, units, and pitch-mapped audio.',
     attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
     events: ['input (live value)', 'change (committed)'],
     keyboard: [
@@ -92,6 +92,7 @@ export const componentPages: readonly ComponentPage[] = [
 ></ag-dial>`,
     checks: [
       'Drag up/down or left/right on the dial and check that the arc, pointer, and readout stay in sync.',
+      'Type an exact value and press Enter or leave the field. Check that values snap to the configured step and stop at the limits.',
       'Use − / +, arrow keys, Page Up/Down, Home, and End. Confirm the controls stop at the limits.',
       'Enable sound and compare the low, middle, and high pitches across the dial sweep.',
     ],

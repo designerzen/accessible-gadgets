@@ -53,6 +53,10 @@ for (const component of componentPages) {
       case 'dial':
         await page.getByRole('button', { name: 'Increase dimmer level' }).click();
         await expect(page.locator('ag-dial output')).toHaveText('51%');
+        await page.getByRole('spinbutton', { name: 'Set dimmer level (%)' }).fill('37');
+        await page.getByRole('spinbutton', { name: 'Set dimmer level (%)' }).press('Enter');
+        await expect(page.locator('ag-dial output')).toHaveText('37%');
+        await expect(page.getByRole('slider', { name: 'Dimmer level', exact: true })).toHaveValue('37');
         break;
       case 'button':
         await page.getByRole('button', { name: 'Save notification settings' }).click();

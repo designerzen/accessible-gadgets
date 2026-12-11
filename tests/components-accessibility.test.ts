@@ -774,6 +774,49 @@ describe('Component accessibility and inclusion behaviors', () => {
     await runAxe();
   });
 
+  it('ag-dial commits exact numeric drafts, snaps and clamps, and synchronizes its form value', async () => {
+    const mounted = mountPage('dial');
+    cleanup = mounted.dispose;
+    const form = document.createElement('form');
+    form.innerHTML = '<ag-dial label="Pan" name="pan" min="-10" max="10" step="0.5" value="0"></ag-dial>';
+    document.querySelector('main')!.append(form);
+    await nextFrame();
+    const dial = form.querySelector('ag-dial')!;
+    const number = dial.shadowRoot!.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const range = dial.shadowRoot!.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const changes: string[] = [];
+    dial.addEventListener('input', () => changes.push('input'));
+    dial.addEventListener('change', () => changes.push('change'));
+
+    await userEvent.fill(number, '-3.6');
+    expect(dial.value).toBe(0); // Preserve the draft until committed.
+    expect(changes).toEqual([]);
+    await userEvent.keyboard('{Enter}');
+    expect(number.value).toBe('-3.5');
+    expect(range.value).toBe('-3.5');
+    expect(new FormData(form).get('pan')).toBe('-3.5');
+    expect(changes).toEqual(['input', 'change']);
+    await userEvent.fill(number, '99');
+    number.blur();
+    expect(dial.value).toBe(10);
+    await userEvent.clear(number);
+    number.blur();
+    expect(number.value).toBe('10');
+    await userEvent.fill(number, '2');
+    await userEvent.keyboard('{Escape}');
+    expect(number.value).toBe('10');
+    dial.value = 4;
+    expect(number.value).toBe('4');
+    form.reset();
+    expect(number.value).toBe('0');
+    dial.setAttribute('read-only', '');
+    expect(number.readOnly).toBe(true);
+    dial.setAttribute('disabled', '');
+    expect(number.disabled).toBe(true);
+    expect(new FormData(form).get('pan')).toBeNull();
+    await runAxe();
+  });
+
   it('ag-toggle keeps stable accessible name and updates aria-pressed and status', async () => {
     const mounted = mountPage('toggle');
     cleanup = mounted.dispose;
