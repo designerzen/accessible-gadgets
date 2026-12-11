@@ -1,0 +1,551 @@
+- link "Skip to components":
+  - /url: "#playground"
+- banner:
+  - link "accessible gadgets":
+    - /url: ./
+  - link "button-synth engine":
+    - /url: https://github.com/designerzen/button-synth
+- main:
+  - paragraph: Web Components · UI SDK · Web Audio
+  - heading "Accessible Gadgets" [level=1]
+  - paragraph: 27 accessible web controls built on UI SDK and native HTML inputs, paired with visible status regions, theme modes, and optional button-synth audio cues.
+  - form "Appearance and sound preferences":
+    - group "Color theme":
+      - text: Color theme Color theme
+      - combobox "Color theme":
+        - option "Monochrome" [selected]
+        - option "Ocean Blue"
+        - option "Forest Green"
+        - option "Warm Paper"
+        - option "High Contrast"
+    - group "Color mode":
+      - text: Color mode
+      - button "System" [pressed]
+      - button "Light"
+      - button "Dark"
+    - group "Sound preferences":
+      - text: Sound preferences Cue volume
+      - status: 35%
+      - slider "Cue volume": "0.35"
+      - button "Sound cues"
+    - status
+    - status
+  - region "Components":
+    - navigation "Component test pages":
+      - heading "Component test pages" [level=2]
+      - paragraph: Open any control in its own page with API specs, copyable code, manual checks, and accessibility notes.
+      - list:
+        - listitem:
+          - link "Slider":
+            - /url: ./components/slider/
+        - listitem:
+          - link "Dial":
+            - /url: ./components/dial/
+        - listitem:
+          - link "Button":
+            - /url: ./components/button/
+        - listitem:
+          - link "Checkbox":
+            - /url: ./components/checkbox/
+        - listitem:
+          - link "Switch":
+            - /url: ./components/switch/
+        - listitem:
+          - link "Radio group":
+            - /url: ./components/radio/
+        - listitem:
+          - link "Select":
+            - /url: ./components/select/
+        - listitem:
+          - link "Text input":
+            - /url: ./components/input/
+        - listitem:
+          - link "Number input":
+            - /url: ./components/number/
+        - listitem:
+          - link "Textarea":
+            - /url: ./components/textarea/
+        - listitem:
+          - link "Password input":
+            - /url: ./components/password/
+        - listitem:
+          - link "File input":
+            - /url: ./components/file/
+        - listitem:
+          - link "Details and summary":
+            - /url: ./components/details/
+        - listitem:
+          - link "Progress":
+            - /url: ./components/progress/
+        - listitem:
+          - link "Meter":
+            - /url: ./components/meter/
+        - listitem:
+          - link "Link":
+            - /url: ./components/link/
+        - listitem:
+          - link "Date and time inputs":
+            - /url: ./components/date-time/
+        - listitem:
+          - link "Color input":
+            - /url: ./components/color/
+        - listitem:
+          - link "Toggle button":
+            - /url: ./components/toggle/
+        - listitem:
+          - link "Segmented control":
+            - /url: ./components/segmented/
+        - listitem:
+          - link "Rating":
+            - /url: ./components/rating/
+        - listitem:
+          - link "Combobox":
+            - /url: ./components/combobox/
+        - listitem:
+          - link "Verification code":
+            - /url: ./components/otp/
+        - listitem:
+          - link "Accordion":
+            - /url: ./components/accordion/
+        - listitem:
+          - link "Tabs":
+            - /url: ./components/tabs/
+        - listitem:
+          - link "Dialog":
+            - /url: ./components/dialog/
+        - listitem:
+          - link "Figure":
+            - /url: ./components/figure/
+    - heading "Components" [level=2]
+    - paragraph: 27 components
+    - list:
+      - listitem:
+        - article "Slider":
+          - heading "Slider" [level=3]
+          - code: <ag-slider>
+          - paragraph: ui-slider · role="slider"
+          - paragraph: Shadow-DOM encapsulated, form-associated range slider with native <label>, <output> (plus adaptive inline/below units), increment/decrement step buttons, and boundary announcements.
+          - group "Audio output intensity":
+            - group "Audio output intensity":
+              - text: Audio output intensity
+              - status: 50 %
+              - button "Decrease audio output intensity"
+              - slider "Audio output intensity": "50"
+              - button "Increase audio output intensity"
+            - paragraph: Drag the handle, use the minus and plus buttons, or press the arrow keys. Hold a button to repeat; Shift or Alt slows repetition and Ctrl speeds it up. Home and End jump to the limits.
+            - status
+          - group "Output units":
+            - text: Output units
+            - button "%" [pressed]
+            - button "g"
+            - button "C"
+            - button "BPM"
+            - button "None"
+            - text: Custom units
+            - textbox "Custom units":
+              - /placeholder: e.g. BPM, C, g
+              - text: "%"
+          - paragraph:
+            - link "Try the compact vertical slider variant →":
+              - /url: ./components/slider/compact/
+          - group: Slider code example
+          - link "Open Slider test page":
+            - /url: ./components/slider/
+      - listitem:
+        - article "Dial":
+          - heading "Dial" [level=3]
+          - code: <ag-dial>
+          - paragraph: Shadow DOM rotary SVG + native <input type="range">
+          - paragraph: Shadow-DOM encapsulated, form-associated rotary dial with 270° arc gauge, pointer drag, repeat-enabled − / + step buttons, units, and pitch-mapped audio.
+          - region "Dimmer level":
+            - text: Dimmer level
+            - status: 50 %
+            - button "Decrease dimmer level"
+            - slider "Dimmer level": "50"
+            - button "Increase dimmer level"
+          - paragraph: Drag vertically or horizontally on the dial, use the minus and plus buttons, or press the arrow keys. Hold Shift while dragging or pressing arrows for finer or larger steps.
+          - status
+          - group: Dial code example
+          - link "Open Dial test page":
+            - /url: ./components/dial/
+      - listitem:
+        - article "Button":
+          - heading "Button" [level=3]
+          - code: <ag-button>
+          - paragraph: ui-button · native <button>
+          - paragraph: Container-responsive, zero-wrapper CSS Grid button with OKLCH light-dark() / color-mix() / contrast-color() styling, dual-layer decorative icons, tactile depth, and live status feedback.
+          - button "Save notification settings"
+          - status: Ready to save settings
+          - group: Button code example
+          - link "Open Button test page":
+            - /url: ./components/button/
+      - listitem:
+        - article "Checkbox":
+          - heading "Checkbox" [level=3]
+          - code: <ag-checkbox>
+          - paragraph: ui-checkbox · role="checkbox"
+          - paragraph: Tri-state capable checkbox wrapped with a native <label>, linked <p> field description, high-contrast indicator, and distinct on/off status cues.
+          - checkbox "Receive weekly accessibility release notes"
+          - text: Receive weekly accessibility release notes
+          - paragraph: Sent once a week with a plain-text summary; unsubscribe anytime.
+          - status: Not selected
+          - group: Checkbox code example
+          - link "Open Checkbox test page":
+            - /url: ./components/checkbox/
+      - listitem:
+        - article "Switch":
+          - heading "Switch" [level=3]
+          - code: <ag-switch>
+          - paragraph: ui-switch · role="switch"
+          - paragraph: Binary toggle switch with native <label> and <p> description, directional thumb travel, RTL mirroring, and On/Off confirmation.
+          - text: Enable desktop break reminders
+          - switch "Enable desktop break reminders"
+          - paragraph: Displays a subtle break reminder every 50 minutes while open.
+          - status: "Off"
+          - group: Switch code example
+          - link "Open Switch test page":
+            - /url: ./components/switch/
+      - listitem:
+        - article "Radio group":
+          - heading "Radio group" [level=3]
+          - code: <ag-radio>
+          - paragraph: ui-radio-group · fieldset + legend + role="radiogroup"
+          - paragraph: Single-choice radio group inside a native <fieldset> and <legend> with descriptive hint text, roving arrow-key navigation, and pitch feedback.
+          - group "Email digest frequency":
+            - text: Email digest frequency
+            - paragraph: Choose how often summary emails are sent. Use arrow keys to change selection.
+            - radiogroup "Email digest frequency":
+              - radio "Daily"
+              - text: Daily
+              - radio "Weekly" [checked]
+              - text: Weekly
+              - radio "Monthly"
+              - text: Monthly
+          - status: Weekly selected
+          - group: Radio group code example
+          - link "Open Radio group test page":
+            - /url: ./components/radio/
+      - listitem:
+        - article "Select":
+          - heading "Select" [level=3]
+          - code: <ag-select>
+          - paragraph: ui-select · role="combobox" + role="listbox"
+          - paragraph: Accessible listbox dropdown labeled by a native <label>, with keyboard navigation, Escape focus restoration, and option-indexed pitch feedback.
+          - text: Feedback animation pace
+          - combobox "Feedback animation pace": Balanced (standard pace)
+          - paragraph: Controls how quickly visual feedback transitions respond.
+          - status: Balanced (standard pace) selected
+          - group: Select code example
+          - link "Open Select test page":
+            - /url: ./components/select/
+      - listitem:
+        - article "Text input":
+          - heading "Text input" [level=3]
+          - code: <ag-input>
+          - paragraph: ui-input · native <input>
+          - paragraph: Native text input paired with a native <label for>, descriptive <p> guidance, aria-describedby validation linkage, and commit/blur checks.
+          - text: Display name
+          - textbox "Display name":
+            - /placeholder: e.g. Alex Rivera
+          - paragraph: Public name shown on comments, up to 60 characters.
+          - status: Ready for input
+          - group: Text input code example
+          - link "Open Text input test page":
+            - /url: ./components/input/
+      - listitem:
+        - article "Number input":
+          - heading "Number input" [level=3]
+          - code: <ag-number>
+          - paragraph: native <input type="number"> (+ optional ui-slider)
+          - paragraph: Native number input with <label for>, 44px step buttons, an optional synchronized range slider (slider attribute), an opt-in text input (text attribute), and value-mapped pitch feedback.
+          - text: Ticket quantity
+          - button "Decrease ticket quantity"
+          - spinbutton "Ticket quantity": "3"
+          - button "Increase ticket quantity"
+          - group "Ticket quantity":
+            - slider "Ticket quantity": "3"
+          - paragraph: Choose a whole number from 1 to 10 using typing, arrow keys, step buttons, or the optional range slider.
+          - status: "Ticket quantity: 3"
+          - button "Range slider" [pressed]
+          - button "Text input"
+          - group: Number input code example
+          - link "Open Number input test page":
+            - /url: ./components/number/
+      - listitem:
+        - article "Textarea":
+          - heading "Textarea" [level=3]
+          - code: <ag-textarea>
+          - paragraph: ui-textarea · native <textarea>
+          - paragraph: Multi-line text area with a native <label for>, field guidance, and a visible character counter that announces thresholds and blur totals responsibly.
+          - text: Delivery instructions
+          - textbox "Delivery instructions":
+            - /placeholder: e.g. Leave package inside the front porch.
+          - paragraph: Optional multi-line note, up to 200 characters.
+          - paragraph: 0 / 200 characters
+          - status
+          - group: Textarea code example
+          - link "Open Textarea test page":
+            - /url: ./components/textarea/
+      - listitem:
+        - article "Password input":
+          - heading "Password input" [level=3]
+          - code: <ag-password>
+          - paragraph: ui-password-input · native <input type="password|text">
+          - paragraph: Password entry field with native <label for>, privacy guidance, Caps Lock status indicator, and a stable aria-pressed visibility toggle.
+          - text: Account password
+          - textbox "Account password":
+            - /placeholder: At least 12 characters
+          - button "Show account password": Show
+          - paragraph: Use at least 12 characters. Typed characters are never announced or logged.
+          - status: Password hidden
+          - group: Password input code example
+          - link "Open Password input test page":
+            - /url: ./components/password/
+      - listitem:
+        - article "File input":
+          - heading "File input" [level=3]
+          - code: <ag-file>
+          - paragraph: ui-file-input · dropzone + native file picker
+          - paragraph: Local-only file selector pairing a native field label, drag-and-drop region, accessible browse button, validation messages, and removable items.
+          - text: Support log attachment
+          - paragraph: Plain text (.txt) files up to 1 MB. Drag and drop or browse your device.
+          - button "Support log attachment Choose text file": Choose text file
+          - list "Selected attachment files"
+          - status: No files selected
+          - group: File input code example
+          - link "Open File input test page":
+            - /url: ./components/file/
+      - listitem:
+        - article "Details and summary":
+          - heading "Details and summary" [level=3]
+          - code: <ag-details>
+          - paragraph: ui-collapsible · button[aria-expanded] + panel
+          - paragraph: Disclosure panel exposing aria-expanded and aria-controls state, keyboard toggle support, and synchronized status and audio feedback.
+          - button "How do these controls meet accessibility standards?"
+          - status: Details collapsed
+          - group: Details and summary code example
+          - link "Open Details and summary test page":
+            - /url: ./components/details/
+      - listitem:
+        - article "Progress":
+          - heading "Progress" [level=3]
+          - code: <ag-progress>
+          - paragraph: ui-progress · role="progressbar"
+          - paragraph: Determinate progress indicator with semantic <p> label and <menu> action toolbar, speaking only on explicit user-triggered announce events.
+          - progressbar "Document export progress":
+            - paragraph: Document export progress
+          - list:
+            - listitem:
+              - button "Advance export 25%"
+            - listitem:
+              - button "Reset export progress"
+          - status: Ready to begin
+          - group: Progress code example
+          - link "Open Progress test page":
+            - /url: ./components/progress/
+      - listitem:
+        - article "Meter":
+          - heading "Meter" [level=3]
+          - code: <ag-meter>
+          - paragraph: ui-meter · role="meter"
+          - paragraph: Scalar gauge with semantic <p> label, bordered track contrast, low/high/optimum semantics, and an explicit on-demand level announcement trigger.
+          - meter "Cloud storage used":
+            - paragraph: Cloud storage used
+          - button "Announce storage level"
+          - status: Activate button to announce storage level
+          - group: Meter code example
+          - link "Open Meter test page":
+            - /url: ./components/meter/
+      - listitem:
+        - article "Link":
+          - heading "Link" [level=3]
+          - code: <ag-link>
+          - paragraph: native <a> element
+          - paragraph: Accessible anchor wrapper with automatic link-kind icons (internal, external, anchor, download, contact), optical underlines, hover/active/visited/current/disabled states, automatic new-tab safety & screen-reader hints, and anchor focus management.
+          - link "Jump to Slider example":
+            - /url: "#slider"
+          - status: Follow the link to explore
+          - group: Link code example
+          - link "Open Link test page":
+            - /url: ./components/link/
+      - listitem:
+        - article "Date and time inputs":
+          - heading "Date and time inputs" [level=3]
+          - code: <ag-input>
+          - paragraph: ui-input · fieldset + <input type="date"> / <input type="time">
+          - paragraph: Native date and time pickers grouped in a <fieldset> with <legend>, explicit <label for> bindings, <p> guidance, and validation feedback.
+          - group "Appointment schedule":
+            - text: Appointment schedule Appointment date
+            - textbox "Appointment date"
+            - paragraph: Select a calendar date in your local format.
+            - status: No date selected
+            - text: Appointment time
+            - textbox "Appointment time"
+            - paragraph: Select a local start time.
+            - status: No time selected
+          - group: Date and time inputs code example
+          - link "Open Date and time inputs test page":
+            - /url: ./components/date-time/
+      - listitem:
+        - article "Color input":
+          - heading "Color input" [level=3]
+          - code: <ag-input>
+          - paragraph: ui-input · <input type="color">
+          - paragraph: Native color well with native <label for>, <p> guidance, and a synchronized hexadecimal <output for> readout.
+          - text: Brand accent color
+          - textbox "Brand accent color": "#000000"
+          - status: "#000000"
+          - paragraph: Hexadecimal notation updates beside the color swatch.
+          - status: "Current color: #000000"
+          - group: Color input code example
+          - link "Open Color input test page":
+            - /url: ./components/color/
+      - listitem:
+        - article "Toggle button":
+          - heading "Toggle button" [level=3]
+          - code: <ag-toggle>
+          - paragraph: ui-toggle · native <button aria-pressed>
+          - paragraph: Stateful press-and-hold toggle button preserving a stable accessible name while reporting pressed state visually, structurally, and audibly.
+          - button "Bookmark guide"
+          - status: "Bookmark guide: not pressed"
+          - group: Toggle button code example
+          - link "Open Toggle button test page":
+            - /url: ./components/toggle/
+      - listitem:
+        - article "Segmented control":
+          - heading "Segmented control" [level=3]
+          - code: <ag-segmented>
+          - paragraph: ui-segmented-control · role="radiogroup" + role="radio"
+          - paragraph: Single-choice segmented button bar with a native <label>, sliding active indicator, single tab stop, roving arrow keys, and option-indexed pitch feedback.
+          - text: Layout density
+          - radiogroup "Layout density":
+            - radio "Compact"
+            - radio "Comfortable" [checked]
+            - radio "Spacious"
+          - paragraph: Switch between compact, comfortable, and spacious spacing.
+          - status: Comfortable selected
+          - group: Segmented control code example
+          - link "Open Segmented control test page":
+            - /url: ./components/segmented/
+      - listitem:
+        - article "Rating":
+          - heading "Rating" [level=3]
+          - code: <ag-rating>
+          - paragraph: ui-rating · role="radiogroup" + star radios
+          - paragraph: Accessible 5-star rating control with native field labeling, 44px star targets, hover preview, arrow-key navigation, and pitch-mapped audio per star.
+          - text: Documentation clarity
+          - radiogroup "Documentation clarity":
+            - radio "1 star"
+            - radio "2 stars"
+            - radio "3 stars" [checked]
+            - radio "4 stars"
+            - radio "5 stars"
+          - paragraph: Rate from 1 to 5 stars using pointer or arrow keys.
+          - status: Rated 3 out of 5 stars
+          - group: Rating code example
+          - link "Open Rating test page":
+            - /url: ./components/rating/
+      - listitem:
+        - article "Combobox":
+          - heading "Combobox" [level=3]
+          - code: <ag-combobox>
+          - paragraph: ui-combobox · role="combobox" + filterable listbox
+          - paragraph: Searchable dropdown pairing a native text input, 44px popup trigger, live option filtering, Escape restoration, and pitch-indexed selection cues.
+          - text: Preferred time zone
+          - combobox "Preferred time zone": UTC (Coordinated Universal Time)
+          - button "Show time zones"
+          - paragraph: Type to filter or open the list to choose a time zone.
+          - status: UTC (Coordinated Universal Time) selected
+          - group: Combobox code example
+          - link "Open Combobox test page":
+            - /url: ./components/combobox/
+      - listitem:
+        - article "Verification code":
+          - heading "Verification code" [level=3]
+          - code: <ag-otp>
+          - paragraph: ui-otp-input · single input + visual character slots
+          - paragraph: Segmented six-digit verification code input backed by a single native input for seamless paste, autofill, undo, and pitch-mapped entry cues.
+          - text: Verification code
+          - textbox "Verification code"
+          - paragraph: Enter or paste a 6-digit numeric verification code.
+          - status: 0 of 6 digits entered
+          - group: Verification code code example
+          - link "Open Verification code test page":
+            - /url: ./components/otp/
+      - listitem:
+        - article "Accordion":
+          - heading "Accordion" [level=3]
+          - code: <ag-accordion>
+          - paragraph: ui-accordion · heading + button[aria-expanded] + panel
+          - paragraph: Multi-section collapsible accordion with semantic heading triggers, 44px hit targets, synchronized aria-expanded state, and open/close audio cues.
+          - heading "Audio feedback policy" [level=3]:
+            - button "Audio feedback policy" [expanded]
+          - region "Audio feedback policy":
+            - paragraph: Sound cues start muted and only play after explicit opt-in.
+          - heading "Reduced motion support" [level=3]:
+            - button "Reduced motion support"
+          - heading "Theme contrast target" [level=3]:
+            - button "Theme contrast target"
+          - status: Audio feedback policy expanded
+          - group: Accordion code example
+          - link "Open Accordion test page":
+            - /url: ./components/accordion/
+      - listitem:
+        - article "Tabs":
+          - heading "Tabs" [level=3]
+          - code: <ag-tabs>
+          - paragraph: ui-tabs · role="tablist" + role="tab" + role="tabpanel"
+          - paragraph: Tabbed content switcher with arrow-key roving focus, Home/End navigation, clear active indicator border, and tab-indexed pitch feedback.
+          - tablist "Notification channels":
+            - tab "Email" [selected]
+            - tab "SMS"
+            - tab "Push"
+          - tabpanel "Email":
+            - paragraph: Receive structured daily summaries in your inbox.
+          - status: Email tab selected
+          - group: Tabs code example
+          - link "Open Tabs test page":
+            - /url: ./components/tabs/
+      - listitem:
+        - article "Dialog":
+          - heading "Dialog" [level=3]
+          - code: <ag-dialog>
+          - paragraph: ui-dialog · role="dialog" + modal focus management
+          - paragraph: Modal dialog overlay with labelled title and description, focus containment, Escape and backdrop dismissal, focus restoration, and open/close cues.
+          - button "Open export summary"
+          - status: Dialog closed
+          - group: Dialog code example
+          - link "Open Dialog test page":
+            - /url: ./components/dialog/
+      - listitem:
+        - article "Figure":
+          - heading "Figure" [level=3]
+          - code: <ag-figure>
+          - paragraph: native <figure> + <picture> + <figcaption> · role="figure"
+          - paragraph: Configurable, container-responsive, and keyboard/pointer-resizable figure widget with smart alt text, streaming progress-bar image loading, and decode-gated fade-in.
+          - figure "Acoustic pitch & contrast telemetry Art-directed light/dark picture sources with live resize controls and smart alt resolution.":
+            - img "Light-mode acoustic pitch and AAA contrast curve rising smoothly from 220 Hz to 880 Hz with a highlighted 7:1 contrast zone."
+            - text: Loading image
+            - status: …
+            - progressbar "Loading image"
+            - strong: Acoustic pitch & contrast telemetry
+            - text: Art-directed light/dark picture sources with live resize controls and smart alt resolution.
+            - slider "Resize figure width"
+          - list "Figure display controls":
+            - listitem:
+              - button "Narrower figure": Narrower
+            - listitem:
+              - status: 100%
+            - listitem:
+              - button "Wider figure" [disabled]: Wider
+            - listitem:
+              - button "Reset size" [disabled]
+            - listitem:
+              - button "Inspect full size"
+          - status: "Figure width: 100%"
+          - group: Figure code example
+          - link "Open Figure test page":
+            - /url: ./components/figure/
+- contentinfo:
+  - paragraph: Accessible Gadgets
+  - paragraph: Web Components · UI SDK · Web Audio

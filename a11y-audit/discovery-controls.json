@@ -1,0 +1,2741 @@
+[
+  {
+    "tag": "select",
+    "id": "theme-select",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "MonochromeOcean BlueForest GreenWarm PaperHigh Contrast",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "System",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "true"
+      ]
+    ]
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Light",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Dark",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "tag": "input",
+    "id": "cue-volume",
+    "role": null,
+    "type": "range",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-valuetext",
+        "35%"
+      ]
+    ]
+  },
+  {
+    "tag": "button",
+    "id": "sound-toggle",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Sound cues Off",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "tag": "p",
+    "id": "theme-status",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "tag": "p",
+    "id": "audio-status",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "tag": "ul",
+    "id": "",
+    "role": "list",
+    "type": null,
+    "label": null,
+    "text": "Slider<ag-slider>Dial<ag-dial>Button<ag-button>Checkbox<ag-checkbox>Switch<ag-switch>Radio group<ag-",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "tag": "ul",
+    "id": "",
+    "role": "list",
+    "type": null,
+    "label": null,
+    "text": "Slider\n      <ag-slider>\n      ui-slider · role=\"slider\"\n    \n    Shadow-DOM encapsulated, form-asso",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "host": "ag-slider",
+    "card": "slider",
+    "tag": "ui-slider",
+    "id": "",
+    "role": "group",
+    "type": null,
+    "label": null,
+    "text": "Audio output intensity\n          50%\n          −\n          \n            \n              \n            ",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "ag-slider-1-label"
+      ]
+    ]
+  },
+  {
+    "host": "ag-slider",
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Decrease audio output intensity",
+    "text": "−",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Decrease audio output intensity"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "host": "ag-slider",
+    "card": "slider",
+    "tag": "input",
+    "id": "ui-sdk-slider-37-thumb-0",
+    "role": "slider",
+    "type": "range",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-valuetext",
+        "50%"
+      ],
+      [
+        "aria-orientation",
+        "horizontal"
+      ],
+      [
+        "aria-labelledby",
+        "ag-slider-1-label"
+      ],
+      [
+        "aria-describedby",
+        "ag-slider-1-desc"
+      ]
+    ]
+  },
+  {
+    "host": "ag-slider",
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Increase audio output intensity",
+    "text": "+",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Increase audio output intensity"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "host": "ag-slider",
+    "card": "slider",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-live",
+        "polite"
+      ],
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "%",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "g",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "C",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "BPM",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "None",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "slider",
+    "tag": "input",
+    "id": "slider-units-input",
+    "role": null,
+    "type": "text",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "slider",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Slider code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "host": "ag-dial",
+    "card": "ag-dial-18",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Decrease dimmer level",
+    "text": "−",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Decrease dimmer level"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "host": "ag-dial",
+    "card": "ag-dial-18",
+    "tag": "input",
+    "id": "ag-dial-1-input",
+    "role": null,
+    "type": "range",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "ag-dial-1-desc"
+      ],
+      [
+        "aria-valuetext",
+        "50%"
+      ]
+    ]
+  },
+  {
+    "host": "ag-dial",
+    "card": "ag-dial-18",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Increase dimmer level",
+    "text": "+",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Increase dimmer level"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "host": "ag-dial",
+    "card": "ag-dial-18",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-live",
+        "polite"
+      ],
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-dial-18",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Dial code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-button-02",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Save notification settings",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-button-02",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Ready to save settings",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-button-02",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Button code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-checkbox-03",
+    "tag": "ui-checkbox",
+    "id": "ui-sdk-field-1-control",
+    "role": "checkbox",
+    "type": "button",
+    "label": null,
+    "text": "✓",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-describedby",
+        "field-updates-hint"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-label-1"
+      ]
+    ]
+  },
+  {
+    "card": "ag-checkbox-03",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Not selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-checkbox-03",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Checkbox code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-switch-04",
+    "tag": "ui-switch",
+    "id": "ui-sdk-field-2-control",
+    "role": "switch",
+    "type": "button",
+    "label": null,
+    "text": "",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-describedby",
+        "field-reminders-hint"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-label-2"
+      ]
+    ]
+  },
+  {
+    "card": "ag-switch-04",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Off",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-switch-04",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Switch code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "ui-radio-group",
+    "id": "",
+    "role": "radiogroup",
+    "type": null,
+    "label": null,
+    "text": "DailyWeeklyMonthly",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "field-frequency-legend"
+      ],
+      [
+        "aria-describedby",
+        "field-frequency-hint"
+      ]
+    ]
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "ui-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-label-3"
+      ]
+    ]
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "ui-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "true"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-label-4"
+      ]
+    ]
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "ui-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-label-5"
+      ]
+    ]
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Weekly selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-radio-05",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Radio group code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "button",
+    "id": "ui-sdk-select-76-trigger",
+    "role": "combobox",
+    "type": "button",
+    "label": null,
+    "text": "Balanced (standard pace)",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-pace-hint"
+      ],
+      [
+        "aria-haspopup",
+        "listbox"
+      ],
+      [
+        "aria-expanded",
+        "false"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-select-76-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "ui-select-item",
+    "id": "ui-sdk-select-76-option-slow",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Relaxed (slower transitions)✓",
+    "tabindex": "-1",
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "ui-select-item",
+    "id": "ui-sdk-select-76-option-steady",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Balanced (standard pace)✓",
+    "tabindex": "-1",
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "ui-select-item",
+    "id": "ui-sdk-select-76-option-fast",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Brisk (fast response)✓",
+    "tabindex": "-1",
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Balanced (standard pace) selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-select-06",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Select code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-input-07",
+    "tag": "input",
+    "id": "field-display-name",
+    "role": null,
+    "type": "text",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-display-name-feedback field-display-name-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-display-name-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-07",
+    "tag": "p",
+    "id": "field-display-name-feedback",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Ready for input",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-07",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Text input code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Decrease ticket quantity",
+    "text": "−",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Decrease ticket quantity"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "input",
+    "id": "field-quantity",
+    "role": null,
+    "type": "number",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-quantity-hint"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Increase ticket quantity",
+    "text": "+",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Increase ticket quantity"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "host": "ag-number-slider",
+    "card": "ag-number-08",
+    "tag": "ui-slider",
+    "id": "",
+    "role": "group",
+    "type": null,
+    "label": "Ticket quantity",
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Ticket quantity"
+      ]
+    ]
+  },
+  {
+    "host": "ag-number-slider",
+    "card": "ag-number-08",
+    "tag": "input",
+    "id": "ui-sdk-slider-104-thumb-0",
+    "role": "slider",
+    "type": "range",
+    "label": "Ticket quantity",
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Ticket quantity"
+      ],
+      [
+        "aria-valuetext",
+        "3"
+      ],
+      [
+        "aria-orientation",
+        "horizontal"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Ticket quantity: 3",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Range slider On",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Text input Off",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-number-08",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Number input code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-textarea-09",
+    "tag": "textarea",
+    "id": "field-note",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-note-feedback field-note-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-note-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-textarea-09",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-textarea-09",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Textarea code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-password-10",
+    "tag": "input",
+    "id": "field-password",
+    "role": null,
+    "type": "password",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "field-password-label"
+      ],
+      [
+        "aria-describedby",
+        "field-password-hint"
+      ]
+    ]
+  },
+  {
+    "card": "ag-password-10",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Show account password",
+    "text": "Show",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Show account password"
+      ],
+      [
+        "aria-pressed",
+        "false"
+      ],
+      [
+        "aria-controls",
+        "field-password"
+      ]
+    ]
+  },
+  {
+    "card": "ag-password-10",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-live",
+        "polite"
+      ]
+    ]
+  },
+  {
+    "card": "ag-password-10",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Password hidden",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-password-10",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Password input code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-file-11",
+    "tag": "button",
+    "id": "field-attachment-trigger",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Choose text file",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "ag-file-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-attachment-label field-attachment-trigger"
+      ]
+    ]
+  },
+  {
+    "card": "ag-file-11",
+    "tag": "ui-file-input-list",
+    "id": "",
+    "role": "list",
+    "type": null,
+    "label": "Selected attachment files",
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Selected attachment files"
+      ]
+    ]
+  },
+  {
+    "card": "ag-file-11",
+    "tag": "input",
+    "id": "ui-sdk-field-6-control",
+    "role": null,
+    "type": "file",
+    "label": null,
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-hidden",
+        "true"
+      ],
+      [
+        "aria-labelledby",
+        "field-attachment-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-file-11",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "No files selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-file-11",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "File input code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-details-12",
+    "tag": "button",
+    "id": "ui-sdk-collapsible-119-trigger",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "How do these controls meet accessibility standards?",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-expanded",
+        "false"
+      ],
+      [
+        "aria-controls",
+        "ui-sdk-collapsible-119-panel"
+      ]
+    ]
+  },
+  {
+    "card": "ag-details-12",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Details collapsed",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-details-12",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Details and summary code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-progress-13",
+    "tag": "ui-progress",
+    "id": "",
+    "role": "progressbar",
+    "type": null,
+    "label": null,
+    "text": "Document export progress0%",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-valuemin",
+        "0"
+      ],
+      [
+        "aria-valuemax",
+        "100"
+      ],
+      [
+        "aria-valuenow",
+        "0"
+      ],
+      [
+        "aria-valuetext",
+        "0%"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-progress-133-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-progress-13",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Advance export 25%",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-progress-13",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Reset export progress",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-progress-13",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Ready to begin",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-progress-13",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Progress code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-meter-14",
+    "tag": "ui-meter",
+    "id": "",
+    "role": "meter",
+    "type": null,
+    "label": null,
+    "text": "Cloud storage used65%",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-valuemin",
+        "0"
+      ],
+      [
+        "aria-valuemax",
+        "100"
+      ],
+      [
+        "aria-valuenow",
+        "65"
+      ],
+      [
+        "aria-valuetext",
+        "65%"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-meter-138-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-meter-14",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Announce storage level",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-meter-14",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Activate button to announce storage level",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-meter-14",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Meter code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-link-15",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Follow the link to explore",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-link-15",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Link code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-input-16",
+    "tag": "input",
+    "id": "field-date",
+    "role": null,
+    "type": "date",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-date-feedback field-date-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-date-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-16",
+    "tag": "p",
+    "id": "field-date-feedback",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "No date selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-16",
+    "tag": "input",
+    "id": "field-time",
+    "role": null,
+    "type": "time",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-time-feedback field-time-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-time-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-16",
+    "tag": "p",
+    "id": "field-time-feedback",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "No time selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-16",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Date and time inputs code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-input-17",
+    "tag": "input",
+    "id": "field-color",
+    "role": null,
+    "type": "color",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-color-feedback field-color-hint"
+      ],
+      [
+        "aria-labelledby",
+        "field-color-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-17",
+    "tag": "p",
+    "id": "field-color-feedback",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Current color: #000000",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-input-17",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Color input code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-toggle-19",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Bookmark guide",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-pressed",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-toggle-19",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Bookmark guide: not pressed",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-toggle-19",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Toggle button code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "ui-segmented-control",
+    "id": "ui-sdk-field-10-control",
+    "role": "radiogroup",
+    "type": null,
+    "label": null,
+    "text": "CompactComfortableSpacious",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "field-density-label"
+      ],
+      [
+        "aria-describedby",
+        "field-density-hint"
+      ],
+      [
+        "aria-orientation",
+        "horizontal"
+      ]
+    ]
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "ui-segmented-control-indicator",
+    "id": "",
+    "role": "presentation",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "ui-segmented-control-item",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "Compact",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "ui-segmented-control-item",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "Comfortable",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "ui-segmented-control-item",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": null,
+    "text": "Spacious",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Comfortable selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-segmented-20",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Segmented control code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating",
+    "id": "ui-sdk-field-11-control",
+    "role": "radiogroup",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "field-rating-label"
+      ],
+      [
+        "aria-describedby",
+        "field-rating-hint"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": "1 star",
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-label",
+        "1 star"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": "2 stars",
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-label",
+        "2 stars"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": "3 stars",
+    "text": "",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "true"
+      ],
+      [
+        "aria-label",
+        "3 stars"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": "4 stars",
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-label",
+        "4 stars"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "ui-rating-radio",
+    "id": "",
+    "role": "radio",
+    "type": "button",
+    "label": "5 stars",
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-checked",
+        "false"
+      ],
+      [
+        "aria-label",
+        "5 stars"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Rated 3 out of 5 stars",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-rating-21",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Rating code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "input",
+    "id": "field-timezone",
+    "role": "combobox",
+    "type": "text",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-describedby",
+        "field-timezone-hint"
+      ],
+      [
+        "aria-autocomplete",
+        "list"
+      ],
+      [
+        "aria-expanded",
+        "false"
+      ],
+      [
+        "aria-labelledby",
+        "ui-sdk-combobox-87-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Show time zones",
+    "text": "",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Show time zones"
+      ],
+      [
+        "aria-expanded",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-empty",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-live",
+        "polite"
+      ],
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-list",
+    "id": "ui-sdk-combobox-87-list",
+    "role": "listbox",
+    "type": null,
+    "label": null,
+    "text": "UTC (Coordinated Universal Time)✓Eastern Time (New York)✓Greenwich Mean Time (London)✓Japan Standard",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "ui-sdk-combobox-87-label"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-item",
+    "id": "ui-sdk-combobox-87-option-utc",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "UTC (Coordinated Universal Time)✓",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-item",
+    "id": "ui-sdk-combobox-87-option-america-ny",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Eastern Time (New York)✓",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-item",
+    "id": "ui-sdk-combobox-87-option-europe-london",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Greenwich Mean Time (London)✓",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-item",
+    "id": "ui-sdk-combobox-87-option-asia-tokyo",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Japan Standard Time (Tokyo)✓",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "ui-combobox-item",
+    "id": "ui-sdk-combobox-87-option-australia-sydney",
+    "role": "option",
+    "type": null,
+    "label": null,
+    "text": "Australian Eastern Time (Sydney)✓",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "UTC (Coordinated Universal Time) selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-combobox-22",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Combobox code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-otp-23",
+    "tag": "input",
+    "id": "ui-sdk-field-12-control",
+    "role": null,
+    "type": "text",
+    "label": null,
+    "text": "",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "auto-22"
+      ],
+      [
+        "aria-describedby",
+        "field-otp-hint"
+      ]
+    ]
+  },
+  {
+    "card": "ag-otp-23",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "0 of 6 digits entered",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-otp-23",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Verification code code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "button",
+    "id": "ui-sdk-accordion-122-trigger-audio",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Audio feedback policy",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-expanded",
+        "true"
+      ],
+      [
+        "aria-controls",
+        "ui-sdk-accordion-122-panel-audio"
+      ]
+    ]
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "ui-accordion-panel",
+    "id": "ui-sdk-accordion-122-panel-audio",
+    "role": "region",
+    "type": null,
+    "label": null,
+    "text": "Sound cues start muted and only play after explicit opt-in.",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "ui-sdk-accordion-122-trigger-audio"
+      ]
+    ]
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "button",
+    "id": "ui-sdk-accordion-122-trigger-motion",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Reduced motion support",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-expanded",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "button",
+    "id": "ui-sdk-accordion-122-trigger-contrast",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Theme contrast target",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-expanded",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Audio feedback policy expanded",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-accordion-24",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Accordion code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "ui-tabs-list",
+    "id": "",
+    "role": "tablist",
+    "type": null,
+    "label": "Notification channels",
+    "text": "EmailSMSPush",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Notification channels"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "ui-tabs-tab",
+    "id": "",
+    "role": "none",
+    "type": null,
+    "label": null,
+    "text": "Email",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "button",
+    "id": "ui-sdk-tabs-123-tab-email",
+    "role": "tab",
+    "type": "button",
+    "label": null,
+    "text": "Email",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-selected",
+        "true"
+      ],
+      [
+        "aria-controls",
+        "ui-sdk-tabs-123-panel-email"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "ui-tabs-tab",
+    "id": "",
+    "role": "none",
+    "type": null,
+    "label": null,
+    "text": "SMS",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "button",
+    "id": "ui-sdk-tabs-123-tab-sms",
+    "role": "tab",
+    "type": "button",
+    "label": null,
+    "text": "SMS",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "ui-tabs-tab",
+    "id": "",
+    "role": "none",
+    "type": null,
+    "label": null,
+    "text": "Push",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "button",
+    "id": "ui-sdk-tabs-123-tab-push",
+    "role": "tab",
+    "type": "button",
+    "label": null,
+    "text": "Push",
+    "tabindex": "-1",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-selected",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "ui-tabs-panel",
+    "id": "ui-sdk-tabs-123-panel-email",
+    "role": "tabpanel",
+    "type": null,
+    "label": null,
+    "text": "Receive structured daily summaries in your inbox.",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "ui-sdk-tabs-123-tab-email"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Email tab selected",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-tabs-25",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Tabs code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "button",
+    "id": "ui-sdk-dialog-125-trigger",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Open export summary",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-haspopup",
+        "dialog"
+      ]
+    ]
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "ui-dialog-title",
+    "id": "ui-sdk-dialog-125-title",
+    "role": "heading",
+    "type": null,
+    "label": null,
+    "text": "Export accessibility report",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": [
+      [
+        "aria-level",
+        "2"
+      ]
+    ]
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "ui-dialog-description",
+    "id": "ui-sdk-dialog-125-description",
+    "role": "paragraph",
+    "type": null,
+    "label": null,
+    "text": "Your report includes component specs, WCAG criteria, and contrast measurements in plain JSON.",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Cancel",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Done",
+    "tabindex": null,
+    "hidden": true,
+    "attrs": []
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Dialog closed",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-dialog-26",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Dialog code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "figure",
+    "id": "",
+    "role": "figure",
+    "type": null,
+    "label": null,
+    "text": "Image unavailableLight-mode acoustic pitch and AAA contrast curve rising smoothly from 220 Hz to 880",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-labelledby",
+        "ag-fig-cap-1"
+      ],
+      [
+        "aria-busy",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "span",
+    "id": "",
+    "role": "slider",
+    "type": null,
+    "label": "Resize figure width",
+    "text": "",
+    "tabindex": "0",
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-orientation",
+        "vertical"
+      ],
+      [
+        "aria-label",
+        "Resize figure width"
+      ],
+      [
+        "aria-valuemin",
+        "40"
+      ],
+      [
+        "aria-valuemax",
+        "100"
+      ],
+      [
+        "aria-valuenow",
+        "100"
+      ],
+      [
+        "aria-valuetext",
+        "100% width"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Narrower figure",
+    "text": "Narrower",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Narrower figure"
+      ],
+      [
+        "aria-disabled",
+        "false"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": "Wider figure",
+    "text": "Wider",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-label",
+        "Wider figure"
+      ],
+      [
+        "aria-disabled",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Reset size",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-disabled",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "button",
+    "id": "",
+    "role": null,
+    "type": "button",
+    "label": null,
+    "text": "Inspect full size",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "p",
+    "id": "",
+    "role": "status",
+    "type": null,
+    "label": null,
+    "text": "Figure width: 100%",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": [
+      [
+        "aria-atomic",
+        "true"
+      ]
+    ]
+  },
+  {
+    "card": "ag-figure-27",
+    "tag": "summary",
+    "id": "",
+    "role": null,
+    "type": null,
+    "label": null,
+    "text": "Figure code example",
+    "tabindex": null,
+    "hidden": false,
+    "attrs": []
+  }
+]

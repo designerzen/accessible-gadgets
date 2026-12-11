@@ -1,0 +1,1296 @@
+{
+  "round": "automated",
+  "meta": {
+    "siteName": "Accessible Gadgets",
+    "baseUrl": "https://designerzen.github.io/accessible-gadgets/",
+    "auditDate": "2026-12-11",
+    "auditScope": "single-page-scan",
+    "scopeDetail": "Main page and exercised interactive states; no component subpages. Fourteen axe state/theme scans in each of five environments.",
+    "standard": "WCAG 2.2 Level AAA",
+    "standardsSelected": [
+      "WCAG 2.2 Level AAA"
+    ],
+    "toolMode": "Local Playwright fallback + pinned @axe-core/playwright + T3 shared browser inspection",
+    "toolVersions": {
+      "axe": "4.14.1",
+      "playwright": "1.65.1"
+    },
+    "environmentsTested": [
+      "desktop-light",
+      "mobile-reflow",
+      "dark-mode",
+      "forced-colors",
+      "reduced-motion"
+    ],
+    "pagesAudited": 1,
+    "pageCap": 1,
+    "axeScanCount": 70,
+    "axeCounts": {
+      "violations": 0,
+      "incomplete": 211,
+      "passes": 2475,
+      "inapplicable": 2215
+    },
+    "axeCountMeaning": "Sums of rule outcomes across repeated state/environment scans, not unique criteria or unique defects.",
+    "axeCountsByEnvironment": [
+      {
+        "environment": "desktop-light",
+        "scans": 14,
+        "counts": {
+          "violations": 0,
+          "incomplete": 42,
+          "passes": 495,
+          "inapplicable": 443
+        }
+      },
+      {
+        "environment": "mobile-reflow",
+        "scans": 14,
+        "counts": {
+          "violations": 0,
+          "incomplete": 42,
+          "passes": 495,
+          "inapplicable": 443
+        }
+      },
+      {
+        "environment": "dark-mode",
+        "scans": 14,
+        "counts": {
+          "violations": 0,
+          "incomplete": 42,
+          "passes": 495,
+          "inapplicable": 443
+        }
+      },
+      {
+        "environment": "forced-colors",
+        "scans": 14,
+        "counts": {
+          "violations": 0,
+          "incomplete": 43,
+          "passes": 495,
+          "inapplicable": 443
+        }
+      },
+      {
+        "environment": "reduced-motion",
+        "scans": 14,
+        "counts": {
+          "violations": 0,
+          "incomplete": 42,
+          "passes": 495,
+          "inapplicable": 443
+        }
+      }
+    ],
+    "skippedUrls": [
+      {
+        "url": "https://github.com/designerzen/button-synth",
+        "reason": "External origin; outside main-page scope"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/slider/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/dial/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/button/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/checkbox/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/switch/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/radio/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/select/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/input/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/number/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/textarea/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/password/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/file/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/details/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/progress/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/meter/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/link/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/date-time/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/color/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/toggle/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/segmented/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/rating/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/combobox/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/otp/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/accordion/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/tabs/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/dialog/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/figure/",
+        "reason": "Separate component page; excluded by user"
+      },
+      {
+        "url": "https://designerzen.github.io/accessible-gadgets/components/slider/compact/",
+        "reason": "Separate component page; excluded by user"
+      }
+    ],
+    "disclaimer": "This is a scoped accessibility triage, not a WCAG conformance certification. Automated scans and Accessibility Tree inspection do not replace disabled-user testing and real assistive technology."
+  },
+  "criterionLedger": {
+    "failed": [],
+    "verifiedPassed": [
+      "2.4.1",
+      "2.4.2",
+      "3.1.1"
+    ],
+    "verifiedPassedScope": "Only the tested page: skip link moves focus to #playground, a descriptive document title exists, and the page language is en. No other whole-criterion passes are asserted.",
+    "undeterminedGroups": [
+      {
+        "reason": "Direct probes found no failure in exercised instances; full criterion coverage requires additional judgement or interaction coverage",
+        "criteria": [
+          "1.3.1",
+          "1.3.2",
+          "1.3.4",
+          "1.3.5",
+          "1.3.6",
+          "1.4.3",
+          "1.4.4",
+          "1.4.5",
+          "1.4.6",
+          "1.4.10",
+          "1.4.12",
+          "1.4.13",
+          "2.1.1",
+          "2.1.2",
+          "2.1.3",
+          "2.4.3",
+          "2.4.4",
+          "2.4.6",
+          "2.4.7",
+          "2.4.9",
+          "2.4.11",
+          "2.5.1",
+          "2.5.2",
+          "2.5.3",
+          "2.5.5",
+          "2.5.7",
+          "2.5.8",
+          "3.2.1",
+          "3.2.2",
+          "3.3.1",
+          "3.3.2",
+          "4.1.2",
+          "4.1.3"
+        ]
+      },
+      {
+        "reason": "Requires human content, visual, cognitive or real assistive-technology judgement",
+        "criteria": [
+          "1.1.1",
+          "1.3.3",
+          "1.4.1",
+          "1.4.7",
+          "1.4.8",
+          "1.4.9",
+          "1.4.11",
+          "2.2.2",
+          "2.2.4",
+          "2.3.1",
+          "2.3.2",
+          "2.3.3",
+          "2.4.5",
+          "2.4.8",
+          "2.4.10",
+          "2.4.12",
+          "2.4.13",
+          "3.1.2",
+          "3.1.3",
+          "3.1.4",
+          "3.1.5",
+          "3.1.6",
+          "3.2.3",
+          "3.2.4",
+          "3.2.5",
+          "3.2.6",
+          "3.3.3",
+          "3.3.5"
+        ]
+      },
+      {
+        "reason": "Not exercised/applicability not established: no media programme, time-limited session, authentication, consequential submission, required re-entry or motion/pressure gesture in the selected journeys",
+        "criteria": [
+          "1.2.1",
+          "1.2.2",
+          "1.2.3",
+          "1.2.4",
+          "1.2.5",
+          "1.2.6",
+          "1.2.7",
+          "1.2.8",
+          "1.2.9",
+          "1.4.2",
+          "2.1.4",
+          "2.2.1",
+          "2.2.3",
+          "2.2.5",
+          "2.2.6",
+          "2.5.4",
+          "2.5.6",
+          "3.3.4",
+          "3.3.6",
+          "3.3.7",
+          "3.3.8",
+          "3.3.9"
+        ]
+      }
+    ]
+  },
+  "needsHumanReview": [
+    {
+      "criterion": "WCAG 1.3.1 / 4.1.2",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html",
+      "evidenceStatus": "cant-tell",
+      "decisionState": "human-confirmation-needed",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "ruleId": "aria-required-children",
+      "note": "The empty selected-files list has no listitem until a file is selected. Review whether an empty list needs to be exposed; selected files do expose listitems. Do not treat this incomplete as a confirmed violation.",
+      "environments": [
+        "desktop-light",
+        "mobile-reflow",
+        "dark-mode",
+        "forced-colors",
+        "reduced-motion"
+      ],
+      "states": [
+        "initial",
+        "changed controls; details and accordion expanded",
+        "select popup open",
+        "combobox filtered popup",
+        "all 27 code examples expanded",
+        "invalid then valid file removed"
+      ],
+      "evidence": [
+        {
+          "selector": [
+            "ui-file-input-list"
+          ],
+          "reason": "Fix any of the following:\n  Expecting ARIA child role to be added: listitem",
+          "checks": [
+            {
+              "id": "aria-required-children",
+              "message": "Expecting ARIA child role to be added: listitem",
+              "data": [
+                "listitem"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "WCAG 1.4.6",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html",
+      "evidenceStatus": "cant-tell",
+      "decisionState": "human-confirmation-needed",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "ruleId": "color-contrast-enhanced",
+      "note": "Measure rendered text across gradients, scale pseudo-elements and OTP slots against the AAA 7:1 normal / 4.5:1 large-text thresholds, in each affected theme.",
+      "environments": [
+        "desktop-light",
+        "mobile-reflow",
+        "dark-mode",
+        "forced-colors",
+        "reduced-motion"
+      ],
+      "states": [
+        "initial",
+        "changed controls; details and accordion expanded",
+        "select popup open",
+        "combobox filtered popup",
+        "local file selected",
+        "theme monochrome",
+        "theme ocean",
+        "theme forest",
+        "theme paper",
+        "theme high-contrast",
+        "all 27 code examples expanded",
+        "invalid then valid file removed"
+      ],
+      "evidence": [
+        {
+          "selector": [
+            [
+              "ag-slider",
+              ".step-button[data-step=\"minus\"] > span"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-slider",
+              "span[data-min=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "7:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-slider",
+              "span[data-max=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "7:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-dial",
+              "button[aria-label=\"Decrease dimmer level\"] > span"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "button[data-step=\"-1\"] > span"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-number-slider",
+              "span[data-min=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "7:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-number-slider",
+              "span[data-max=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "7:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-checkbox-indicator"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "#ui-sdk-select-76-option-steady > ui-select-item-indicator"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast-enhanced",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "WCAG 1.4.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+      "evidenceStatus": "cant-tell",
+      "decisionState": "human-confirmation-needed",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "ruleId": "color-contrast",
+      "note": "Verify the button gradient, slider scale pseudo-elements, symbolic minus controls, and OTP visible slots. The OTP native input is an overlay; its computed 1:1 text colour alone does not establish that the visible digits lack contrast.",
+      "environments": [
+        "desktop-light",
+        "mobile-reflow",
+        "dark-mode",
+        "forced-colors",
+        "reduced-motion"
+      ],
+      "states": [
+        "initial",
+        "changed controls; details and accordion expanded",
+        "select popup open",
+        "combobox filtered popup",
+        "local file selected",
+        "theme monochrome",
+        "theme ocean",
+        "theme forest",
+        "theme paper",
+        "theme high-contrast",
+        "export summary dialog open",
+        "all 27 code examples expanded",
+        "invalid then valid file removed"
+      ],
+      "evidence": [
+        {
+          "selector": [
+            [
+              "ag-slider",
+              ".step-button[data-step=\"minus\"] > span"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-slider",
+              "span[data-min=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-slider",
+              "span[data-max=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-dial",
+              "button[aria-label=\"Decrease dimmer level\"] > span"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "button[data-slot=\"button\"]"
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element's background color could not be determined due to a background gradient",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "11.1pt (14.862px)",
+                "fontWeight": "normal",
+                "messageKey": "bgGradient",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "button[data-step=\"-1\"] > span"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-number-slider",
+              "span[data-min=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-number-slider",
+              "span[data-max=\"\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Element's background color could not be determined due to a pseudo element",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element's background color could not be determined due to a pseudo element",
+              "data": {
+                "fontSize": "9.0pt (12px)",
+                "fontWeight": "normal",
+                "messageKey": "pseudoContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "#ui-sdk-field-12-control"
+          ],
+          "reason": "Fix any of the following:\n  Element has a 1:1 contrast ratio with the background",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element has a 1:1 contrast ratio with the background",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#ffffff",
+                "contrastRatio": 1,
+                "fontSize": "12.0pt (16px)",
+                "fontWeight": "normal",
+                "messageKey": "equalRatio",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-checkbox-indicator"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(1) > ui-otp-input-slot:nth-child(1)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(1) > ui-otp-input-slot:nth-child(2)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(1) > ui-otp-input-slot:nth-child(3)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(3) > ui-otp-input-slot:nth-child(1)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(3) > ui-otp-input-slot:nth-child(2)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "ui-otp-input-group:nth-child(3) > ui-otp-input-slot:nth-child(3)"
+          ],
+          "reason": "Fix any of the following:\n  Element content is too short to determine if it is actual text content",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content is too short to determine if it is actual text content",
+              "data": {
+                "contrastRatio": 0,
+                "fontSize": "13.5pt (18px)",
+                "fontWeight": "normal",
+                "messageKey": "shortTextContent",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            "#ui-sdk-select-76-option-steady > ui-select-item-indicator"
+          ],
+          "reason": "Fix any of the following:\n  Element content contains only non-text characters",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element content contains only non-text characters",
+              "data": {
+                "messageKey": "nonBmp"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            ".brand-mark"
+          ],
+          "reason": "Fix any of the following:\n  Element has a 1:1 contrast ratio with the background",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element has a 1:1 contrast ratio with the background",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#ffffff",
+                "contrastRatio": 1,
+                "fontSize": "19.5pt (26px)",
+                "fontWeight": "normal",
+                "messageKey": "equalRatio",
+                "expectedContrastRatio": "3:1"
+              }
+            }
+          ]
+        },
+        {
+          "selector": [
+            ".primary-button[data-slot=\"dialog-close\"]"
+          ],
+          "reason": "Fix any of the following:\n  Element has a 1:1 contrast ratio with the background",
+          "checks": [
+            {
+              "id": "color-contrast",
+              "message": "Element has a 1:1 contrast ratio with the background",
+              "data": {
+                "fgColor": "#ffffff",
+                "bgColor": "#ffffff",
+                "contrastRatio": 1,
+                "fontSize": "10.5pt (14px)",
+                "fontWeight": "normal",
+                "messageKey": "equalRatio",
+                "expectedContrastRatio": "4.5:1"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "WCAG 2.5.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html",
+      "evidenceStatus": "cant-tell",
+      "decisionState": "human-confirmation-needed",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "ruleId": "label-content-name-mismatch",
+      "note": "Review the symbolic +/- controls. Their accessible names describe increase/decrease; symbols are not automatically a label-in-name failure.",
+      "environments": [
+        "desktop-light",
+        "mobile-reflow",
+        "dark-mode",
+        "forced-colors",
+        "reduced-motion"
+      ],
+      "states": [
+        "initial",
+        "changed controls; details and accordion expanded",
+        "select popup open",
+        "combobox filtered popup",
+        "local file selected",
+        "theme monochrome",
+        "theme ocean",
+        "theme forest",
+        "theme paper",
+        "theme high-contrast",
+        "all 27 code examples expanded",
+        "invalid then valid file removed"
+      ],
+      "evidence": [
+        {
+          "selector": [
+            [
+              "ag-slider",
+              ".step-button[data-step=\"minus\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-slider",
+              ".step-button[data-step=\"plus\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-dial",
+              "button[aria-label=\"Decrease dimmer level\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            [
+              "ag-dial",
+              "button[aria-label=\"Increase dimmer level\"]"
+            ]
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            "button[data-step=\"-1\"]"
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            "button[data-step=\"1\"]"
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        },
+        {
+          "selector": [
+            "#ui-sdk-field-1-control"
+          ],
+          "reason": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+          "checks": [
+            {
+              "id": "label-content-name-mismatch",
+              "message": "Unable to determine if the visible text is part of the accessible name",
+              "data": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "criterion": "WCAG 1.1.1",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "ag-figure img",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Check that the chart alternative communicates the purpose and information of both plotted series, axis values and the highlighted zone. The image has nonempty, scheme-specific alt text; equivalent information requires content judgement."
+    },
+    {
+      "criterion": "WCAG 1.3.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Review instructions for reliance on position, shape or sound; programmatic names alone cannot determine this."
+    },
+    {
+      "criterion": "WCAG 1.4.1",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "ag-figure, ag-tabs, ag-rating",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Check chart meaning and all selected/invalid states without colour. Roles/states were inspected, but visual equivalence needs review."
+    },
+    {
+      "criterion": "WCAG 1.4.8",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main p, .widget-card",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Verify all five AAA presentation provisions, including user control of text/background colours, line length, justification, spacing and 200% resizing. Successful reflow and spacing probes alone do not establish this criterion."
+    },
+    {
+      "criterion": "WCAG 1.4.9",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text-no-exception.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "ag-figure img",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "The embedded SVG chart contains text labels. Determine whether these are essential to the graphical information or should be provided as actual text."
+    },
+    {
+      "criterion": "WCAG 1.4.11",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "ag-slider, ag-dial, ag-rating, ag-tabs, ag-figure",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Measure boundaries, graphical information, selected state and focus contrast, particularly in forced colours. Computed borders were recorded but no visual conformance decision was made."
+    },
+    {
+      "criterion": "WCAG 2.4.12",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-enhanced.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main :focus-visible",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Full Tab walks reached all observed controls without offscreen/inert focus; check partial obscuration and indicator clipping with magnification and native picker UI."
+    },
+    {
+      "criterion": "WCAG 2.4.13",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/focus-appearance.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main :focus-visible",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Focused/unfocused region images changed at all exercised representative controls. Verify the AAA area and 3:1 focused/unfocused pixel-contrast requirements; a changed screenshot is insufficient."
+    },
+    {
+      "criterion": "WCAG 3.1.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/unusual-words.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main .widget-card",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Review domain terms such as roving focus, decode-gated fade-in and pitch-mapped audio for available definitions."
+    },
+    {
+      "criterion": "WCAG 3.1.4",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/abbreviations.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main, .eyebrow",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "UI, SDK, API, OKLCH and RTL occur in the page; no abbr or dfn elements were found. Check for an available expansion/glossary mechanism before deciding a failure; markup absence alone is insufficient."
+    },
+    {
+      "criterion": "WCAG 3.1.5",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Review whether technical descriptions need a lower-secondary reading-level summary or supplementary explanation; no reading-level conformance decision was automated."
+    },
+    {
+      "criterion": "WCAG 3.1.6",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/pronunciation.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Review words whose meaning depends on pronunciation; applicability cannot be decided by the automated scans."
+    },
+    {
+      "criterion": "WCAG 3.3.3",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/error-suggestion.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "ag-file [role=status], ag-input",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Unsupported-file feedback names the restriction and fix. Review other possible invalid-input messages and how clearly they help recovery."
+    },
+    {
+      "criterion": "WCAG 3.3.5",
+      "criterionUrl": "https://www.w3.org/WAI/WCAG22/Understanding/help.html",
+      "page": "https://designerzen.github.io/accessible-gadgets/",
+      "selector": "main input, main textarea",
+      "evidenceStatus": "human-required",
+      "decisionState": "human-confirmation-needed",
+      "note": "Fields expose hints; review whether appropriate context-sensitive help is available for every applicable input task."
+    }
+  ],
+  "humanAtHandoffs": [
+    {
+      "ability": "Non-visual navigation and form entry",
+      "assistiveTech": "NVDA + Firefox; VoiceOver + Safari",
+      "flow": "Skip link → component controls → select/combobox → tabs → export dialog → figure lightbox",
+      "check": "Verify names, descriptions, value changes, option announcements, dialog background exclusion, closing and focus restoration. Accessibility Tree snapshots are not speech output."
+    },
+    {
+      "ability": "Read and edit without seeing character slots",
+      "assistiveTech": "NVDA + Firefox; VoiceOver + Safari",
+      "flow": "Verification code entry, paste, deletion and completion",
+      "check": "Verify one coherent six-digit field, usable digit editing and no redundant per-digit announcements."
+    },
+    {
+      "ability": "Use voice commands to activate controls",
+      "assistiveTech": "Windows Voice Access; macOS Voice Control",
+      "flow": "Activate step buttons, choose a file, change time zone and use appearance preferences",
+      "check": "Verify visible wording and symbolic control commands identify the intended targets."
+    },
+    {
+      "ability": "Track focus and read at high magnification",
+      "assistiveTech": "Windows Magnifier or ZoomText; Windows High Contrast",
+      "flow": "Tab through the page, open both dialogs, use native date/time/colour pickers",
+      "check": "Verify visible focus, boundaries, indicators and picker usability at high zoom; native OS popup internals were not audited."
+    }
+  ],
+  "pages": [
+    {
+      "slug": "main",
+      "title": "Accessible Gadgets — Accessible Web Components",
+      "url": "https://designerzen.github.io/accessible-gadgets/",
+      "state": "Main page and sampled interactive states",
+      "violations": []
+    }
+  ],
+  "dismissedIndicators": [
+    {
+      "check": "Raw target-size helper",
+      "reason": "Checkbox/radio/switch marks are smaller than 44px but their enclosing clickable labels provide >=44px activation areas. The 1px file input is aria-hidden and pointer-disabled; its browse button is the activation target. Corrected deep geometry found no undersized controls."
+    },
+    {
+      "check": "Raw text resize/text spacing helper",
+      "reason": "Only two intentionally clipped sr-only legends were flagged. Deep checks excluding visually hidden text found no clipping in visible content, including shadow roots."
+    },
+    {
+      "check": "Raw label-in-name helper",
+      "reason": "Balanced (standard pace) is the selected value, not the label, of the Feedback animation pace combobox. The visible field label matches its accessible name."
+    },
+    {
+      "check": "Raw buffered CLS measured after injected sizing checks",
+      "reason": "Discarded because the audit itself induced layout changes. Fresh navigation measurements were 0–0.0002, below 0.1."
+    },
+    {
+      "check": "Figure native dialog focus",
+      "reason": "Native <dialog> was confirmed :modal in the shared browser. Tab can enter browser chrome (activeElement becomes body) and return to Close without reaching background page controls. Escape closes and restores Inspect full size; this alone is not a keyboard trap/focus failure."
+    },
+    {
+      "check": "Reduced-motion animations",
+      "reason": "Remaining transient transitions were 0.01ms; the 280ms host animations observed without reduced-motion were absent. This is not a confirmed motion-preference failure."
+    }
+  ],
+  "coverage": {
+    "states": [
+      "initial",
+      "changed controls; details and accordion expanded",
+      "select popup open",
+      "combobox filtered popup",
+      "local file selected",
+      "export summary dialog open",
+      "figure full size inspection",
+      "theme monochrome",
+      "theme ocean",
+      "theme forest",
+      "theme paper",
+      "theme high-contrast",
+      "all 27 code examples expanded",
+      "invalid then valid file removed"
+    ],
+    "checks": "Readiness, AAA axe tags, shadow-root target geometry, 320px reflow, 200% root text size, deep text spacing, paste cancellation, label/name indicators, broken images, clean-load layout shift, motion timing, console errors.",
+    "scopeLimits": [
+      "Chromium only; no cross-browser conformance claim",
+      "Browser/OS-native picker internals, real speech/braille output and arbitrary combinations of every component value were not tested",
+      "Synthetic file data stayed local to the demo; no real form submission or external navigation"
+    ]
+  }
+}
