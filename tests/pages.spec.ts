@@ -172,6 +172,12 @@ for (const component of componentPages) {
         await page.getByRole('button', { name: 'Done' }).click();
         await expect(page.locator('[data-feedback]')).toHaveText('Dialog closed');
         break;
+      case 'figure':
+        await page.getByRole('button', { name: 'Narrower figure' }).first().click();
+        await expect(page.locator('[data-feedback]')).toHaveText('Figure width: 90%');
+        await page.getByRole('button', { name: 'Overlay', exact: true }).click();
+        await expect(page.locator('ag-figure').first()).toHaveAttribute('placement', 'overlay');
+        break;
     }
     const changedState = await new AxeBuilder({ page }).withTags(wcagTags).analyze();
     expect(changedState.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }))).toEqual([]);

@@ -932,6 +932,46 @@ export const componentPages: readonly ComponentPage[] = [
       'Enable sound and verify distinct open and close cues.',
     ],
   },
+  {
+    slug: 'figure',
+    title: 'Figure',
+    card: 'ag-figure-27',
+    tag: '<ag-figure>',
+    primitive: 'native <figure> + <picture> + <figcaption> · role="figure"',
+    description: 'Configurable, container-responsive, and keyboard/pointer-resizable figure widget with smart alt text (per-source art-direction, anti-redundancy deduplication, caption/filename synthesis, decorative mode, and error fallback).',
+    attributes: ['placement (top | bottom | start | end | overlay | inset)', 'aspect (auto | 16/9 | 4/3 | 3/2 | 1/1 | 21/9 | 4/5)', 'fit (cover | contain | scale-down | none)', 'focal', 'caption-align (start | center | end)', 'media-ratio', 'resizable', 'width', 'min-width', 'step', 'zoomable', 'decorative', 'alt'],
+    events: ['ag-resize (detail: { widthPercent, widthPx })', 'altchange (detail: { strategy, alt })', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Left / Right / Up / Down (on resize handle)', effect: 'Resize figure width by one step (Shift for double step)' },
+      { keys: 'Home / End (on resize handle)', effect: 'Jump to minimum or 100% full width' },
+      { keys: 'Enter / Space (on toolbar buttons)', effect: 'Step width narrower/wider, reset size, or open full-size preview' },
+      { keys: 'Escape (in full-size preview)', effect: 'Close modal preview and return focus to Inspect button' },
+    ],
+    audioCue: 'Pitch-mapped tick while resizing; "on"/"off" tones when opening or closing full-size preview.',
+    code: `<ag-figure placement="top" aspect="16/9" fit="cover" resizable zoomable>
+  <figure>
+    <picture>
+      <source media="(prefers-color-scheme: dark)" data-scheme="dark"
+              srcset="diagram-dark.svg"
+              data-alt="Dark-mode acoustic pitch curve from 220 Hz to 880 Hz." />
+      <img src="diagram-light.svg"
+           alt="Light-mode acoustic pitch curve from 220 Hz to 880 Hz."
+           width="800" height="450" loading="lazy" decoding="async" />
+    </picture>
+    <figcaption>
+      <strong class="figure-title">Acoustic pitch &amp; contrast telemetry</strong>
+      <span class="figure-detail">Art-directed light/dark sources with live resize controls.</span>
+    </figcaption>
+  </figure>
+  <p data-feedback role="status" aria-atomic="true">Figure width: 100%</p>
+</ag-figure>`,
+    checks: [
+      'Switch Image location between Top, Bottom, Start, End, Overlay, and Inset and verify clean layout reflow.',
+      'Resize the figure using the drag handle, keyboard Arrow/Home/End keys, and Narrower/Wider/Reset buttons.',
+      'Toggle Light and Dark color modes and inspect how <picture> art and the Active smart alt readout update together.',
+      'Toggle Decorative mode and open Inspect full size (press Escape to confirm focus returns cleanly).',
+    ],
+  },
 ] as const;
 
 export function renderComponentDocs(page: ComponentPage): string {

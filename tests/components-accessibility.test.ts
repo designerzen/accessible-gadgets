@@ -894,4 +894,128 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(status.textContent).toBe('Dialog closed');
     expect(document.activeElement).toBe(trigger);
   });
+
+  it('ag-figure supports configurable image locations, keyboard/button resizing, lightbox zoom, and smart alt resolution', async () => {
+    const mounted = mountPage('figure');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const primaryHost = document.querySelector<HTMLElement & { altStrategy: string; resolvedAlt: string; widthPercent: number }>('ag-figure')!;
+    const primaryFig = primaryHost.querySelector('figure')!;
+    const primaryImg = primaryHost.querySelector('img')!;
+    const primaryCap = primaryHost.querySelector('figcaption')!;
+    const status = primaryHost.querySelector<HTMLElement>('[data-feedback]')!;
+
+    // Landmark & caption ARIA binding
+    expect(primaryFig.getAttribute('role')).toBe('figure');
+    expect(primaryCap.id).toBeTruthy();
+    expect(primaryFig.getAttribute('aria-labelledby')).toBe(primaryCap.id);
+
+    // Smart alt switches dynamically with Light/Dark <source data-alt>
+    expect(primaryHost.altStrategy).toBe('author');
+    expect(primaryImg.alt).toContain('Light-mode');
+
+    await userEvent.click(document.querySelector<HTMLButtonElement>('.mode-fieldset [data-color-mode="dark"]')!);
+    await nextFrame();
+    expect(primaryHost.altStrategy).toBe('source');
+    expect(primaryImg.alt).toContain('Dark-mode');
+
+    await userEvent.click(document.querySelector<HTMLButtonElement>('.mode-fieldset [data-color-mode="light"]')!);
+    await nextFrame();
+    expect(primaryImg.alt).toContain('Light-mode');
+
+    // Configurable image locations pass axe (including overlay placard & side-by-side start/end)
+    for (const placement of ['bottom', 'start', 'end', 'overlay', 'inset', 'top'] as const) {
+      await userEvent.click(document.querySelector<HTMLButtonElement>(`[data-figure-placement="${placement}"]`)!);
+      await nextFrame();
+      expect(primaryHost.getAttribute('placement')).toBe(placement);
+      if (placement === 'overlay' || placement === 'start') {
+        await runAxe();
+      }
+    }
+
+    // Single-tap toolbar resizing + keyboard handle resizing + bounds
+    const narrowerBtn = primaryHost.querySelector<HTMLButtonElement>('[data-figure-narrow]')!;
+    const widerBtn = primaryHost.querySelector<HTMLButtonElement>('[data-figure-widen]')!;
+    const resetBtn = primaryHost.querySelector<HTMLButtonElement>('[data-figure-reset]')!;
+    const handle = primaryHost.querySelector<HTMLElement>('.figure-resize-handle')!;
+    const readout = primaryHost.querySelector<HTMLElement>('.figure-size-readout')!;
+
+    expect(widerBtn.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(narrowerBtn);
+    await nextFrame();
+    expect(primaryHost.widthPercent).toBe(90);
+    expect(readout.textContent).toBe('90%');
+    expect(status.textContent).toBe('Figure width: 90%');
+    expect(widerBtn.getAttribute('aria-disabled')).toBe('false');
+
+    handle.focus();
+    await userEvent.keyboard('{Home}');
+    await nextFrame();
+    expect(primaryHost.widthPercent).toBe(40);
+    expect(narrowerBtn.getAttribute('aria-disabled')).toBe('true');
+
+    await userEvent.keyboard('{ArrowRight}');
+    await nextFrame();
+    expect(primaryHost.widthPercent).toBe(50);
+
+    await userEvent.click(resetBtn);
+    await nextFrame();
+    expect(primaryHost.widthPercent).toBe(100);
+
+    // Full-size native <dialog> lightbox opens, passes axe, and restores focus on close
+    const zoomBtn = primaryHost.querySelector<HTMLButtonElement>('[data-figure-zoom]')!;
+    await userEvent.click(zoomBtn);
+    await nextFrame();
+    const dialog = primaryHost.querySelector<HTMLDialogElement>('dialog.figure-lightbox')!;
+    expect(dialog.open).toBe(true);
+    expect(status.textContent).toBe('Full-size preview open');
+    await runAxe();
+
+    await userEvent.click(dialog.querySelector<HTMLButtonElement>('.figure-lightbox-close')!);
+    await nextFrame();
+    expect(dialog.open).toBe(false);
+    expect(document.activeElement).toBe(zoomBtn);
+
+    // Long description auto-linked via aria-describedby on editorial showcase figure
+    const longDescDetails = document.querySelector<HTMLElement>('ag-figure details.figure-longdesc')!;
+    const editorialFigure = longDescDetails.closest('ag-figure')!.querySelector('figure')!;
+    expect(longDescDetails.id).toBeTruthy();
+    expect(editorialFigure.getAttribute('aria-describedby')).toContain(longDescDetails.id);
+
+    // Deduplicated alt showcase prevents redundant screen-reader speech
+    const insetHost = document.querySelector<HTMLElement & { altStrategy: string }>('ag-figure[placement="inset"]')!;
+    expect(insetHost.altStrategy).toBe('deduplicated');
+    expect(insetHost.querySelector('img')!.alt).toBe('');
+
+    // Decorative showcase marks picture aria-hidden and empties alt
+    const decorativeHost = document.querySelector<HTMLElement & { altStrategy: string }>('ag-figure[decorative]')!;
+    expect(decorativeHost.altStrategy).toBe('decorative');
+    expect(decorativeHost.querySelector('img')!.alt).toBe('');
+    expect(decorativeHost.querySelector('picture')!.getAttribute('aria-hidden')).toBe('true');
+
+    // Smart synthesis: missing alt with caption -> synthesized-caption; missing alt & caption -> synthesized-filename; broken image fallback
+    const synthCaptionHost = document.createElement('ag-figure') as HTMLElement & { altStrategy: string; resolvedAlt: string };
+    synthCaptionHost.innerHTML = `<figure><picture><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" width="100" height="50"></picture><figcaption>Monthly accessibility audit trend</figcaption></figure>`;
+    document.querySelector('main')!.append(synthCaptionHost);
+    await nextFrame();
+    expect(synthCaptionHost.altStrategy).toBe('synthesized-caption');
+    expect(synthCaptionHost.querySelector('img')!.alt).toBe('Monthly accessibility audit trend');
+
+    const synthFileHost = document.createElement('ag-figure') as HTMLElement & { altStrategy: string; resolvedAlt: string };
+    synthFileHost.innerHTML = `<img src="/assets/solar-panel-array_2x.webp" width="100" height="50">`;
+    document.querySelector('main')!.append(synthFileHost);
+    await nextFrame();
+    expect(synthFileHost.querySelector('figure > picture > img')).not.toBeNull();
+    expect(synthFileHost.altStrategy).toBe('synthesized-filename');
+    expect(synthFileHost.querySelector('img')!.alt).toBe('Solar panel array');
+
+    // Broken image error event shows visible AAA fallback with resolved alt text
+    synthFileHost.querySelector('img')!.dispatchEvent(new Event('error'));
+    await nextFrame();
+    expect(synthFileHost.dataset.loadState).toBe('error');
+    expect(synthFileHost.querySelector('.figure-error-alt')!.textContent).toBe('Solar panel array');
+
+    await runAxe();
+  });
 });

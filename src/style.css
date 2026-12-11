@@ -511,6 +511,57 @@
     color: var(--ag-text);
     max-width: 62ch;
   }
+  .figure-configurator {
+    gap: 14px;
+  }
+  .config-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .config-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ag-text-muted);
+  }
+  .config-options {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .config-options .option-toggle {
+    margin-top: 0;
+  }
+  .figure-alt-inspector {
+    margin: 0;
+    padding: 12px 14px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--ag-text);
+    background: var(--ag-surface-muted);
+    border: 1px solid var(--ag-border);
+    border-radius: var(--ag-radius-control);
+    overflow-wrap: anywhere;
+  }
+  .figure-alt-inspector output {
+    color: var(--ag-text-muted);
+  }
+  .figure-examples-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .figure-examples-grid > li {
+    min-width: 0;
+  }
 
   .playground {
     padding-top: 44px;

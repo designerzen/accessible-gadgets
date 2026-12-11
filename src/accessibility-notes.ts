@@ -785,6 +785,38 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Manual check needed: test background inertness and VoiceOver virtual cursor containment on iOS Safari.',
     ],
   },
+  figure: {
+    summary:
+      'Wraps native `<figure>`, `<picture>`, `<source>`, `<img>`, and `<figcaption>` with smart `alt` resolution, six container-responsive image placements, and keyboard/button/pointer resizing.',
+    criteria: [
+      '1.1.1 Non-text Content',
+      '1.3.1 Info & Relationships',
+      '1.4.6 Contrast (AAA)',
+      '1.4.10 Reflow',
+      '2.1.1 Keyboard',
+      '2.5.5 Target Size (AAA)',
+      '2.5.7 Dragging Movements',
+      '4.1.2 Name, Role, Value',
+      '4.1.3 Status Messages',
+    ],
+    semantics: [
+      'Preserves native `<figure role="figure">` named by `<figcaption>` via `aria-labelledby`, and automatically links `<details class="figure-longdesc">` or `[data-long-description]` via `aria-describedby`.',
+      'Smart `alt` engine switches `img.alt` dynamically from matching `<source data-alt>` elements, deduplicates exact matches against `<figcaption>` (`alt=""` so screen readers do not repeat the same sentence twice), honors `decorative` (`alt=""` + `aria-hidden="true"` on `<picture>`), and synthesizes clean fallbacks from captions or filenames when `alt` is omitted.',
+      'Broken images render a visible AAA-contrast fallback region showing the resolved text description instead of an empty broken icon.',
+    ],
+    keyboardMotor: [
+      'Provides three synchronized resize methods: a 44×44px pointer/touch drag handle (`role="slider"`), keyboard Arrow/Shift+Arrow/Home/End keys on the handle, and single-tap Narrower/Wider/Reset `<menu>` toolbar buttons (WCAG 2.5.7).',
+      'Step buttons stay focusable with `aria-disabled="true"` at min/max bounds, and the optional `zoomable` native `<dialog>` returns focus cleanly to the Inspect button on Escape or Close.',
+    ],
+    visualSensory: [
+      'Container queries (`container: ag-figure-frame / inline-size`) automatically stack `placement="start"` / `end` layouts below 26rem and move `placement="overlay"` captions below the image below 19rem so text is never cramped or clipped.',
+      'Overlay captions sit on a high-contrast surface placard (`>= 7:1` AAA contrast), light/dark `<source>` artwork responds to explicit color-mode toggles as well as OS `prefers-color-scheme`, and resizing plays optional pitch-mapped ticks.',
+    ],
+    cognitivePlatform: [
+      'Width clamps to `min(var(--ag-figure-width), 100%)` so resized figures never cause horizontal overflow at 320px or 200% zoom, and directional keyboard resizing mirrors cleanly in `dir="rtl"`.',
+      'Manual check needed: verify `<figure>` landmark announcements, deduplicated `alt` pacing, and `<dialog>` full-size inspection in VoiceOver, NVDA, and TalkBack.',
+    ],
+  },
 };
 
 function escapeHtml(text: string): string {

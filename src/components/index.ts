@@ -24,3 +24,4 @@ import './dialog';
 import './progress';
 import './meter';
 import './link';
+import './figure';

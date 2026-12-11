@@ -91,4 +91,77 @@ export function bindCollectionEvents(root: ParentNode, signal?: AbortSignal) {
     syncWidth();
     slider.addEventListener('input', syncWidth, { signal });
   });
+
+  root.querySelectorAll<HTMLElement>('.figure-configurator').forEach(configurator => {
+    const figure = configurator.parentElement?.querySelector<HTMLElement & { altStrategy: string; resolvedAlt: string }>('ag-figure');
+    if (!figure) return;
+
+    const placementBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-placement]')];
+    const aspectBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-aspect]')];
+    const fitBtns = [...configurator.querySelectorAll<HTMLButtonElement>('[data-figure-fit]')];
+    const decorativeBtn = configurator.querySelector<HTMLButtonElement>('[data-figure-decorative]');
+    const strategyEl = configurator.querySelector<HTMLElement>('[data-figure-alt-strategy]');
+    const altOutput = configurator.querySelector<HTMLOutputElement>('[data-figure-alt-output]');
+
+    const syncAltReadout = () => {
+      if (strategyEl) strategyEl.textContent = figure.altStrategy || figure.dataset.altStrategy || 'author';
+      if (altOutput) {
+        altOutput.textContent = figure.resolvedAlt || '(empty — decorative or deduplicated with figcaption)';
+      }
+    };
+
+    const syncButtons = () => {
+      const placement = figure.getAttribute('placement') || 'top';
+      const aspect = figure.getAttribute('aspect') || '16/9';
+      const fit = figure.getAttribute('fit') || 'cover';
+      const decorative = figure.hasAttribute('decorative');
+
+      for (const btn of placementBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.figurePlacement === placement));
+      }
+      for (const btn of aspectBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.figureAspect === aspect));
+      }
+      for (const btn of fitBtns) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.figureFit === fit));
+      }
+      if (decorativeBtn) {
+        decorativeBtn.setAttribute('aria-pressed', String(decorative));
+        const span = decorativeBtn.querySelector('span');
+        if (span) span.textContent = decorative ? 'On' : 'Off';
+      }
+      syncAltReadout();
+    };
+
+    for (const btn of placementBtns) {
+      btn.addEventListener('click', () => {
+        figure.setAttribute('placement', btn.dataset.figurePlacement || 'top');
+        syncButtons();
+        void audio.play('select');
+      }, { signal });
+    }
+    for (const btn of aspectBtns) {
+      btn.addEventListener('click', () => {
+        figure.setAttribute('aspect', btn.dataset.figureAspect || '16/9');
+        syncButtons();
+        void audio.play('select');
+      }, { signal });
+    }
+    for (const btn of fitBtns) {
+      btn.addEventListener('click', () => {
+        figure.setAttribute('fit', btn.dataset.figureFit || 'cover');
+        syncButtons();
+        void audio.play('select');
+      }, { signal });
+    }
+    decorativeBtn?.addEventListener('click', () => {
+      if (figure.hasAttribute('decorative')) figure.removeAttribute('decorative');
+      else figure.setAttribute('decorative', '');
+      syncButtons();
+      void audio.play(figure.hasAttribute('decorative') ? 'on' : 'off');
+    }, { signal });
+
+    figure.addEventListener('altchange', syncAltReadout, { signal });
+    syncButtons();
+  });
 }
