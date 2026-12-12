@@ -17,9 +17,12 @@ export function renderWidgetCard(slug: string, isStandalone: boolean, basePath: 
     <header class="card-header">
       <h3 id="card-title-${page.slug}">${escapeHtml(page.title)}</h3>
       <code class="component-tag">${escapeHtml(page.tag)}</code>
-      <p class="component-primitive">${escapeHtml(page.primitive)}</p>
     </header>
-    <p class="card-description">${escapeHtml(page.description)}</p>
+    <dl class="card-guidance">
+      <dt>Use for</dt><dd>${escapeHtml(page.guidance.use)}</dd>
+      <dt>Example</dt><dd>${escapeHtml(page.guidance.example)}</dd>
+      <dt>Instead</dt><dd>${escapeHtml(page.guidance.instead)}</dd>
+    </dl>
     ${demoMarkup}
     <details class="card-code">
       <summary>${escapeHtml(page.title)} code example</summary>
@@ -59,7 +62,7 @@ export function renderPageChrome(
     : `<header class="intro">
         <p class="eyebrow">Web Components · UI SDK · Web Audio</p>
         <h1 id="page-title">Accessible Gadgets</h1>
-        <p class="page-description">${componentPages.length} accessible web controls built on UI SDK and native HTML inputs, paired with visible status regions, theme modes, and optional button-synth audio cues.</p>
+        <p class="page-description">Explore ${componentPages.length} interactive controls. Compare when to use each, try an example, and choose the right gadget for your data.</p>
       </header>`;
 
   const directoryMarkup = !componentPage

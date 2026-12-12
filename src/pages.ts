@@ -18,6 +18,7 @@ export interface ComponentPage {
   readonly tag: string;
   readonly primitive: string;
   readonly description: string;
+  readonly guidance: { readonly use: string; readonly example: string; readonly instead: string };
   readonly attributes: readonly string[];
   readonly events: readonly string[];
   readonly keyboard: readonly KeyboardShortcut[];
@@ -29,6 +30,7 @@ export interface ComponentPage {
 export const componentPages: readonly ComponentPage[] = [
   {
     slug: 'slider',
+    guidance: { use: 'Adjusting a number within a fixed range when relative position matters.', example: 'Set playback volume from 0 to 100%.', instead: 'Use a number input when entering an exact value is the main task.' },
     title: 'Slider',
     card: 'slider',
     tag: '<ag-slider>',
@@ -67,6 +69,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'dial',
+    guidance: { use: 'Tuning a bounded numeric setting in a compact instrument-style interface.', example: 'Adjust a synthesizer filter frequency.', instead: 'Prefer a slider for an unfamiliar audience or easier comparison along a scale.' },
     title: 'Dial',
     card: 'ag-dial-18',
     tag: '<ag-dial>',
@@ -99,6 +102,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'button',
+    guidance: { use: 'Performing a discrete action on the current page.', example: 'Save notification settings.', instead: 'Use a link to navigate, or a toggle button for a persistent pressed state.' },
     title: 'Button',
     card: 'ag-button-02',
     tag: '<ag-button>',
@@ -143,6 +147,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'checkbox',
+    guidance: { use: 'Selecting independent yes/no options, often saved together in a form.', example: 'Choose which email topics to receive.', instead: 'Use radios for one choice; use a switch for an immediately applied on/off setting.' },
     title: 'Checkbox',
     card: 'ag-checkbox-03',
     tag: '<ag-checkbox>',
@@ -176,6 +181,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'switch',
+    guidance: { use: 'Turning a setting on or off immediately.', example: 'Enable desktop break reminders.', instead: 'Use a checkbox when the choice takes effect after submitting a form.' },
     title: 'Switch',
     card: 'ag-switch-04',
     tag: '<ag-switch>',
@@ -209,6 +215,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'radio',
+    guidance: { use: 'Choosing exactly one value from a short, visible list.', example: 'Pick daily, weekly or monthly emails.', instead: 'Use checkboxes for multiple choices or a select for a longer list.' },
     title: 'Radio group',
     card: 'ag-radio-05',
     tag: '<ag-radio>',
@@ -250,6 +257,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'select',
+    guidance: { use: 'Choosing one predefined value while saving space.', example: 'Choose a feedback animation speed.', instead: 'Use radios when choices should stay visible, or a combobox when search helps.' },
     title: 'Select',
     card: 'ag-select-06',
     tag: '<ag-select>',
@@ -292,6 +300,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'input',
+    guidance: { use: 'Entering a short, single-line text value.', example: 'Enter a display name.', instead: 'Use a textarea for paragraphs, or a dedicated input for numbers, dates or passwords.' },
     title: 'Text input',
     card: 'ag-input-07',
     tag: '<ag-input>',
@@ -323,6 +332,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'number',
+    guidance: { use: 'Entering or stepping through a numeric quantity, with optional limits.', example: 'Choose 3 tickets from a maximum of 10.', instead: 'Use text for phone numbers, postcodes and identifiers; their digits are not quantities.' },
     title: 'Number input',
     card: 'ag-number-08',
     tag: '<ag-number>',
@@ -358,6 +368,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'textarea',
+    guidance: { use: 'Entering several lines of plain text.', example: 'Add delivery instructions.', instead: 'Use a text input for a short value or a dedicated editor for formatted documents.' },
     title: 'Textarea',
     card: 'ag-textarea-09',
     tag: '<ag-textarea>',
@@ -390,6 +401,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'password',
+    guidance: { use: 'Entering a secret that should be concealed on screen.', example: 'Enter an account password.', instead: 'Use a verification-code input for a short one-time code, or text for non-secret data.' },
     title: 'Password input',
     card: 'ag-password-10',
     tag: '<ag-password>',
@@ -424,6 +436,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'file',
+    guidance: { use: 'Selecting existing local files, with clear type and size limits.', example: 'Attach a text log to a support request.', instead: 'Use text entry for a message; file selection alone does not upload or save anything.' },
     title: 'File input',
     card: 'ag-file-11',
     tag: '<ag-file>',
@@ -456,6 +469,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'details',
+    guidance: { use: 'Revealing one optional block of supporting information.', example: 'Expand an explanation of how a setting works.', instead: 'Keep essential instructions visible; use an accordion for several related disclosures.' },
     title: 'Details and summary',
     card: 'ag-details-12',
     tag: '<ag-details>',
@@ -486,6 +500,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'progress',
+    guidance: { use: 'Showing how far an ongoing task has advanced.', example: 'Show a document export reaching 75% complete.', instead: 'Use a meter for a current measurement; avoid percentages when the total work is unknown.' },
     title: 'Progress',
     card: 'ag-progress-13',
     tag: '<ag-progress>',
@@ -517,6 +532,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'meter',
+    guidance: { use: 'Displaying a current numeric measurement within a known range.', example: 'Show 65% of storage capacity in use.', instead: 'Use progress for task completion, or an input when the user should change the value.' },
     title: 'Meter',
     card: 'ag-meter-14',
     tag: '<ag-meter>',
@@ -545,6 +561,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'link',
+    guidance: { use: 'Navigating to a page, resource or location within the page.', example: 'Jump to the Slider example.', instead: 'Use a button to save, submit or change the current interface.' },
     title: 'Link',
     card: 'ag-link-15',
     tag: '<ag-link>',
@@ -574,6 +591,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'date-time',
+    guidance: { use: 'Collecting a calendar date or a local clock time.', example: 'Choose an appointment date and start time.', instead: 'Use a number input for a duration; collect a time zone separately when it matters.' },
     title: 'Date and time inputs',
     card: 'ag-input-16',
     tag: '<ag-input>',
@@ -615,6 +633,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'color',
+    guidance: { use: 'Choosing a custom colour value.', example: 'Set a brand accent colour.', instead: 'Use labelled presets for a fixed palette; a colour picker does not guarantee accessible contrast.' },
     title: 'Color input',
     card: 'ag-input-17',
     tag: '<ag-input>',
@@ -643,6 +662,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'toggle',
+    guidance: { use: 'Switching an action or mode between pressed and unpressed states.', example: 'Bookmark or unbookmark a guide.', instead: 'Use a regular button for a one-off action, or a switch for an on/off setting.' },
     title: 'Toggle button',
     card: 'ag-toggle-19',
     tag: '<ag-toggle>',
@@ -673,6 +693,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'segmented',
+    guidance: { use: 'Choosing one of a few short, closely related values.', example: 'Set layout density to compact, comfortable or spacious.', instead: 'Use radios for longer labels or a select when there are too many options to fit.' },
     title: 'Segmented control',
     card: 'ag-segmented-20',
     tag: '<ag-segmented>',
@@ -708,6 +729,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'rating',
+    guidance: { use: 'Collecting an ordered score on a small, defined scale.', example: 'Rate documentation clarity from 1 to 5 stars.', instead: 'Use labelled radios when each score needs explanation, or a number input for exact measurements.' },
     title: 'Rating',
     card: 'ag-rating-21',
     tag: '<ag-rating>',
@@ -744,6 +766,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'combobox',
+    guidance: { use: 'Searching a predefined list to choose one value.', example: 'Find a preferred time zone by typing its city.', instead: 'Use a select for a short list; use text input when any value is acceptable.' },
     title: 'Combobox',
     card: 'ag-combobox-22',
     tag: '<ag-combobox>',
@@ -788,6 +811,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'otp',
+    guidance: { use: 'Entering a short verification code with a fixed format.', example: 'Paste a six-digit sign-in code.', instead: 'Use a password input for reusable secrets or text input for identifiers of varying length.' },
     title: 'Verification code',
     card: 'ag-otp-23',
     tag: '<ag-otp>',
@@ -831,6 +855,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'accordion',
+    guidance: { use: 'Revealing several related sections independently.', example: 'Browse answers to frequently asked questions.', instead: 'Keep essential content visible; use tabs for alternative views of the same subject.' },
     title: 'Accordion',
     card: 'ag-accordion-24',
     tag: '<ag-accordion>',
@@ -872,6 +897,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'tabs',
+    guidance: { use: 'Switching between related content views in the same space.', example: 'Compare email, SMS and push notification settings.', instead: 'Use links for separate destinations or an accordion when sections need to be read together.' },
     title: 'Tabs',
     card: 'ag-tabs-25',
     tag: '<ag-tabs>',
@@ -906,6 +932,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'dialog',
+    guidance: { use: 'Requesting a brief decision or focused task that interrupts the current flow.', example: 'Review an export summary before continuing.', instead: 'Use inline content for routine information or a full page for a long, complex task.' },
     title: 'Dialog',
     card: 'ag-dialog-26',
     tag: '<ag-dialog>',
@@ -944,6 +971,7 @@ export const componentPages: readonly ComponentPage[] = [
   },
   {
     slug: 'figure',
+    guidance: { use: 'Presenting an image, diagram or chart with a caption and text alternative.', example: 'Inspect a chart at full size.', instead: 'Use text or a table when exact values are the main task; explain essential visual information in text.' },
     title: 'Figure',
     card: 'ag-figure-27',
     tag: '<ag-figure>',

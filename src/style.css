@@ -701,11 +701,22 @@
     max-width: 100%;
     overflow-wrap: anywhere;
   }
-  .card-description {
+  .card-guidance {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 6px 12px;
     font-size: 0.875rem;
     line-height: 1.6;
     color: var(--ag-text-muted);
     margin: 12px 0 22px;
+  }
+  .card-guidance dt {
+    font-weight: 600;
+    color: var(--ag-text);
+  }
+  .card-guidance dd {
+    margin: 0;
+    min-width: 0;
   }
   .card-code {
     margin-top: 18px;
