@@ -94,6 +94,68 @@ describe('Component accessibility and inclusion behaviors', () => {
     await runAxe();
   });
 
+  it('ag-slider omits boilerplate descriptions by default and supports description attribute, slot, and compact mode', async () => {
+    const mounted = mountPage('slider');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const host = document.createElement('ag-slider') as HTMLElement & { description: string };
+    host.setAttribute('label', 'Filter cutoff');
+    host.setAttribute('min', '20');
+    host.setAttribute('max', '20000');
+    host.setAttribute('value', '1000');
+    document.querySelector('main')!.append(host);
+    await nextFrame();
+
+    const sr = host.shadowRoot!;
+    const range = sr.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const descEl = sr.querySelector<HTMLParagraphElement>('p[id$="-desc"]')!;
+
+    // Default: no visible description and no aria-describedby
+    expect(descEl.hidden).toBe(true);
+    expect(sr.querySelector('ui-field-description')).toBeNull();
+    expect(range.getAttribute('aria-describedby')).toBeNull();
+
+    // Setting description attribute shows paragraph and wires aria-describedby
+    host.description = 'Sets the low-pass cutoff frequency.';
+    await nextFrame();
+    expect(descEl.hidden).toBe(false);
+    expect(sr.querySelector('ui-field-description')).not.toBeNull();
+    expect(descEl.textContent).toBe('Sets the low-pass cutoff frequency.');
+    expect(range.getAttribute('aria-describedby')).toContain(descEl.id);
+    expect(descEl.getBoundingClientRect().height).toBeGreaterThan(1);
+
+    // Compact mode visually hides the provided description while keeping aria-describedby
+    host.setAttribute('compact', '');
+    await nextFrame();
+    expect(descEl.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    expect(range.getAttribute('aria-describedby')).toContain(descEl.id);
+
+    // Clearing description removes aria-describedby even in compact mode
+    host.description = '';
+    await nextFrame();
+    expect(descEl.hidden).toBe(true);
+    expect(sr.querySelector('ui-field-description')).toBeNull();
+    expect(range.getAttribute('aria-describedby')).toBeNull();
+
+    // Named slot="description" provides contextual content and cleans up on removal
+    host.removeAttribute('compact');
+    const slotted = document.createElement('span');
+    slotted.slot = 'description';
+    slotted.textContent = 'Slotted resonance guidance.';
+    host.append(slotted);
+    await nextFrame();
+    expect(descEl.hidden).toBe(false);
+    expect(range.getAttribute('aria-describedby')).toContain(descEl.id);
+    expect(descEl.getBoundingClientRect().height).toBeGreaterThan(1);
+
+    slotted.remove();
+    await nextFrame();
+    expect(descEl.hidden).toBe(true);
+    expect(range.getAttribute('aria-describedby')).toBeNull();
+    await runAxe();
+  });
+
   it('ag-button increments status on consecutive presses and responds to Enter and Space', async () => {
     const mounted = mountPage('button');
     cleanup = mounted.dispose;
@@ -782,6 +844,64 @@ describe('Component accessibility and inclusion behaviors', () => {
     customDial.setAttribute('disabled', '');
     await nextFrame();
     expect(new FormData(form).get('pan')).toBeNull();
+    await runAxe();
+  });
+
+  it('ag-dial omits boilerplate descriptions by default and supports description attribute, slot, and compact mode', async () => {
+    const mounted = mountPage('dial');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const host = document.createElement('ag-dial') as HTMLElement & { description: string };
+    host.setAttribute('label', 'Resonance');
+    host.setAttribute('min', '0');
+    host.setAttribute('max', '100');
+    host.setAttribute('value', '25');
+    document.querySelector('main')!.append(host);
+    await nextFrame();
+
+    const sr = host.shadowRoot!;
+    const range = sr.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const descEl = sr.querySelector<HTMLParagraphElement>('.dial-desc')!;
+
+    // Default: no visible description and no aria-describedby
+    expect(descEl.hidden).toBe(true);
+    expect(range.getAttribute('aria-describedby')).toBeNull();
+
+    // Setting description attribute shows paragraph and wires aria-describedby
+    host.description = 'Emphasizes frequencies around the cutoff.';
+    await nextFrame();
+    expect(descEl.hidden).toBe(false);
+    expect(descEl.textContent).toBe('Emphasizes frequencies around the cutoff.');
+    expect(range.getAttribute('aria-describedby')).toBe(descEl.id);
+    expect(descEl.getBoundingClientRect().height).toBeGreaterThan(1);
+
+    // Compact mode visually hides the provided description while keeping aria-describedby
+    host.setAttribute('compact', '');
+    await nextFrame();
+    expect(descEl.getBoundingClientRect().width).toBeLessThanOrEqual(1);
+    expect(range.getAttribute('aria-describedby')).toBe(descEl.id);
+
+    // Clearing description removes aria-describedby
+    host.description = '';
+    await nextFrame();
+    expect(descEl.hidden).toBe(true);
+    expect(range.getAttribute('aria-describedby')).toBeNull();
+
+    // Named slot="description" provides contextual content and cleans up on removal
+    host.removeAttribute('compact');
+    const slotted = document.createElement('span');
+    slotted.slot = 'description';
+    slotted.textContent = 'Slotted dial guidance.';
+    host.append(slotted);
+    await nextFrame();
+    expect(descEl.hidden).toBe(false);
+    expect(range.getAttribute('aria-describedby')).toBe(descEl.id);
+
+    slotted.remove();
+    await nextFrame();
+    expect(descEl.hidden).toBe(true);
+    expect(range.getAttribute('aria-describedby')).toBeNull();
     await runAxe();
   });
 

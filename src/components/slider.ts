@@ -486,7 +486,7 @@ ui-slider-thumb {
 /** An encapsulated, form-associated Shadow DOM slider composed from UI SDK's slider. */
 export class AccessibleSlider extends HTMLElement {
   static formAssociated = true;
-  static observedAttributes = ['label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
+  static observedAttributes = ['label', 'description', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
     'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate', 'orientation', 'compact', 'heading'];
 
   private internals = this.attachInternals();
@@ -506,6 +506,10 @@ export class AccessibleSlider extends HTMLElement {
   private minus!: HTMLButtonElement;
   private plus!: HTMLButtonElement;
   private scale!: HTMLElement;
+  private descWrapper!: HTMLElement;
+  private descEl!: HTMLParagraphElement;
+  private descSlot!: HTMLSlotElement;
+  private descFallback = document.createTextNode('');
   private announcement!: HTMLElement;
 
   connectedCallback() {
@@ -543,6 +547,8 @@ export class AccessibleSlider extends HTMLElement {
     }, options);
     this.minus.addEventListener('action', () => this.nudge(-1), options);
     this.plus.addEventListener('action', () => this.nudge(1), options);
+    this.descSlot.addEventListener('slotchange', () => this.syncDescription(), options);
+    this.syncDescription();
     this.refresh();
   }
 
@@ -553,6 +559,7 @@ export class AccessibleSlider extends HTMLElement {
     if (!this.built) return;
     this.slider.value = this.initialValue;
     this.current = Number(this.slider.value);
+    this.syncDescription();
     this.refresh();
   }
 
@@ -566,6 +573,12 @@ export class AccessibleSlider extends HTMLElement {
   }
 
   get label() { return this.getAttribute('label') || 'Value'; }
+  get description(): string { return (this.getAttribute('description') ?? '').trim(); }
+  set description(value: string | null) {
+    const normalized = value?.trim() ?? '';
+    if (normalized) this.setAttribute('description', normalized);
+    else this.removeAttribute('description');
+  }
   get orientation(): 'horizontal' | 'vertical' { return this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal'; }
   set orientation(value: 'horizontal' | 'vertical') { this.setAttribute('orientation', value); }
   get min() { const value = Number(this.getAttribute('min') ?? 0); return Number.isFinite(value) ? value : 0; }
@@ -630,7 +643,7 @@ export class AccessibleSlider extends HTMLElement {
           <ag-repeat-button><button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button></ag-repeat-button>
           <p class="slider-scale" aria-hidden="true"><span data-min></span><span class="slider-zero" hidden>0</span><span data-max></span></p>
         </ui-slider>
-        <ui-field-description as-child><p id="${id}-desc">Drag the handle, use the minus and plus buttons, or press the arrow keys. Hold a button to repeat; Shift or Alt slows repetition and Ctrl speeds it up. Home and End jump to the limits.</p></ui-field-description>
+        <p id="${id}-desc" hidden><slot name="description"></slot></p>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>
       </ui-field>
       </fieldset>`;
@@ -643,6 +656,11 @@ export class AccessibleSlider extends HTMLElement {
     this.minus = this.root.querySelector('[data-step="minus"]')!;
     this.plus = this.root.querySelector('[data-step="plus"]')!;
     this.scale = this.root.querySelector('.slider-scale')!;
+    this.descEl = this.root.querySelector<HTMLParagraphElement>(`#${id}-desc`)!;
+    this.descSlot = this.descEl.querySelector<HTMLSlotElement>('slot[name="description"]')!;
+    this.descSlot.append(this.descFallback);
+    this.descWrapper = document.createElement('ui-field-description');
+    this.descWrapper.setAttribute('as-child', '');
     this.announcement = this.root.querySelector('[data-announcement]')!;
     this.current = Number(this.slider.value);
     this.built = true;
@@ -651,6 +669,35 @@ export class AccessibleSlider extends HTMLElement {
       if (!this.isConnected) return;
       this.syncOutputFor();
     });
+  }
+
+  private hasSlottedDescription(): boolean {
+    return this.descSlot.assignedNodes({ flatten: false }).some(node =>
+      (node.textContent?.trim().length ?? 0) > 0
+    );
+  }
+
+  private syncDescription() {
+    const text = this.description;
+    this.descFallback.data = text;
+    const hasDescription = text.length > 0 || this.hasSlottedDescription();
+    if (hasDescription) {
+      this.descEl.hidden = false;
+      if (this.descEl.parentElement !== this.descWrapper) {
+        this.descWrapper.append(this.descEl);
+      }
+      if (!this.descWrapper.isConnected) {
+        this.slider.after(this.descWrapper);
+      }
+    } else {
+      this.descEl.hidden = true;
+      if (this.descEl.parentElement === this.descWrapper) {
+        this.slider.after(this.descEl);
+      }
+      if (this.descWrapper.isConnected) {
+        this.descWrapper.remove();
+      }
+    }
   }
 
   private syncOutputFor() {
@@ -718,6 +765,7 @@ export class AccessibleSlider extends HTMLElement {
     zero.hidden = !(this.min < 0 && this.max > 0);
     this.scale.style.setProperty('--ag-zero-position', `${-this.min / (this.max - this.min) * 100}%`);
     this.current = Number(this.slider.value);
+    this.syncDescription();
     this.refresh();
   }
 

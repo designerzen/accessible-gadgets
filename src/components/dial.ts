@@ -281,6 +281,14 @@ ag-repeat-button {
   line-height: 1.6;
   color: var(--ag-text-muted, currentColor);
 }
+:host([compact]) .dial-desc {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .dial-exact {
   grid-column: 1 / -1;
   display: flex;
@@ -366,7 +374,7 @@ ag-repeat-button {
 export class AccessibleDial extends HTMLElement {
   static formAssociated = true;
   static observedAttributes = [
-    'label', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
+    'label', 'description', 'compact', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
     'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate',
   ];
 
@@ -396,6 +404,10 @@ export class AccessibleDial extends HTMLElement {
   private pointerGroup!: SVGGElement;
   private minus!: HTMLButtonElement;
   private plus!: HTMLButtonElement;
+  private descEl!: HTMLParagraphElement;
+  private descSlot!: HTMLSlotElement;
+  private descFallback = document.createTextNode('');
+  private descId = '';
   private announcement!: HTMLElement;
 
   connectedCallback() {
@@ -516,6 +528,8 @@ export class AccessibleDial extends HTMLElement {
 
     this.minus.addEventListener('action', () => this.nudge(-1), options);
     this.plus.addEventListener('action', () => this.nudge(1), options);
+    this.descSlot.addEventListener('slotchange', () => this.syncDescription(), options);
+    this.syncDescription();
     this.refresh();
   }
 
@@ -538,6 +552,12 @@ export class AccessibleDial extends HTMLElement {
   }
 
   get label() { return this.getAttribute('label') || 'Dial'; }
+  get description(): string { return (this.getAttribute('description') ?? '').trim(); }
+  set description(value: string | null) {
+    const normalized = value?.trim() ?? '';
+    if (normalized) this.setAttribute('description', normalized);
+    else this.removeAttribute('description');
+  }
   get min() { const value = Number(this.getAttribute('min') ?? 0); return Number.isFinite(value) ? value : 0; }
   get max() { const value = Number(this.getAttribute('max') ?? 100); return Number.isFinite(value) && value > this.min ? value : this.min + 100; }
   get step() { const value = Number(this.getAttribute('step') ?? 1); return Number.isFinite(value) && value > 0 ? value : 1; }
@@ -633,15 +653,16 @@ export class AccessibleDial extends HTMLElement {
               <line class="dial-pointer" x1="60" y1="34" x2="60" y2="45" />
             </g>
           </svg>
-          <input class="dial-input" id="${id}-input" type="range" aria-describedby="${id}-desc" />
+          <input class="dial-input" id="${id}-input" type="range" />
         </span>
         <ag-repeat-button><button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button></ag-repeat-button>
         <p class="dial-scale" aria-hidden="true"><span data-min></span><span data-max></span></p>
         <label class="dial-exact"><span data-exact-label></span><input class="dial-number" type="number" inputmode="decimal" /></label>
       </section>
-      <p class="dial-desc" id="${id}-desc">Type an exact value and press Enter or leave the field to apply it. You can also drag vertically or horizontally on the dial, use the minus and plus buttons, or press the arrow keys. Hold Shift while dragging or pressing arrows for finer or larger steps.</p>
+      <p class="dial-desc" id="${id}-desc" hidden><slot name="description"></slot></p>
       <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>`;
 
+    this.descId = `${id}-desc`;
     this.labelEl = this.root.querySelector<HTMLLabelElement>(`#${id}-label`)!;
     this.output = this.root.querySelector<HTMLOutputElement>(`#${id}-output`)!;
     this.valueEl = this.output.querySelector<HTMLElement>('[data-value]')!;
@@ -654,9 +675,27 @@ export class AccessibleDial extends HTMLElement {
     this.pointerGroup = this.root.querySelector<SVGGElement>('[data-pointer]')!;
     this.minus = this.root.querySelector<HTMLButtonElement>('[data-step="minus"]')!;
     this.plus = this.root.querySelector<HTMLButtonElement>('[data-step="plus"]')!;
+    this.descEl = this.root.querySelector<HTMLParagraphElement>(`#${id}-desc`)!;
+    this.descSlot = this.descEl.querySelector<HTMLSlotElement>('slot[name="description"]')!;
+    this.descSlot.append(this.descFallback);
     this.announcement = this.root.querySelector<HTMLElement>('[data-announcement]')!;
     this.built = true;
     this.configure();
+  }
+
+  private hasSlottedDescription(): boolean {
+    return this.descSlot.assignedNodes({ flatten: false }).some(node =>
+      (node.textContent?.trim().length ?? 0) > 0
+    );
+  }
+
+  private syncDescription() {
+    const text = this.description;
+    this.descFallback.data = text;
+    const hasDescription = text.length > 0 || this.hasSlottedDescription();
+    this.descEl.hidden = !hasDescription;
+    if (hasDescription) this.input.setAttribute('aria-describedby', this.descId);
+    else this.input.removeAttribute('aria-describedby');
   }
 
   private configure() {
@@ -705,6 +744,7 @@ export class AccessibleDial extends HTMLElement {
     this.root.querySelector('[data-min]')!.textContent = isLong ? this.formatNumber(this.min) : this.formatValue(this.min);
     this.root.querySelector('[data-max]')!.textContent = isLong ? this.formatNumber(this.max) : this.formatValue(this.max);
     this.current = this.clampAndSnap(this.current);
+    this.syncDescription();
     this.refresh();
   }
 

@@ -36,7 +36,7 @@ export const componentPages: readonly ComponentPage[] = [
     tag: '<ag-slider>',
     primitive: 'ui-slider · role="slider"',
     description: 'Shadow-DOM encapsulated, form-associated range slider with native <label>, <output> (plus adaptive inline/below units), increment/decrement step buttons, and boundary announcements.',
-    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only', 'orientation (horizontal / vertical)', 'compact', 'heading'],
+    attributes: ['label', 'description (or slot="description")', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only', 'orientation (horizontal / vertical)', 'compact', 'heading'],
     events: ['input (live value)', 'change (committed)', 'valuechange / valuecommit (ui-slider)'],
     keyboard: [
       { keys: 'Left / Down', effect: 'Decrease by one step' },
@@ -47,6 +47,7 @@ export const componentPages: readonly ComponentPage[] = [
     audioCue: 'Pitch-mapped tick from 220 Hz to 880 Hz across the range; focus cue on entry.',
     code: `<ag-slider
   label="Audio output intensity"
+  description="Controls master volume for demo audio cues."
   name="intensity"
   min="0"
   max="100"
@@ -75,7 +76,7 @@ export const componentPages: readonly ComponentPage[] = [
     tag: '<ag-dial>',
     primitive: 'Shadow DOM rotary SVG + native <input type="range">',
     description: 'Shadow-DOM encapsulated, form-associated rotary dial with 270° arc gauge, exact numeric entry, pointer drag, repeat-enabled − / + step buttons, units, and pitch-mapped audio.',
-    attributes: ['label', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
+    attributes: ['label', 'description (or slot="description")', 'compact', 'min', 'max', 'step', 'value', 'units', 'unit', 'name', 'form', 'disabled', 'read-only'],
     events: ['input (live value)', 'change (committed)'],
     keyboard: [
       { keys: 'Left / Down', effect: 'Decrease by one step' },
@@ -86,6 +87,7 @@ export const componentPages: readonly ComponentPage[] = [
     audioCue: 'Pitch-mapped tick from 220 Hz to 880 Hz across the range; focus cue on entry.',
     code: `<ag-dial
   label="Dimmer level"
+  description="Adjusts target lamp brightness from 0% to 100%."
   name="dimmer"
   min="0"
   max="100"

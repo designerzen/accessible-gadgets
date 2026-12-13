@@ -26,7 +26,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Wraps a native `<label>` inside `<ui-field-label as-child>` and a native `<p>` inside `<ui-field-description as-child>`, binding both to the range input and `<ui-slider>`.',
+      'Wraps a native `<label>` inside `<ui-field-label as-child>` and binds an optional contextual `<p>` inside `<ui-field-description as-child>` only when `description` or `slot="description"` is provided, avoiding repetitive screen-reader instructions across multi-slider UIs.',
       'The visible `<output for>` links explicitly to the range input ID and uses `aria-live="off"` so screen readers announce the slider directly without duplicate speech.',
       'Form-associated `ElementInternals` preserves `FormData` submission, `form.reset()`, `read-only`, and `disabled` across the Shadow DOM boundary.',
     ],
@@ -538,7 +538,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       '4.1.3 Status Messages',
     ],
     semantics: [
-      'Pairs a native `<label for>` and `<output for>` with a native `<input type="range">` so assistive technology exposes standard slider semantics and `aria-valuetext`.',
+      'Pairs a native `<label for>` and `<output for>` with a native `<input type="range">` so assistive technology exposes standard slider semantics and `aria-valuetext`, binding `aria-describedby` only when an optional `description` attribute or `slot="description"` is supplied.',
       'Form-associated `ElementInternals` preserves `FormData` submission, `form.reset()`, `read-only`, and `disabled` across the Shadow DOM boundary.',
     ],
     keyboardMotor: [
