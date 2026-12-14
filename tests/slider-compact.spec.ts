@@ -39,8 +39,8 @@ test('compact faders have vertical geometry, keyboard control, and upward pointe
   await expect(slider.locator('output')).toHaveText('75%');
   await slider.getByRole('button', { name: 'Increase harmonies' }).click();
   await expect(slider.locator('output')).toHaveText('76%');
-  expect(await page.locator('form').evaluate(form => new FormData(form as HTMLFormElement).get('harmonies'))).toBe('76');
-  await page.locator('form').evaluate(form => (form as HTMLFormElement).reset());
+  expect(await page.locator('form.fader-bank').evaluate(form => new FormData(form as HTMLFormElement).get('harmonies'))).toBe('76');
+  await page.locator('form.fader-bank').evaluate(form => (form as HTMLFormElement).reset());
   await expect(slider.locator('output')).toHaveText('25%');
 
   await slider.evaluate(el => el.setAttribute('orientation', 'horizontal'));

@@ -58,6 +58,75 @@ test('slider changes in real time with buttons, keyboard and pointer', async ({ 
   expect(errors).toEqual([]);
 });
 
+test('values written by code are shown without input, change or sound, like a native range', async ({ page }) => {
+  await page.goto('/');
+  const slider = page.locator('ag-slider');
+  await slider.evaluate((el: HTMLElement & { value: number }) => {
+    (window as unknown as { events: string[] }).events = [];
+    for (const type of ['input', 'change']) {
+      el.addEventListener(type, () => (window as unknown as { events: string[] }).events.push(type));
+    }
+    el.value = 70;
+  });
+  await expect(slider.locator('output')).toHaveText('70%');
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
+  await expect(slider.locator('output')).toHaveText('71%');
+  expect(await page.evaluate(() => (window as unknown as { events: string[] }).events)).toEqual(['input', 'change']);
+});
+
+test('min, max, step, disabled, read-only and button-step are properties too', async ({ page }) => {
+  await page.goto('/');
+  const slider = page.locator('ag-slider');
+  const range = slider.locator('input[type="range"]');
+  await slider.evaluate((el: HTMLElement & { min: number; max: number; step: number; buttonStep: number; value: number }) => {
+    el.min = 10;
+    el.max = 300;
+    el.step = 1;
+    el.buttonStep = 5;
+    el.value = 100;
+  });
+  await expect(range).toHaveAttribute('max', '300');
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
+  await expect(slider.locator('output')).toHaveText('105%');
+  await slider.evaluate((el: HTMLElement & { value: number }) => { el.value = 298; });
+  await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
+  await expect(slider.locator('output')).toHaveText('300%');
+  await slider.evaluate((el: HTMLElement & { disabled: boolean }) => { el.disabled = true; });
+  await expect(slider).toHaveAttribute('disabled', '');
+  await expect(page.getByRole('button', { name: 'Increase audio output intensity' })).toBeDisabled();
+  await slider.evaluate((el: HTMLElement & { disabled: boolean; readOnly: boolean }) => { el.disabled = false; el.readOnly = true; });
+  await expect(slider).not.toHaveAttribute('disabled', '');
+  await expect(slider).toHaveAttribute('read-only', '');
+});
+
+test('compact horizontal sliders sit on one row, and stack when narrow', async ({ page }) => {
+  await page.goto('/components/slider/compact/');
+  const slider = page.locator('.inline-bank ag-slider').first();
+  const boxes = async () => {
+    const [label, minus, control, plus, output] = await Promise.all(
+      ['label', '[data-step="minus"]', 'ui-slider-control', '[data-step="plus"]', 'output'].map(s => slider.locator(s).boundingBox())
+    );
+    return { label: label!, minus: minus!, control: control!, plus: plus!, output: output! };
+  };
+  await slider.evaluate(el => { el.style.width = '36rem'; });
+  let b = await boxes();
+  expect(b.minus.width).toBeGreaterThanOrEqual(44);
+  expect(b.minus.height).toBeGreaterThanOrEqual(44);
+  expect(await slider.evaluate(el => el.getBoundingClientRect().height)).toBeLessThan(60);
+  expect(b.label.x + b.label.width).toBeLessThanOrEqual(b.minus.x);
+  expect(b.minus.x + b.minus.width).toBeLessThanOrEqual(b.control.x);
+  expect(b.control.x + b.control.width).toBeLessThanOrEqual(b.plus.x);
+  expect(b.plus.x + b.plus.width).toBeLessThanOrEqual(b.output.x);
+  await expect(slider.locator('.slider-scale')).toBeHidden();
+  await expect(slider.locator('output')).toHaveText('120 BPM');
+
+  await slider.evaluate(el => { el.style.width = '16rem'; });
+  b = await boxes();
+  expect(b.minus.y).toBeGreaterThanOrEqual(b.label.y + b.label.height - 1);
+  expect(b.minus.y).toEqual(b.plus.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+});
+
 test('decimal steps, forms, reset, disabled, and read-only', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {

@@ -6,6 +6,8 @@ import './repeat-button';
 
 const INLINE_UNIT_MAX_LENGTH = 2;
 const TIGHT_UNIT_RE = /^[%°′″]/;
+/** Value changes that come from code or a form rather than from the person. */
+const SILENT_REASONS = new Set(['imperative', 'reset', 'restore']);
 
 let nextId = 0;
 
@@ -13,6 +15,8 @@ const SLIDER_STYLES = `
 :host {
   display: block;
   width: 100%;
+  /* The readout and compact layout size to the slider, not the viewport. */
+  container: ag-slider / inline-size;
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
@@ -75,7 +79,7 @@ ui-field-label > label {
   min-width: 0;
   max-width: 100%;
   font-family: var(--ag-font-heading, inherit);
-  font-size: clamp(1.25rem, 3.5vw, 2.25rem);
+  font-size: clamp(1.25rem, 6cqi, 2.25rem);
   font-weight: 500;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
@@ -420,6 +424,60 @@ ui-slider-thumb {
 :host([compact][orientation="vertical"]) ui-slider-control {
   height: var(--ag-slider-height, 300px);
 }
+/* Compact horizontal: one row of label, −, track, +, readout, as tall as a step button. */
+:host([compact]:not([orientation="vertical"])) ui-slider {
+  grid-template-columns: auto var(--step-button-size) minmax(4rem, 1fr) var(--step-button-size) auto;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+:host([compact]:not([orientation="vertical"])) label[data-slot="field-label"],
+:host([compact]:not([orientation="vertical"])) ui-field-label > label {
+  grid-column: 1;
+  grid-row: 1;
+  white-space: nowrap;
+}
+:host([compact]:not([orientation="vertical"])) .step-button { grid-row: 1; }
+:host([compact]:not([orientation="vertical"])) [data-step="minus"] { grid-column: 2; }
+:host([compact]:not([orientation="vertical"])) [data-step="plus"] { grid-column: 4; }
+:host([compact]:not([orientation="vertical"])) ui-slider-control {
+  grid-column: 3;
+  grid-row: 1;
+  height: var(--step-button-size);
+}
+:host([compact]:not([orientation="vertical"])) .slider-output {
+  grid-column: 5;
+  grid-row: 1;
+  font-family: var(--ag-font-body, inherit);
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+:host([compact]:not([orientation="vertical"])) .slider-output[data-unit-layout="below"] {
+  flex-direction: row;
+  align-items: baseline;
+}
+:host([compact]:not([orientation="vertical"])) .slider-output[data-unit-layout="below"] .slider-unit {
+  font-family: var(--ag-font-body, inherit);
+  font-size: 0.75em;
+  white-space: nowrap;
+}
+:host([compact]:not([orientation="vertical"])) .slider-scale { display: none; }
+/* Too narrow for one row: the label and readout share a row above the buttons and track. */
+@container ag-slider (inline-size < 22rem) {
+  :host([compact]:not([orientation="vertical"])) ui-slider {
+    grid-template-columns: var(--step-button-size) minmax(0, 1fr) auto var(--step-button-size);
+  }
+  :host([compact]:not([orientation="vertical"])) label[data-slot="field-label"],
+  :host([compact]:not([orientation="vertical"])) ui-field-label > label {
+    grid-column: 1 / 3;
+  }
+  :host([compact]:not([orientation="vertical"])) .slider-output { grid-column: 3 / 5; }
+  :host([compact]:not([orientation="vertical"])) .step-button,
+  :host([compact]:not([orientation="vertical"])) ui-slider-control { grid-row: 2; }
+  :host([compact]:not([orientation="vertical"])) [data-step="minus"] { grid-column: 1; }
+  :host([compact]:not([orientation="vertical"])) ui-slider-control { grid-column: 2 / 4; }
+  :host([compact]:not([orientation="vertical"])) [data-step="plus"] { grid-column: 4; }
+}
 :host([compact]) p[data-slot="field-description"],
 :host([compact]) ui-field-description > p {
   position: absolute;
@@ -487,7 +545,7 @@ ui-slider-thumb {
 export class AccessibleSlider extends HTMLElement {
   static formAssociated = true;
   static observedAttributes = ['label', 'description', 'min', 'max', 'step', 'disabled', 'read-only', 'name', 'form', 'units', 'unit',
-    'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate', 'orientation', 'compact', 'heading'];
+    'repeat-after', 'repeat-rate', 'shift-rate', 'alt-rate', 'ctrl-rate', 'orientation', 'compact', 'heading', 'button-step'];
 
   private internals = this.attachInternals();
   private root = this.attachShadow({ mode: 'open' });
@@ -519,13 +577,15 @@ export class AccessibleSlider extends HTMLElement {
     this.slider.addEventListener('valuechange', event => {
       if (event.defaultPrevented) return;
       const value = Number(event.detail.value);
+      // Like a native range, a value written by code is shown but not announced, heard or reported.
+      const person = this.buttonChange || !SILENT_REASONS.has(event.detail.reason);
       // SDK events are cancellable requests. Wait for other listeners before feedback.
       queueMicrotask(() => {
         if (event.defaultPrevented || !this.isConnected) return;
         const changed = value !== this.current;
         this.current = value;
         this.refresh();
-        if (changed && event.detail.reason !== 'reset') {
+        if (changed && person) {
           pulse(this.output);
           void audio.play('tick', valuePitch(value, this.min, this.max));
           this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
@@ -582,8 +642,23 @@ export class AccessibleSlider extends HTMLElement {
   get orientation(): 'horizontal' | 'vertical' { return this.getAttribute('orientation') === 'vertical' ? 'vertical' : 'horizontal'; }
   set orientation(value: 'horizontal' | 'vertical') { this.setAttribute('orientation', value); }
   get min() { const value = Number(this.getAttribute('min') ?? 0); return Number.isFinite(value) ? value : 0; }
+  set min(value: number) { this.setAttribute('min', String(value)); }
   get max() { const value = Number(this.getAttribute('max') ?? 100); return Number.isFinite(value) && value > this.min ? value : this.min + 100; }
+  set max(value: number) { this.setAttribute('max', String(value)); }
   get step() { const value = Number(this.getAttribute('step') ?? 1); return Number.isFinite(value) && value > 0 ? value : 1; }
+  set step(value: number) { this.setAttribute('step', String(value)); }
+  /** How far each −/+ press moves the value: a whole number of steps, one step by default. */
+  get buttonStep() {
+    const value = Number(this.getAttribute('button-step'));
+    return this.hasAttribute('button-step') && Number.isFinite(value) && value > 0
+      ? Math.max(1, Math.round(value / this.step)) * this.step
+      : this.step;
+  }
+  set buttonStep(value: number) { this.setAttribute('button-step', String(value)); }
+  get disabled() { return this.hasAttribute('disabled'); }
+  set disabled(value: boolean) { this.toggleAttribute('disabled', Boolean(value)); }
+  get readOnly() { return this.hasAttribute('read-only'); }
+  set readOnly(value: boolean) { this.toggleAttribute('read-only', Boolean(value)); }
   get units(): string { return (this.getAttribute('units') ?? this.getAttribute('unit') ?? '').trim(); }
   set units(value: string | null) {
     const normalized = value?.trim() ?? '';
@@ -631,17 +706,17 @@ export class AccessibleSlider extends HTMLElement {
       <legend class="slider-heading" aria-hidden="true"></legend>
       <ui-field>
         <ui-slider default-value="${this.initialValue}" min="${this.min}" max="${this.max}" step="${this.step}" aria-labelledby="${id}-label">
-          <ui-field-label as-child><label id="${id}-label"></label></ui-field-label>
-          <output class="slider-output" id="${id}-output" aria-live="off"><span class="slider-value" data-value></span><span class="slider-unit" data-unit hidden></span></output>
-          <ag-repeat-button><button type="button" class="step-button" data-step="minus"><span aria-hidden="true">−</span></button></ag-repeat-button>
-          <ui-slider-control>
-            <ui-slider-track>
-              <ui-slider-indicator></ui-slider-indicator>
-              <ui-slider-thumb></ui-slider-thumb>
+          <ui-field-label as-child><label id="${id}-label" part="label"></label></ui-field-label>
+          <output class="slider-output" id="${id}-output" aria-live="off" part="output"><span class="slider-value" data-value part="value"></span><span class="slider-unit" data-unit part="unit" hidden></span></output>
+          <ag-repeat-button><button type="button" class="step-button" data-step="minus" part="step-button decrement"><span aria-hidden="true">−</span></button></ag-repeat-button>
+          <ui-slider-control part="control">
+            <ui-slider-track part="track">
+              <ui-slider-indicator part="indicator"></ui-slider-indicator>
+              <ui-slider-thumb part="thumb"></ui-slider-thumb>
             </ui-slider-track>
           </ui-slider-control>
-          <ag-repeat-button><button type="button" class="step-button" data-step="plus"><span aria-hidden="true">+</span></button></ag-repeat-button>
-          <p class="slider-scale" aria-hidden="true"><span data-min></span><span class="slider-zero" hidden>0</span><span data-max></span></p>
+          <ag-repeat-button><button type="button" class="step-button" data-step="plus" part="step-button increment"><span aria-hidden="true">+</span></button></ag-repeat-button>
+          <p class="slider-scale" aria-hidden="true" part="scale"><span data-min></span><span class="slider-zero" hidden>0</span><span data-max></span></p>
         </ui-slider>
         <p id="${id}-desc" hidden><slot name="description"></slot></p>
         <p class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-announcement></p>
@@ -788,7 +863,8 @@ export class AccessibleSlider extends HTMLElement {
     if (button.getAttribute('aria-disabled') === 'true') return;
     const before = this.value;
     this.buttonChange = true;
-    const accepted = this.slider.api.setValue(Number((before + direction * this.step).toFixed(10)));
+    const target = Math.min(this.max, Math.max(this.min, before + direction * this.buttonStep));
+    const accepted = this.slider.api.setValue(Number(target.toFixed(10)));
     if (!accepted) this.buttonChange = false;
     queueMicrotask(() => {
       if (accepted && this.value !== before) this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));

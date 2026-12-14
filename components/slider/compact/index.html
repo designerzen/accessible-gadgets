@@ -20,6 +20,12 @@
         <ag-slider orientation="vertical" compact heading="SFX" label="Samples" name="samples" value="20" units="%"></ag-slider>
         <ag-slider orientation="vertical" compact heading="Person Trim" label="Person Trim" name="person-trim" value="77" units="%"></ag-slider>
       </form>
+      <h2>Compact inline sliders</h2>
+      <p>Without a vertical orientation, <code>compact</code> puts the label, buttons, track and readout on one row for toolbars. When the slider is narrow, the label and readout move above the track.</p>
+      <form class="inline-bank" aria-label="Session controls">
+        <ag-slider compact label="Tempo" name="tempo" min="10" max="303" value="120" units="BPM"></ag-slider>
+        <ag-slider compact label="Volume" name="volume" value="80" units="%" button-step="5"></ag-slider>
+      </form>
       <p class="hint">Drag upward to increase. Use −/+ for single steps or hold to repeat. Arrow Up/Down, Page Up/Down, Home, and End work from the handle.</p>
     </main>
     <script type="module">
