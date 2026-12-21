@@ -127,6 +127,27 @@ test('compact horizontal sliders sit on one row, and stack when narrow', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
 });
 
+test('the thumb ring stays clear of the step buttons at the minimum and maximum', async ({ page }) => {
+  await page.goto('/components/slider/compact/');
+  const slider = page.locator('.inline-bank ag-slider').first();
+  // The ring is the thumb's ::before: its border box plus the 4px halo drawn by box-shadow.
+  const ring = () => slider.locator('ui-slider-thumb').evaluate(el => {
+    const box = el.getBoundingClientRect();
+    const style = getComputedStyle(el, '::before');
+    const radius = parseFloat(style.width) / 2 + 4;
+    const centre = box.x + box.width / 2;
+    return { left: centre - radius, right: centre + radius };
+  });
+  for (const width of ['36rem', '16rem']) {
+    await slider.evaluate((el, w) => { el.style.width = w; }, width);
+    const [minus, plus] = await Promise.all(['[data-step="minus"]', '[data-step="plus"]'].map(s => slider.locator(s).boundingBox()));
+    await slider.evaluate(el => { (el as HTMLElement & { value: number }).value = Number(el.getAttribute('min') ?? 0); });
+    expect((await ring()).left).toBeGreaterThanOrEqual(minus!.x + minus!.width);
+    await slider.evaluate(el => { (el as HTMLElement & { value: number }).value = Number(el.getAttribute('max') ?? 100); });
+    expect((await ring()).right).toBeLessThanOrEqual(plus!.x);
+  }
+});
+
 test('decimal steps, forms, reset, disabled, and read-only', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {

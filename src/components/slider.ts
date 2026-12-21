@@ -191,6 +191,9 @@ ui-slider-control {
   /* Override the SDK's inline touch-action:none so vertical scrolling and pinch zoom work. */
   touch-action: pan-y pinch-zoom !important;
   position: relative;
+  /* The thumb is centred on the track's ends, so inset the track by its radius (24px ring plus
+     4px halo) to keep it off the step buttons at the minimum and maximum. */
+  padding-inline: var(--ag-thumb-inset, 16px);
 }
 ui-slider-track {
   display: block;
@@ -239,7 +242,7 @@ ui-slider-thumb[data-dragging]::before {
   position: relative;
   display: flex;
   justify-content: space-between;
-  margin: 0;
+  margin: 0 var(--ag-thumb-inset, 16px);
   padding-top: 10px;
   font-family: var(--ag-font-mono, ui-monospace, monospace);
   font-size: 0.75rem;
@@ -338,6 +341,7 @@ ui-slider-thumb {
   justify-content: center;
   height: var(--ag-slider-height, 360px);
   padding-block: 22px;
+  padding-inline: 0;
   touch-action: pan-x pinch-zoom !important;
 }
 :host([orientation="vertical"]) ui-slider-control::before,
