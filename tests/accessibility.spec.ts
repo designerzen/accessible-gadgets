@@ -66,12 +66,12 @@ test('keyboard focus remains visible and states remain usable in forced colors',
   expect(await selected.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
   await page.getByRole('switch', { name: 'Enable desktop break reminders' }).press('Space');
   await expect(page.getByRole('switch', { name: 'Enable desktop break reminders' })).toBeChecked();
-  const slider = page.locator('ag-slider input[type="range"]');
+  const slider = page.locator('.slider-card ag-slider input[type="range"]');
   await slider.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('ag-slider output')).toHaveText('51%');
-  expect(await page.locator('ag-slider ui-slider-thumb').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
-  expect(await page.locator('ag-slider output').evaluate(el => el.getAnimations().length)).toBe(0);
+  await expect(page.locator('.slider-card ag-slider output')).toHaveText('51%');
+  expect(await page.locator('.slider-card ag-slider ui-slider-thumb').evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
+  expect(await page.locator('.slider-card ag-slider output').evaluate(el => el.getAnimations().length)).toBe(0);
 });
 
 test('invalid input has an associated persistent error and character counts avoid per-key announcements', async ({ page }) => {

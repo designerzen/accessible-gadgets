@@ -56,6 +56,7 @@ The collection includes 26 examples across 24 reusable custom elements. Each com
 | `ag-accordion` | `ui-accordion` | Multi-section expanded/collapsed status and distinct on/off cues |
 | `ag-tabs` | `ui-tabs` | Tab selection status and pitch by tab position |
 | `ag-dialog` | `ui-dialog` | Modal open/closed status and distinct on/off cues |
+| `ag-popover` | `ui-popover` | Non-modal panel behind a trigger button; open/closed status named by `label`, on/off cues |
 | `ag-progress` | `ui-progress` | Percentage and explicit progress/completion cue |
 | `ag-meter` | `ui-meter` | Measurement and explicit level cue |
 | `ag-link` | Native anchor | Focus and activation feedback |
@@ -163,7 +164,7 @@ Repetition stops on release, pointer cancellation, leaving the control, losing f
 
 ## Compose the other widgets
 
-The remaining 14 `<ag-*>` custom elements attach an open Shadow DOM `<slot>` for host flex/gap layout and adopt tag-scoped `@layer ag-components` constructed stylesheets onto their root node (`Document` or `ShadowRoot`) with `var(--ag-*, <fallback>)` defaults, while demo chrome styling stays isolated inside `@layer ag-demo`. Each wrapper enhances the semantic UI SDK and native HTML supplied inside it—keeping labels, descriptions, form names, defaults, constraints, disabled states, and event cancellation under the application's control. Put options on the underlying UI SDK element or native input according to its docs.
+The remaining 15 `<ag-*>` custom elements attach an open Shadow DOM `<slot>` for host flex/gap layout and adopt tag-scoped `@layer ag-components` constructed stylesheets onto their root node (`Document` or `ShadowRoot`) with `var(--ag-*, <fallback>)` defaults, while demo chrome styling stays isolated inside `@layer ag-demo`. Each wrapper enhances the semantic UI SDK and native HTML supplied inside it—keeping labels, descriptions, form names, defaults, constraints, disabled states, and event cancellation under the application's control. Put options on the underlying UI SDK element or native input according to its docs.
 
 ```ts
 import './src/components/checkbox';
@@ -198,6 +199,8 @@ soundButton.addEventListener('click', () => {
 ```
 
 `data-feedback` identifies the element where the wrapper writes visible status text. A wrapper emits a bubbling `feedback` event with `{ text }` in its detail. UI SDK events remain available on their original elements. `<ag-number>` enhances a native `<input type="number">`; its boolean `text` attribute switches it to a text input. `<ag-number>` also accepts an optional boolean `slider` attribute (or `.slider` property) to mount a synchronized, Shadow DOM-encapsulated range slider track inside the field without duplicating form submission. See `src/collection-markup.ts` and `src/collection.ts` for complete composition examples for every control. All components can also be registered with `import './src/components/index'`.
+
+`<ag-popover>` keeps occasional settings one press away from a compact toolbar readout. Put the current value on the trigger button and the controls that change it in `<ui-popover-content>`; `side` and `align` there place the panel, and it flips when the viewport has no room. The panel is non-modal: Escape, an outside press, or focus leaving it closes the panel and returns focus to the trigger, while selects and other popups opened inside it keep it open. `label` names the open and closed report, `no-caret` hides the chevron on icon triggers, and `--ag-popover-width` and `--ag-popover-layer` size and stack the panel.
 
 Progress and meter updates are silent by default. After an explicit user request, dispatch `new Event('announce')` on `ag-progress` or `ag-meter` to report the current value visually and audibly. The demo uses a step button for progress and a read button for the meter; it does not start a background task or upload any files.
 

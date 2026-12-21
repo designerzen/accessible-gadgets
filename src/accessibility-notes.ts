@@ -785,6 +785,35 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Manual check needed: test background inertness and VoiceOver virtual cursor containment on iOS Safari.',
     ],
   },
+  popover: {
+    summary:
+      'Non-modal panel anchored to a trigger button that groups occasional settings behind a compact readout, closing on Escape, outside press or focus leaving, and restoring focus to the trigger.',
+    criteria: [
+      '1.3.1 Info & Relationships',
+      '1.4.13 Content on Hover or Focus',
+      '2.1.1 Keyboard',
+      '2.1.2 No Keyboard Trap',
+      '2.4.3 Focus Order',
+      '2.5.5 Target Size (AAA)',
+      '4.1.2 Name, Role, Value',
+    ],
+    semantics: [
+      'The trigger exposes `aria-expanded` and `aria-controls`; the panel is `role="dialog"`, named by `<ui-popover-title>`.',
+      'Reports open and closed state in the polite status region, named by the `label` attribute.',
+    ],
+    keyboardMotor: [
+      'Opens only on press, never on hover, so the panel cannot appear unasked; moves focus inside on open and back to the trigger on Escape.',
+      'Trigger buttons keep >= 44×44 CSS-pixel targets, including icon-only triggers.',
+    ],
+    visualSensory: [
+      'A chevron on the trigger turns when the panel is open; the panel has a high-contrast border and elevation shadow.',
+      'The opening animation is skipped under `prefers-reduced-motion`; plays distinct "on" and "off" cues when sound is enabled.',
+    ],
+    cognitivePlatform: [
+      'Keeps the toolbar short by showing the current value on the trigger and the controls that change it one press away.',
+      'Manual check needed: confirm screen readers announce the expanded state and the panel name in NVDA, JAWS and VoiceOver.',
+    ],
+  },
   figure: {
     summary:
       'Wraps native `<figure>`, `<picture>`, `<source>`, `<img>`, and `<figcaption>` with smart `alt` resolution, six container-responsive image placements, and keyboard/button/pointer resizing.',

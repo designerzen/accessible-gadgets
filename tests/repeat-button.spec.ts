@@ -124,7 +124,7 @@ for (const reason of ['leave', 'cancel', 'blur', 'escape', 'disabled', 'aria-dis
 test('slider forwards repeat settings, emits changes and stops at the bounds', async ({ page }) => {
   await page.goto('/');
   await freezeClock(page);
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   await slider.evaluate(el => {
     el.setAttribute('repeat-after', '100');
     el.setAttribute('repeat-rate', '20');

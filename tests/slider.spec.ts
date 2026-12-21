@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('zero marker follows bounds that cross zero', async ({ page }) => {
   await page.goto('/');
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   const marker = slider.locator('.slider-zero');
   await expect(marker).toBeHidden();
 
@@ -34,7 +34,7 @@ test('slider changes in real time with buttons, keyboard and pointer', async ({ 
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   const range = slider.locator('input[type="range"]');
   await expect(slider.locator('output')).toHaveText('50%');
   await page.getByRole('button', { name: 'Increase audio output intensity' }).click();
@@ -60,7 +60,7 @@ test('slider changes in real time with buttons, keyboard and pointer', async ({ 
 
 test('values written by code are shown without input, change or sound, like a native range', async ({ page }) => {
   await page.goto('/');
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   await slider.evaluate((el: HTMLElement & { value: number }) => {
     (window as unknown as { events: string[] }).events = [];
     for (const type of ['input', 'change']) {
@@ -76,7 +76,7 @@ test('values written by code are shown without input, change or sound, like a na
 
 test('min, max, step, disabled, read-only and button-step are properties too', async ({ page }) => {
   await page.goto('/');
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   const range = slider.locator('input[type="range"]');
   await slider.evaluate((el: HTMLElement & { min: number; max: number; step: number; buttonStep: number; value: number }) => {
     el.min = 10;
@@ -180,7 +180,7 @@ for (const config of [
 
 test('units displays beside short units and below longer units, with unit fallback', async ({ page }) => {
   await page.goto('/components/slider/');
-  const slider = page.locator('ag-slider');
+  const slider = page.locator('.slider-card ag-slider');
   const output = slider.locator('output');
   const valueEl = slider.locator('[data-value]');
   const unitEl = slider.locator('[data-unit]');

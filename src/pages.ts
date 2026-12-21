@@ -972,6 +972,41 @@ export const componentPages: readonly ComponentPage[] = [
     ],
   },
   {
+    slug: 'popover',
+    guidance: { use: 'Keeping occasional settings one press away from a compact toolbar readout.', example: 'Show "120 BPM" in a toolbar and open the tempo, swing and clock settings beneath it.', instead: 'Use a dialog when the task needs the person’s full attention, or inline controls when they are adjusted constantly.' },
+    title: 'Popover',
+    card: 'ag-popover-28',
+    tag: '<ag-popover>',
+    primitive: 'ui-popover · non-modal disclosure anchored to its trigger',
+    description: 'Non-modal panel anchored to a trigger button, for grouped controls behind a compact readout. Escape, an outside press or focus leaving closes it and returns focus to the trigger.',
+    attributes: ['label (names the open / closed report)', 'no-caret', 'default-open (ui-popover)', 'side / align (ui-popover-content)'],
+    events: ['openchange / openchangecomplete (ui-popover)', 'feedback (detail: { text })'],
+    keyboard: [
+      { keys: 'Enter / Space', effect: 'Open or close the panel from its trigger button' },
+      { keys: 'Tab / Shift + Tab', effect: 'Move through the controls in the panel; leaving it closes the panel' },
+      { keys: 'Escape', effect: 'Close the panel and return focus to the trigger' },
+    ],
+    audioCue: 'Plays "on" when the panel opens and "off" when it closes.',
+    code: `<ag-popover label="Tempo settings">
+  <ui-popover>
+    <ui-popover-trigger>
+      <button type="button"><span>120 BPM</span><span class="sr-only">, tempo settings</span></button>
+    </ui-popover-trigger>
+    <ui-popover-content side="bottom" align="start" hidden>
+      <ui-popover-title>Tempo</ui-popover-title>
+      <ag-slider label="Tempo" min="40" max="240" value="120" units="BPM" compact></ag-slider>
+      <ag-slider label="Swing" min="0" max="100" value="0" units="%" compact></ag-slider>
+    </ui-popover-content>
+  </ui-popover>
+  <p data-feedback role="status" aria-atomic="true" class="sr-only">Tempo settings closed</p>
+</ag-popover>`,
+    checks: [
+      'Open the panel from its trigger and confirm focus moves to the first control inside.',
+      'Press Escape and confirm the panel closes and focus returns to the trigger.',
+      'Tab past the last control and confirm the panel closes on its own.',
+    ],
+  },
+  {
     slug: 'figure',
     guidance: { use: 'Presenting an image, diagram or chart with a caption and text alternative.', example: 'Inspect a chart at full size.', instead: 'Use text or a table when exact values are the main task; explain essential visual information in text.' },
     title: 'Figure',

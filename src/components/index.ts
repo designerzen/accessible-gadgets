@@ -21,6 +21,7 @@ import './details';
 import './accordion';
 import './tabs';
 import './dialog';
+import './popover';
 import './progress';
 import './meter';
 import './link';
