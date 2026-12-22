@@ -770,6 +770,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
     ],
     semantics: [
       'Exposes `role="dialog"` and `aria-modal="true"` linked to `<ui-dialog-title>` via `aria-labelledby` and `<ui-dialog-description>` via `aria-describedby`.',
+      'The `bare` mode hides the title visually but keeps it as the accessible name.',
       'Uses a semantic `<menu>` for dialog actions and reports open/closed state in the polite status region.',
     ],
     keyboardMotor: [
@@ -781,7 +782,7 @@ export const accessibilityBreakdowns: Record<ComponentSlug, AccessibilityBreakdo
       'Plays distinct "on" and "off" audio cues on open and close when sound is enabled.',
     ],
     cognitivePlatform: [
-      'Provides both an explicit Cancel and Done action so users always have a clear exit path.',
+      'Provides both an explicit Cancel and Done action so users always have a clear exit path; `confirm` mode keeps the close button when no other close action exists.',
       'Manual check needed: test background inertness and VoiceOver virtual cursor containment on iOS Safari.',
     ],
   },

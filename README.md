@@ -164,6 +164,39 @@ Repetition stops on release, pointer cancellation, leaving the control, losing f
 
 ## Compose the other widgets
 
+`ag-dialog` gives `<ui-dialog-content>` `title`, `close` and `footer` slots around
+its default body slot. Set `mode` on `<ag-dialog>` to choose how much of that
+chrome is shown; it can be changed at any time:
+
+| `mode` | Title | Close slot | Footer | Use for |
+| --- | --- | --- | --- | --- |
+| `standard` (default) | Sticky bar | In the bar | Shown | Tasks and longer content |
+| `confirm` | In the flow, no bar | Hidden | Shown | A decision made with the footer actions |
+| `bare` | Visually hidden, still names the dialog | Floats over the body | Hidden | Media and custom layouts |
+
+A mode never hides the last close control: `confirm` keeps the close slot when the
+dialog has no other `ui-dialog-close`, and `bare` keeps the footer when the close
+slot is empty. Always supply a title.
+
+```html
+<ag-dialog mode="standard">
+  <ui-dialog>
+    <ui-dialog-trigger><button type="button">Open report</button></ui-dialog-trigger>
+    <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+    <ui-dialog-content hidden>
+      <ui-dialog-title slot="title">Report</ui-dialog-title>
+      <ui-dialog-close slot="close">
+        <button type="button" aria-label="Close dialog">×</button>
+      </ui-dialog-close>
+      <p>Your report is ready.</p>
+      <menu slot="footer" class="dialog-actions">
+        <li><ui-dialog-close><button type="button">Done</button></ui-dialog-close></li>
+      </menu>
+    </ui-dialog-content>
+  </ui-dialog>
+</ag-dialog>
+```
+
 The remaining 15 `<ag-*>` custom elements attach an open Shadow DOM `<slot>` for host flex/gap layout and adopt tag-scoped `@layer ag-components` constructed stylesheets onto their root node (`Document` or `ShadowRoot`) with `var(--ag-*, <fallback>)` defaults, while demo chrome styling stays isolated inside `@layer ag-demo`. Each wrapper enhances the semantic UI SDK and native HTML supplied inside it—keeping labels, descriptions, form names, defaults, constraints, disabled states, and event cancellation under the application's control. Put options on the underlying UI SDK element or native input according to its docs.
 
 ```ts

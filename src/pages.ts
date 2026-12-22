@@ -939,8 +939,8 @@ export const componentPages: readonly ComponentPage[] = [
     card: 'ag-dialog-26',
     tag: '<ag-dialog>',
     primitive: 'ui-dialog · role="dialog" + modal focus management',
-    description: 'Modal dialog overlay with labelled title and description, focus containment, Escape and backdrop dismissal, focus restoration, and open/close cues.',
-    attributes: ['default-open', 'open', 'modal'],
+    description: 'Modal dialog with a sticky title bar, close button and footer slots, modes that hide some of that chrome, focus containment, Escape and backdrop dismissal, focus restoration, and open/close cues.',
+    attributes: ['mode (standard | confirm | bare)', 'slot="title | close | footer" (children of ui-dialog-content)', 'default-open', 'open', 'modal'],
     events: ['openchange / openchangecomplete (ui-dialog)', 'feedback (detail: { text })'],
     keyboard: [
       { keys: 'Enter / Space', effect: 'Open the dialog from its trigger button' },
@@ -948,16 +948,17 @@ export const componentPages: readonly ComponentPage[] = [
       { keys: 'Escape', effect: 'Close the dialog and return focus to the trigger' },
     ],
     audioCue: 'Plays "on" when the dialog opens and "off" when it closes.',
-    code: `<ag-dialog>
+    code: `<ag-dialog mode="standard">
   <ui-dialog>
     <ui-dialog-trigger>
       <button type="button">Open export summary</button>
     </ui-dialog-trigger>
     <ui-dialog-backdrop hidden></ui-dialog-backdrop>
     <ui-dialog-content hidden>
-      <ui-dialog-title>Export accessibility report</ui-dialog-title>
+      <ui-dialog-title slot="title">Export accessibility report</ui-dialog-title>
+      <ui-dialog-close slot="close"><button type="button" aria-label="Close dialog">×</button></ui-dialog-close>
       <ui-dialog-description>Your report includes component specs, WCAG criteria, and contrast measurements in plain JSON.</ui-dialog-description>
-      <menu class="dialog-actions">
+      <menu slot="footer" class="dialog-actions">
         <li><ui-dialog-close><button type="button">Cancel</button></ui-dialog-close></li>
         <li><ui-dialog-close><button type="button" class="primary-button">Done</button></ui-dialog-close></li>
       </menu>
@@ -967,6 +968,7 @@ export const componentPages: readonly ComponentPage[] = [
 </ag-dialog>`,
     checks: [
       'Open the dialog and confirm focus moves inside the modal.',
+      'Compare the confirm mode (no close button) and bare mode (no visible title bar), and confirm each dialog is still announced by its title.',
       'Press Escape or activate Done and confirm focus returns to the trigger button.',
       'Enable sound and verify distinct open and close cues.',
     ],

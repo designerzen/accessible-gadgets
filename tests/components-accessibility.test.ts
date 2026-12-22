@@ -1063,10 +1063,79 @@ describe('Component accessibility and inclusion behaviors', () => {
     expect(status.textContent).toBe('Dialog open');
     await runAxe();
 
+    const content = document.querySelector<HTMLElement>('ui-dialog-content')!;
+    const header = content.shadowRoot!.querySelector('header')!;
+    const body = document.createElement('p');
+    body.style.height = '1500px';
+    body.textContent = 'Long dialog content';
+    content.append(body);
+    await nextFrame();
+    const top = header.getBoundingClientRect().top;
+    content.scrollTop = 300;
+    await nextFrame();
+    expect(content.scrollTop).toBeGreaterThan(0);
+    expect(Math.abs(header.getBoundingClientRect().top - top)).toBeLessThan(2);
+    await page.getByRole('button', { name: 'Close dialog', exact: true }).click();
+    await nextFrame();
+    expect(status.textContent).toBe('Dialog closed');
+    expect(document.activeElement).toBe(trigger);
+    body.remove();
+    await userEvent.click(trigger);
+    await nextFrame();
+
     await page.getByRole('button', { name: 'Done' }).click();
     await nextFrame();
     expect(status.textContent).toBe('Dialog closed');
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('ag-dialog modes hide chrome while keeping a name and a visible way out', async () => {
+    const mounted = mountPage('dialog');
+    cleanup = mounted.dispose;
+    await nextFrame();
+
+    const host = document.querySelector<HTMLElement>('ag-dialog')!;
+    const content = host.querySelector<HTMLElement>('ui-dialog-content')!;
+    const close = content.querySelector<HTMLElement>('[slot="close"] button')!;
+    const footer = content.querySelector<HTMLElement>('[slot="footer"]')!;
+    const title = content.querySelector<HTMLElement>('ui-dialog-title')!;
+    const open = () => userEvent.click(host.querySelector('ui-dialog-trigger button')!);
+    const dialog = page.getByRole('dialog', { name: 'Export accessibility report' });
+
+    host.setAttribute('mode', 'confirm');
+    await open();
+    await nextFrame();
+    await expect.element(dialog).toBeVisible();
+    expect(close.checkVisibility()).toBe(false);
+    expect(footer.checkVisibility()).toBe(true);
+    expect(document.activeElement?.textContent).toBe('Cancel');
+    await runAxe();
+
+    // Without footer actions the close button is the only way out, so it stays.
+    footer.remove();
+    await nextFrame();
+    expect(close.checkVisibility()).toBe(true);
+    content.append(footer);
+    await nextFrame();
+    expect(close.checkVisibility()).toBe(false);
+
+    host.setAttribute('mode', 'bare');
+    await nextFrame();
+    await expect.element(dialog).toBeVisible();
+    expect(title.parentElement).toBe(content);
+    expect(content.shadowRoot!.querySelector('.title')!.getBoundingClientRect().width).toBe(1);
+    expect(close.checkVisibility()).toBe(true);
+    expect(footer.checkVisibility()).toBe(false);
+    expect(content.getBoundingClientRect().right - close.getBoundingClientRect().right).toBeLessThan(16);
+    await runAxe();
+
+    host.removeAttribute('mode');
+    await nextFrame();
+    expect(close.checkVisibility()).toBe(true);
+    expect(footer.checkVisibility()).toBe(true);
+    await userEvent.click(close);
+    await nextFrame();
+    expect(content.checkVisibility()).toBe(false);
   });
 
   it('ag-figure supports configurable image locations, keyboard/button resizing, lightbox zoom, and smart alt resolution', async () => {
